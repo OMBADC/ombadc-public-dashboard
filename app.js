@@ -81,7 +81,20 @@ function render() {
     ['Utilized', cr(U), pc(U, R).toFixed(1) + '% of released'], ['Avg physical progress', avg.toFixed(1) + '%', 'simple average of projects']];
   $('#kpis').innerHTML = k.map(function (x, i) { return '<div class="card k"><div class="l">' + E(x[0]) + '</div><div class="v">' + (typeof x[1] === 'number' ? x[1] : x[1]) + '</div><div class="s">' + E(x[2]) + '</div><i style="background:' + PAL[i % PAL.length] + '"></i></div>'; }).join('');
   var tab = (C.tabs || []).filter(function (t) { return t.id === cur; })[0] || { label: '' };
-  (V[cur] || function () { $('#v').innerHTML = '<div class="card"><h2>' + E(tab.label) + '</h2><div class="sub2">This section is being added.</div></div>'; })(P);
+  if (V[cur]) V[cur](P);
+  else if (VF[cur] && !LD[cur]) loadView(cur);
+  else $('#v').innerHTML = '<div class="card"><h2>' + E(tab.label) + '</h2><div class="sub2">' + (LD[cur] === 2 ? 'This section is being added.' : 'Loading…') + '</div></div>';
+}
+
+// Each tab lives in its own file, loaded the first time the tab is opened.
+var VF = { fi: 'finance.js', di: 'districts.js', ex: 'explorer.js', vi: 'visuals.js' }, LD = {};
+function loadView(id) {
+  LD[id] = 1;
+  var sc = document.createElement('script');
+  sc.src = VF[id] + '?v=' + Date.now();
+  sc.onload = function () { if (V[id]) render(); else { LD[id] = 2; render(); } };
+  sc.onerror = function () { LD[id] = 2; render(); };
+  document.head.appendChild(sc);
 }
 
 function mk(id, type, data, opt) {
