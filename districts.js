@@ -18,6 +18,9 @@
       '#mbody{overflow:auto;padding:14px 22px 22px}.sf{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.sf button{border:1px solid var(--line);background:var(--card);color:var(--mut);border-radius:5px;padding:4px 11px;font-size:11px;cursor:pointer}.sf button.on{background:var(--navy);color:var(--card);border-color:var(--navy)}' +
       '.pc{border:1px solid var(--line);border-left:3px solid var(--navy);border-radius:7px;padding:11px 14px;margin-bottom:9px}.pc h4{margin:0 0 5px;font-size:13px;font-weight:600}.tg{display:inline-block;color:#fff;font-size:9px;font-weight:700;border-radius:3px;padding:2px 8px;text-transform:uppercase;letter-spacing:.04em}' +
       '.pm{display:grid;grid-template-columns:1fr 1fr;gap:3px 14px;margin:8px 0;font-size:11px;color:var(--mut)}.pm b{display:block;color:var(--ink);font-weight:600}.pp{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:10.5px;color:var(--mut)}.pp span b{float:right;color:var(--ink)}@media(max-width:700px){.mk,.mb,.pm,.pp{grid-template-columns:1fr}}';
+    s.textContent += '.hmw{flex:1;min-height:200px;overflow:auto}.hmt{width:100%;height:100%;min-width:500px;border-collapse:separate;border-spacing:2px;font-size:11px}' +
+      '.hmt th{font-size:10px;font-weight:500;color:var(--mut);text-align:center;padding:4px 2px;vertical-align:bottom;line-height:1.2}.hmt th.tt{font-weight:600}' +
+      '.hmt td{text-align:center;padding:5px 3px;border-radius:3px;color:var(--ink)}.hmt td.dn{text-align:left;color:var(--mut);padding-left:2px;white-space:nowrap}.hmt td.e{color:var(--mut);opacity:.55}.hmt .tt{font-weight:700;color:var(--ink)}';
     document.head.appendChild(s);
   }
 
@@ -34,10 +37,11 @@
 
   V.di = function (P) {
     css();
-    $('#v').innerHTML = '<div class="grid"><div class="card" style="grid-column:span 7"><div class="mh"><h2>Project districts — Odisha</h2><span class="hint">Click · Scroll to zoom · Drag to pan</span><button class="zb" id="zi" title="Zoom in">+</button><button class="zb" id="zr" title="Reset">⊙</button><button class="zb" id="zo" title="Zoom out">−</button></div>' +
+    $('#v').innerHTML = '<div class="grid"><div style="grid-column:span 7;display:flex;flex-direction:column;gap:14px"><div class="card"><div class="mh"><h2>Project districts — Odisha</h2><span class="hint">Click · Scroll to zoom · Drag to pan</span><button class="zb" id="zi" title="Zoom in">+</button><button class="zb" id="zr" title="Reset">⊙</button><button class="zb" id="zo" title="Zoom out">−</button></div>' +
       '<div class="dm" id="dm">Loading map…</div><div class="lg"><span><i style="background:' + OM + '"></i>OMBADC districts</span><span><i style="background:#d3d9e5"></i>Other districts</span><span><i style="background:' + AMB + '"></i>Selected</span></div></div>' +
+      '<div class="card" id="dh" style="flex:1;display:flex;flex-direction:column"></div></div>' +
       '<div style="grid-column:span 5;display:flex;flex-direction:column;gap:14px" id="dr"></div></div>';
-    load().then(function () { map(P); side(P); }).catch(function () { $('#dm').textContent = 'Map unavailable. Please try again later.'; });
+    load().then(function () { map(P); side(P); heat(P); }).catch(function () { $('#dm').textContent = 'Map unavailable. Please try again later.'; });
   };
 
   function map(P) {
@@ -89,6 +93,35 @@
       mk('d2', 'bar', { labels: pl, datasets: [{ type: 'bar', label: 'Blocks', data: prof.map(function (r) { return +r['Blocks'] || 0; }), backgroundColor: PAL[0], yAxisID: 'y' }, { type: 'line', label: 'Villages', data: prof.map(function (r) { return +r['Villages'] || 0; }), borderColor: PAL[3], backgroundColor: PAL[3], yAxisID: 'y1', tension: 0 }] }, { plugins: { legend: { position: 'bottom' } }, scales: { y: { position: 'left' }, y1: { position: 'right', grid: { drawOnChartArea: false } } } });
       mk('d3', 'bar', { labels: pl, datasets: [{ label: 'Population', data: prof.map(function (r) { return +r['Population'] || 0; }), backgroundColor: PAL[1], borderRadius: 3 }] }, { plugins: { legend: { display: false } }, scales: { y: { ticks: { callback: function (v) { return (v / 100000).toFixed(0) + 'L'; } } } } });
     }
+  }
+
+  // District x sector heatmap: sanctioned amount (Rs Cr) of each district and sector, darker means more funding.
+  function heat(P) {
+    var h = $('#dh'); if (!h) return;
+    var byId = {}; P.forEach(function (p) { byId[p.id] = p; });
+    var cell = {}, dt = {}, st = {}, mx = 0;
+    (RAW.districtFinancials || []).forEach(function (r) {
+      var p = byId[r['Project ID']]; if (!p) return;
+      var dn = D.dist.filter(function (x) { return same(x, canon(r['District'])); })[0]; if (!dn) return;
+      var s = p.s || 'Other', v = +r['Sanctioned'] || 0, key = dn + '|' + s;
+      cell[key] = (cell[key] || 0) + v; dt[dn] = (dt[dn] || 0) + v; st[s] = (st[s] || 0) + v;
+      if (cell[key] > mx) mx = cell[key];
+    });
+    var rowsD = D.dist.filter(function (d) { return dt[d] > 0; }).sort(function (a, b) { return dt[b] - dt[a]; });
+    var cols = Object.keys(st).filter(function (s) { return st[s] > 0; }).sort(function (a, b) { return a.localeCompare(b); });
+    var top = '<h2>District × sector heatmap</h2><div class="sub2">Sanctioned ₹ Cr · darker = more funding · a project counts in every district it covers</div>';
+    if (!rowsD.length || !cols.length) { h.innerHTML = top + '<div class="sub2">No district funds match the current filters.</div>'; return; }
+    function fmt(v) { var r = Math.round(v); return r === 0 ? '<1' : r.toLocaleString('en-IN'); }
+    var head = '<tr><th></th>' + cols.map(function (c) { return '<th>' + E(c) + '</th>'; }).join('') + '<th class="tt">Total</th></tr>';
+    var body = rowsD.map(function (d) {
+      return '<tr><td class="dn">' + E(d) + '</td>' + cols.map(function (c) {
+        var v = cell[d + '|' + c] || 0;
+        if (!(v > 0)) return '<td class="e">–</td>';
+        var a = 0.12 + 0.88 * (v / mx);
+        return '<td style="background:rgba(42,157,143,' + a.toFixed(2) + ');color:' + (a > 0.55 ? '#fff' : 'var(--ink)') + '" title="' + E(d + ' · ' + c + ' · ₹' + v.toFixed(2) + ' Cr') + '">' + fmt(v) + '</td>';
+      }).join('') + '<td class="tt">' + fmt(dt[d]) + '</td></tr>';
+    }).join('');
+    h.innerHTML = top + '<div class="hmw"><table class="hmt"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>';
   }
 
   function openPop(n, P) {
