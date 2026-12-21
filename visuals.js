@@ -1,0 +1,274 @@
+'use strict';
+// Visuals tab. Loaded by app.js the first time the tab is opened.
+// Order: gauge and waterfall, eight charts in two columns, treemap last. Every chart carries data labels.
+// Start dates come from the live data link (day/month/year text); only the year is used.
+(function () {
+  var RAW = null, RB = {}, LOADING = false, LERR = false, LP = [], CFG = {}, REG = false, RSZ = false;
+  var NAVY = '#27406b';
+  var COL = { Ongoing: '#5aa9e6', Completed: '#2a9d8f', 'Not Started': '#8a94a8' };
+
+  // ---------- helpers ----------
+  function num(x) { x = +x; return isFinite(x) ? x : 0; }
+  function sm(l, k) { return l.reduce(function (a, p) { return a + num(p[k]); }, 0); }
+  function pct(a, b) { return b > 0 ? a / b * 100 : 0; }
+  function n2(x) { return num(x).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function fc(x) { x = num(x); return x >= 100 ? Math.round(x).toLocaleString('en-IN') : x.toLocaleString('en-IN', { maximumFractionDigits: 1 }); }
+  function rs(x) { return '₹' + n2(x) + ' Cr'; }
+  function sec(p) { return p.s || 'Other'; }
+  function stc(s) { return COL[s] || '#8a94a8'; }
+  function pal(i) { return (typeof PAL !== 'undefined' && PAL.length) ? PAL[i % PAL.length] : NAVY; }
+  function cut(s, n) { s = String(s); return s.length > n ? s.slice(0, n - 2) + '…' : s; }
+  function yr(s) { var m = /(?:19|20)\d{2}/.exec(String(s || '')); return m ? +m[0] : 0; }
+  function grp(list, fn) {
+    var o = {}, ord = [];
+    list.forEach(function (p) { var k = fn(p); if (!o[k]) { o[k] = []; ord.push(k); } o[k].push(p); });
+    return ord.map(function (k) { return { k: k, l: o[k] }; });
+  }
+  function byFunds(a, b) { return sm(b.l, 'sa') - sm(a.l, 'sa'); }
+  function yrow(p) { var r = RB[p.id] || {}; return yr(r['Start Date']); }
+  function noteFor(n) { return n ? n + (n === 1 ? ' project' : ' projects') + ' without a start date ' + (n === 1 ? 'is' : 'are') + ' not shown' : ''; }
+  function boxN(cls, title, sub, id, note) {
+    var h = box(cls, title, sub, id);
+    return note ? h.slice(0, -6) + '<div class="sub2" style="margin:8px 0 0">' + E(note) + '</div></div>' : h;
+  }
+  function nodata(cls, title, msg) { return '<div class="card ' + cls + '"><h2>' + E(title) + '</h2><div class="sub2">' + E(msg) + '</div></div>'; }
+  function common(extra) {
+    var o = { layout: { padding: { top: 20, right: 14 } }, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false } }, y: { ticks: { callback: function (v) { return F(v); } } } } };
+    return Object.assign(o, extra || {});
+  }
+
+  // ---------- data labels (drawn by a small plugin of our own, only on charts listed in CFG) ----------
+  var LBL = {
+    id: 'xvl',
+    afterDatasetsDraw: function (chart) {
+      var cfg = CFG[chart.canvas && chart.canvas.id]; if (!cfg) return;
+      var ctx = chart.ctx, ink = getComputedStyle(document.body).color, horiz = chart.options.indexAxis === 'y';
+      ctx.save(); ctx.font = '600 10.5px Inter,Segoe UI,sans-serif'; ctx.textBaseline = 'middle';
+      chart.data.datasets.forEach(function (ds, di) {
+        if (!chart.isDatasetVisible(di)) return;
+        chart.getDatasetMeta(di).data.forEach(function (el, i) {
+          var raw = ds.data[i]; if (raw === null || raw === undefined) return;
+          var t = cfg.fmt(raw, i, di, el); if (!t && t !== 0) return;
+          var x, y;
+          if (cfg.pos === 'center') { var c = el.getCenterPoint(); x = c.x; y = c.y; ctx.textAlign = 'center'; ctx.fillStyle = cfg.col ? cfg.col(di) : '#fff'; }
+          else if (horiz) { x = el.x + 6; y = el.y; ctx.textAlign = 'left'; ctx.fillStyle = ink; }
+          else { x = el.x; y = el.y - 10; ctx.textAlign = 'center'; ctx.fillStyle = ink; }
+          ctx.fillText(String(t), x, y);
+        });
+      });
+      ctx.restore();
+    }
+  };
+  function reg() { if (!REG && typeof Chart !== 'undefined' && Chart.register) { Chart.register(LBL); REG = true; } }
+
+  // ---------- styles ----------
+  function css() {
+    if (document.getElementById('vx-css')) return;
+    var s = document.createElement('style'); s.id = 'vx-css';
+    s.textContent = [
+      '.vx5{grid-column:span 5}.vx6{grid-column:span 6}.vx7{grid-column:span 7}.vx12{grid-column:span 12}',
+      '@media(max-width:900px){.vx5,.vx6,.vx7,.vx12{grid-column:span 12}}',
+      '.vx-gs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.vx-gs div{border:1px solid var(--line);border-radius:8px;padding:8px 10px}',
+      '.vx-gs span{display:block;font-size:10.5px;color:var(--mut);margin-bottom:2px}.vx-gs b{font-size:12.5px}',
+      '.vx-tm{position:relative;width:100%;height:460px;border-radius:8px;overflow:hidden;background:rgba(128,140,170,.08)}',
+      '.vx-tc{position:absolute;box-sizing:border-box;border:1.5px solid var(--card);padding:5px 7px;color:#fff;font-size:11px;line-height:1.25;overflow:hidden;text-shadow:0 1px 2px rgba(0,0,0,.45)}',
+      '.vx-tc b{display:block;font-weight:600}.vx-tc span{opacity:.92}',
+      '.vx-lg{display:flex;gap:16px;flex-wrap:wrap;font-size:11px;color:var(--mut);margin-top:10px}.vx-lg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}'
+    ].join('');
+    document.head.appendChild(s);
+  }
+
+  // ---------- loading ----------
+  function load() {
+    if (RAW || LERR || LOADING) return;
+    LOADING = true;
+    fetch(C.dataUrl).then(function (r) { return r.json(); }).then(function (a) {
+      RAW = a; (a.projects || []).forEach(function (r) { RB[r['Project ID']] = r; });
+      LOADING = false; if ($('#vxl')) draw();
+    }).catch(function () { LOADING = false; LERR = true; if ($('#vxl')) draw(); });
+  }
+
+  // ---------- gauge ----------
+  function gauge(u, r) {
+    var v = pct(u, r), vv = Math.min(100, v);
+    return '<svg viewBox="0 0 240 150" style="width:100%;max-width:340px;display:block;margin:6px auto 0" role="img" aria-label="Utilization of released ' + v.toFixed(1) + ' percent">' +
+      '<path d="M 30 120 A 90 90 0 0 1 210 120" fill="none" stroke="rgba(128,140,170,.25)" stroke-width="20" pathLength="100"/>' +
+      '<path d="M 30 120 A 90 90 0 0 1 210 120" fill="none" stroke="#2a9d8f" stroke-width="20" pathLength="100" stroke-dasharray="' + vv + ' 100"/>' +
+      '<text x="120" y="108" text-anchor="middle" font-size="30" font-weight="700" fill="currentColor">' + v.toFixed(1) + '%</text>' +
+      '<text x="30" y="144" text-anchor="middle" font-size="10" fill="currentColor" opacity=".6">0%</text><text x="210" y="144" text-anchor="middle" font-size="10" fill="currentColor" opacity=".6">100%</text></svg>';
+  }
+
+  // ---------- treemap (squarified, drawn with plain boxes) ----------
+  function worst(row, side) {
+    var s = row.reduce(function (a, x) { return a + x.a; }, 0), mx = Math.max.apply(null, row.map(function (x) { return x.a; })), mn = Math.min.apply(null, row.map(function (x) { return x.a; }));
+    return Math.max(side * side * mx / (s * s), s * s / (side * side * mn));
+  }
+  function squarify(items, W, H) {
+    var total = items.reduce(function (a, x) { return a + x.v; }, 0), out = [], rest, rect = { x: 0, y: 0, w: W, h: H };
+    rest = items.map(function (x) { return { it: x, a: x.v / total * W * H }; });
+    while (rest.length) {
+      var side = Math.min(rect.w, rect.h), row = [], best = Infinity, i = 0;
+      while (i < rest.length) {
+        var cand = row.concat(rest[i]), w2 = worst(cand, side);
+        if (row.length && w2 > best) break;
+        row = cand; best = w2; i++;
+      }
+      rest = rest.slice(row.length);
+      var sa = row.reduce(function (a, x) { return a + x.a; }, 0), pos;
+      if (rect.w >= rect.h) {
+        var cw = sa / rect.h; pos = rect.y;
+        row.forEach(function (x) { var hh = x.a / cw; out.push({ it: x.it, x: rect.x, y: pos, w: cw, h: hh }); pos += hh; });
+        rect.x += cw; rect.w -= cw;
+      } else {
+        var rh = sa / rect.w; pos = rect.x;
+        row.forEach(function (x) { var ww = x.a / rh; out.push({ it: x.it, x: pos, y: rect.y, w: ww, h: rh }); pos += ww; });
+        rect.y += rh; rect.h -= rh;
+      }
+    }
+    return out;
+  }
+  function tm() {
+    var box0 = $('#vx-tm'); if (!box0) return;
+    var secs = grp(LP, sec).sort(byFunds).map(function (x) { return x.k; });
+    var items = LP.filter(function (p) { return num(p.sa) > 0; }).sort(function (a, b) { return num(b.sa) - num(a.sa); }).map(function (p) { return { v: num(p.sa), p: p }; });
+    if (!items.length) { box0.innerHTML = '<div class="sub2" style="padding:20px">No sanctioned amounts to show.</div>'; return; }
+    var W = box0.clientWidth || 900, H = box0.clientHeight || 460;
+    box0.innerHTML = squarify(items, W, H).map(function (c) {
+      var p = c.it.p, big = c.w > 80 && c.h > 38, col = pal(secs.indexOf(sec(p)));
+      return '<div class="vx-tc" style="left:' + c.x.toFixed(1) + 'px;top:' + c.y.toFixed(1) + 'px;width:' + c.w.toFixed(1) + 'px;height:' + c.h.toFixed(1) + 'px;background:' + col + '" title="' + E((p.t || '') + ' · ' + rs(p.sa)) + '">' +
+        (big ? '<b>' + E(p.t || '') + '</b><span>' + fc(p.sa) + ' Cr</span>' : '') + '</div>';
+    }).join('');
+  }
+
+  // ---------- page ----------
+  V.vi = function (P) {
+    css(); reg(); LP = P;
+    if (!RAW && !LERR) { $('#v').innerHTML = '<div class="card" id="vxl"><h2>Visuals</h2><div class="sub2">Loading…</div></div>'; load(); return; }
+    draw();
+  };
+
+  function draw() {
+    var v = $('#v'); if (!v) return;
+    var P = LP;
+    if (typeof CH !== 'undefined') Object.keys(CH).forEach(function (k) { try { CH[k].destroy(); } catch (e) { } });
+    if (typeof CH !== 'undefined') CH = {};
+    if (!P.length) { v.innerHTML = '<div class="card"><div class="sub2">No projects match the current filters.</div></div>'; return; }
+    CFG = {};
+    var has = !!RAW, S = sm(P, 'sa'), R = sm(P, 're'), U = sm(P, 'ex');
+    var secG = grp(P, sec).sort(byFunds), secs = secG.map(function (x) { return x.k; }), secL = secs.map(function (s) { return cut(s, 24); });
+    var stsG = grp(P, function (p) { return p.st || 'Unknown'; }), sts = stsG.map(function (x) { return x.k; }).sort();
+
+    // start-year data
+    var yrs = [], sy = {}, noStart = 0;
+    if (has) {
+      P.forEach(function (p) { var y = yrow(p); if (!y) { noStart++; return; } (sy[y] = sy[y] || []).push(p); });
+      yrs = Object.keys(sy).map(Number).sort(function (a, b) { return a - b; });
+    }
+    var note = noteFor(noStart);
+
+    // released funds by district
+    var dRows = [], dNames = [], dVals = [];
+    if (has) {
+      var ids = {}; P.forEach(function (p) { ids[p.id] = 1; });
+      var dm = {};
+      (RAW.districtFinancials || []).forEach(function (r) {
+        if (!ids[r['Project ID']]) return;
+        var d = (typeof canon === 'function') ? canon(r['District']) : r['District'];
+        dm[d] = (dm[d] || 0) + num(r['Released']);
+      });
+      dRows = Object.keys(dm).filter(function (d) { return dm[d] > 0; }).sort(function (a, b) { return dm[b] - dm[a]; });
+      dNames = dRows; dVals = dRows.map(function (d) { return dm[d]; });
+    }
+
+    // active per year
+    var ay = [], ac = [];
+    if (has && yrs.length) {
+      var lo = yrs[0], hi = lo;
+      var span = [];
+      P.forEach(function (p) {
+        var s0 = yrow(p); if (!s0) return;
+        var e0 = yr((RB[p.id] || {})['Current Completion']) || num(p.yr) || s0; if (e0 < s0) e0 = s0;
+        span.push([s0, e0]); if (e0 > hi) hi = e0;
+      });
+      for (var y = lo; y <= hi; y++) { ay.push(y); ac.push(span.filter(function (s) { return s[0] <= y && y <= s[1]; }).length); }
+    }
+
+    var html = '<div class="grid" id="vx">' +
+      '<div class="card vx5"><h2>Utilization of released</h2><div class="sub2">Utilized ÷ released, for the projects shown</div>' + gauge(U, R) +
+      '<div class="vx-gs"><div><span>Released</span><b>' + rs(R) + '</b></div><div><span>Utilized</span><b>' + rs(U) + '</b></div><div><span>Not yet utilized</span><b>' + rs(Math.max(0, R - U)) + '</b></div></div></div>' +
+      box('vx7', 'Sanctioned to utilized', '₹ Cr · from the sanctioned amount down to what is utilized', 'w1') +
+      box('vx6', 'Sanctioned share by sector', 'Click a slice to filter', 's1') +
+      (has ? box('vx6', 'Released funds by district', '₹ Cr · a project counts in every district it covers', 'r1') : nodata('vx6', 'Released funds by district', 'This chart needs data that is not available right now. Please try again later.')) +
+      box('vx6', 'Status of projects by sector', 'Number of projects · click a bar to filter', 't1') +
+      box('vx6', 'Fund position by sector', 'Share of the sanctioned amount', 'f1') +
+      (has ? boxN('vx6', 'Cumulative sanction by start year', '₹ Cr · running total of sanctioned amounts', 'c1', note) : nodata('vx6', 'Cumulative sanction by start year', 'This chart needs data that is not available right now. Please try again later.')) +
+      (has ? boxN('vx6', 'Sanctioned and utilized by start year', '₹ Cr', 'c2', note) : nodata('vx6', 'Sanctioned and utilized by start year', 'This chart needs data that is not available right now. Please try again later.')) +
+      box('vx6', 'Projects by physical progress', 'Number of projects in each 10% band', 'h1') +
+      (has ? boxN('vx6', 'Projects active each year', 'From start year to completion year; a project with no completion date counts in its start year only', 'a1', note) : nodata('vx6', 'Projects active each year', 'This chart needs data that is not available right now. Please try again later.')) +
+      '<div class="card vx12"><h2>Sanctioned by project</h2><div class="sub2">Each block is one project; the bigger the block, the larger the sanctioned amount (₹ Cr). Colours show the sector.</div><div class="vx-tm" id="vx-tm"></div><div class="vx-lg">' +
+      secs.map(function (s, i) { return '<span><i style="background:' + pal(i) + '"></i>' + E(s) + '</span>'; }).join('') + '</div></div></div>';
+    v.innerHTML = html;
+
+    // 1. waterfall
+    CFG.w1 = { pos: 'end', fmt: function (r) { return fc(r[1] - r[0]); } };
+    mk('w1', 'bar', { labels: ['Sanctioned', 'Not yet released', 'Released', 'Released but not utilized', 'Utilized'],
+      datasets: [{ data: [[0, S], [Math.min(R, S), Math.max(R, S)], [0, R], [Math.min(U, R), Math.max(U, R)], [0, U]], backgroundColor: [NAVY, '#c9d6ee', '#5aa9e6', '#e9b44c', '#2a9d8f'], borderRadius: 4 }] }, common());
+
+    // 2. sanctioned share by sector
+    var tot = S || 1;
+    CFG.s1 = { pos: 'center', fmt: function (val) { var p = val / tot * 100; return p >= 4 ? p.toFixed(0) + '%' : ''; } };
+    mk('s1', 'doughnut', { labels: secs, datasets: [{ data: secG.map(function (x) { return sm(x.l, 'sa'); }), backgroundColor: secs.map(function (s, i) { return pal(i); }), borderWidth: 0 }] },
+      { cutout: '52%', plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8 } } }, onClick: function (e, el) { if (el.length && typeof setF === 'function') setF('s', secs[el[0].index]); } });
+
+    // 3. released funds by district
+    if (has) {
+      CFG.r1 = { pos: 'end', fmt: function (val) { return fc(val); } };
+      mk('r1', 'bar', { labels: dNames, datasets: [{ data: dVals, backgroundColor: pal(1), borderRadius: 3 }] },
+        common({ scales: { x: { grid: { display: false }, ticks: { autoSkip: false, maxRotation: 60, minRotation: 45, font: { size: 10 } } }, y: { ticks: { callback: function (t) { return F(t); } } } } }));
+    }
+
+    // 4. status of projects by sector
+    CFG.t1 = { pos: 'center', fmt: function (val, i, di, el) { return val > 0 && Math.abs(el.width) > 16 ? val : ''; } };
+    mk('t1', 'bar', { labels: secL, datasets: sts.map(function (s) { return { label: s, backgroundColor: stc(s), data: secG.map(function (x) { return x.l.filter(function (p) { return (p.st || 'Unknown') === s; }).length; }) }; }) },
+      { indexAxis: 'y', plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8 } } }, scales: { x: { stacked: true, ticks: { stepSize: 1 } }, y: { stacked: true, grid: { display: false } } },
+        onClick: function (e, el) { if (el.length && typeof setF === 'function') setF('s', secs[el[0].index]); } });
+
+    // 5. fund position by sector (100% stacked)
+    var fp = secG.map(function (x) {
+      var s = sm(x.l, 'sa'), r = sm(x.l, 're'), u = sm(x.l, 'ex'), a = u, b = Math.max(0, r - u), c = Math.max(0, s - r), t = a + b + c || 1;
+      return [a / t * 100, b / t * 100, c / t * 100];
+    });
+    CFG.f1 = { pos: 'center', fmt: function (val) { return val >= 6 ? Math.round(val) + '%' : ''; }, col: function (di) { return di === 0 ? '#fff' : '#1c2f52'; } };
+    mk('f1', 'bar', { labels: secL, datasets: [['Utilized', '#2a9d8f'], ['Released, not utilized', '#e9b44c'], ['Not yet released', '#c9d6ee']].map(function (a, di) { return { label: a[0], backgroundColor: a[1], data: fp.map(function (r) { return r[di]; }) }; }) },
+      { indexAxis: 'y', plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8 } } }, scales: { x: { stacked: true, max: 100, ticks: { callback: function (t) { return t + '%'; } } }, y: { stacked: true, grid: { display: false } } } });
+
+    if (has) {
+      // 6. cumulative sanction by start year
+      var run = 0, cum = yrs.map(function (y) { run += sm(sy[y], 'sa'); return run; });
+      CFG.c1 = { pos: 'end', fmt: function (val) { return fc(val); } };
+      mk('c1', 'line', { labels: yrs.map(String), datasets: [{ data: cum, borderColor: NAVY, backgroundColor: NAVY, pointRadius: 4, tension: 0, fill: false }] }, common());
+      // 7. sanctioned and utilized by start year
+      CFG.c2 = { pos: 'end', fmt: function (val) { return fc(val); } };
+      mk('c2', 'bar', { labels: yrs.map(String), datasets: [{ label: 'Sanctioned', backgroundColor: '#5aa9e6', borderRadius: 3, data: yrs.map(function (y) { return sm(sy[y], 'sa'); }) }, { label: 'Utilized', backgroundColor: '#2a9d8f', borderRadius: 3, data: yrs.map(function (y) { return sm(sy[y], 'ex'); }) }] },
+        common({ plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8 } } } }));
+    }
+
+    // 8. projects by physical progress
+    var bins = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    P.forEach(function (p) { var b = Math.min(9, Math.max(0, Math.floor(num(p.ph) / 10))); bins[b]++; });
+    CFG.h1 = { pos: 'end', fmt: function (val) { return val > 0 ? val : ''; } };
+    mk('h1', 'bar', { labels: bins.map(function (x, i) { return i * 10 + '–' + (i + 1) * 10 + '%'; }), datasets: [{ data: bins, backgroundColor: '#8ab17d', borderRadius: 3 }] },
+      common({ scales: { x: { grid: { display: false } }, y: { ticks: { stepSize: 1 } } } }));
+
+    if (has) {
+      // 9. projects active each year
+      CFG.a1 = { pos: 'end', fmt: function (val) { return val; } };
+      mk('a1', 'line', { labels: ay.map(String), datasets: [{ data: ac, borderColor: pal(4), backgroundColor: pal(4), stepped: true, pointRadius: 3, fill: false }] },
+        common({ scales: { x: { grid: { display: false } }, y: { ticks: { stepSize: 1 } } } }));
+    }
+
+    // 10. treemap
+    tm();
+    if (!RSZ) { RSZ = true; var t = null; window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(function () { if ($('#vx-tm')) tm(); }, 150); }); }
+  }
+})();
