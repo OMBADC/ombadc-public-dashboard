@@ -33,7 +33,6 @@
   }
 
   function inD(P, n) { return P.filter(function (p) { return p.ds.some(function (d) { return same(d, n); }); }); }
-  function spend(p) { return pc(p.ex, p.sa); }
 
   V.di = function (P) {
     css();
@@ -126,11 +125,19 @@
   function openPop(n, P) {
     SEL = n; document.querySelectorAll('#dm path').forEach(function (p) { p.classList.toggle('sel', p.getAttribute('data-hit') === n); });
     var L = inD(P, n), secs = uniq(L.map(function (p) { return p.s; })), f = 'All';
-    var ph = L.length ? sum(L, 'ph') / L.length : 0, fp = L.length ? L.reduce(function (x, p) { return x + spend(p); }, 0) / L.length : 0;
+    // Financial figures come from the district financial rows (copied from the MIS District Financial module), never from project totals.
+    var inL = {}, DM = {}, dsa = 0, dex = 0;
+    L.forEach(function (p) { inL[p.id] = 1; });
+    (RAW.districtFinancials || []).forEach(function (r) {
+      var pid = r['Project ID']; if (!inL[pid] || !same(canon(r['District']), n)) return;
+      var a = +r['Sanctioned'] || 0, u = +r['Utilized'] || 0;
+      DM[pid] = DM[pid] || { sa: 0, ex: 0 }; DM[pid].sa += a; DM[pid].ex += u; dsa += a; dex += u;
+    });
+    var ph = L.length ? sum(L, 'ph') / L.length : 0, fp = dsa > 0 ? dex / dsa * 100 : 0;
     var o = document.createElement('div'); o.id = 'ov2';
     function bar(v, c) { return '<div class="pbar"><u style="width:' + Math.min(100, v) + '%;background:' + c + '"></u></div>'; }
     o.innerHTML = '<div id="md"><div id="mh"><button class="x2" aria-label="Close">✕</button><h3>' + E(n) + '</h3><small>OMBADC District · Odisha</small>' +
-      '<div class="mk"><div class="k1"><b>' + L.length + '</b><span>Total projects undertaken</span></div><div class="k2"><b>' + ph.toFixed(1) + '%</b><span>Avg physical progress</span></div><div class="k3"><b>' + fp.toFixed(1) + '%</b><span>Avg financial progress</span></div></div>' +
+      '<div class="mk"><div class="k1"><b>' + L.length + '</b><span>Total projects undertaken</span></div><div class="k2"><b>' + ph.toFixed(1) + '%</b><span>Avg physical progress</span></div><div class="k3"><b>' + fp.toFixed(1) + '%</b><span>Financial progress</span></div></div>' +
       '<div class="mb"><div>Physical progress <b>' + ph.toFixed(1) + '%</b>' + bar(ph, '#8ab17d') + '</div><div>Financial progress <b>' + fp.toFixed(1) + '%</b>' + bar(fp, '#e9b44c') + '</div></div></div>' +
       '<div id="mbody"><div class="sf" id="sf"></div><div id="pl"></div></div></div>';
     document.body.appendChild(o);
@@ -142,14 +149,14 @@
       $('#sf').innerHTML = ['All'].concat(secs).map(function (s) { return '<button class="' + (s === f ? 'on' : '') + '" data-s="' + E(s) + '">' + E(s) + '</button>'; }).join('');
       var l = L.filter(function (p) { return f === 'All' || p.s === f; });
       $('#pl').innerHTML = l.map(function (p, i) {
-        var r = RB[p.id] || {}, ba = r['Board Approval Date'] || '', st = r['Start Date'] || '', cc = r['Current Completion'] || '', col = PAL[(secs.indexOf(p.s) + 1) % PAL.length], sp = spend(p);
+        var r = RB[p.id] || {}, ba = r['Board Approval Date'] || '', st = r['Start Date'] || '', cc = r['Current Completion'] || '', col = PAL[(secs.indexOf(p.s) + 1) % PAL.length], dm = DM[p.id], hasF = !!(dm && dm.sa > 0), sp = hasF ? dm.ex / dm.sa * 100 : 0;
         var m = [];
         if (ba) m.push(['Board approval', ba]);
         if (st || cc) m.push(['Execution period', (st || '—') + ' to ' + (cc || '—')]);
         if (p.dp) m.push(['Line department', p.dp]);
         if (p.ag) m.push(['Executing agency', p.ag]);
         return '<div class="pc" style="border-left-color:' + col + '"><h4>#' + (i + 1) + ' · ' + E(p.t) + '</h4><span class="tg" style="background:' + col + '">' + E(p.s) + '</span><div class="pm">' +
-          m.map(function (x) { return '<div>' + E(x[0]) + '<b>' + E(x[1]) + '</b></div>'; }).join('') + '</div><div class="pp"><span>Physical <b>' + p.ph.toFixed(0) + '%</b>' + bar(p.ph, '#8ab17d') + '</span><span>Financial <b>' + sp.toFixed(0) + '%</b>' + bar(sp, '#e9b44c') + '</span></div></div>';
+          m.map(function (x) { return '<div>' + E(x[0]) + '<b>' + E(x[1]) + '</b></div>'; }).join('') + '</div><div class="pp"><span>Physical <b>' + p.ph.toFixed(0) + '%</b>' + bar(p.ph, '#8ab17d') + '</span>' + (hasF ? '<span>Financial <b>' + sp.toFixed(0) + '%</b>' + bar(sp, '#e9b44c') + '</span>' : '') + '</div></div>';
       }).join('') || '<div class="sub2">No projects match the current filters.</div>';
     }
     $('#sf').onclick = function (e) { var b = e.target.closest('button'); if (b) { f = b.getAttribute('data-s'); list(); } };
