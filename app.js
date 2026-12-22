@@ -122,7 +122,7 @@ V.ov = function (P) {
   }).join('');
   $('#v').innerHTML = '<div class="grid"><div class="card c4"><h2>Funds flow</h2><div class="sub2">Sanctioned → released → utilized</div><div class="fun">' + fun + '</div></div>' +
     box('c3', 'Project status', 'Click a slice to filter', 'o1') + box('c5', 'Sanctioned by sector', 'Click a bar to filter · dark fill shows utilized', 'o2') +
-    box('c12', 'Completion pipeline', 'Projects by year of current completion date', 'o3') + '</div>';
+    '<div class="card c12" id="lv"><h2>Living portfolio</h2><div class="sub2">Loading…</div></div></div>';
   var sts = uniq(P.map(function (p) { return p.st; })).sort();
   mk('o1', 'doughnut', { labels: sts, datasets: [{ data: sts.map(function (s) { return P.filter(function (p) { return p.st === s; }).length; }), backgroundColor: sts.map(function (s, i) { return PAL[(i + 1) % PAL.length]; }), borderWidth: 0 }] },
     { cutout: '62%', plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8 } } }, onClick: function (e, el) { if (el.length) setF('t', sts[el[0].index]); } });
@@ -130,9 +130,7 @@ V.ov = function (P) {
   var sd = sec.map(function (s) { return P.filter(function (p) { return p.s === s; }); });
   mk('o2', 'bar', { labels: sec.map(function (s) { return s.length > 24 ? s.slice(0, 22) + '…' : s; }), datasets: [{ label: 'Sanctioned', data: sd.map(function (l) { return sum(l, 'sa'); }), backgroundColor: '#c9d6ee', borderRadius: 4, grouped: false, order: 2 }, { label: 'Utilized', data: sd.map(function (l) { return sum(l, 'ex'); }), backgroundColor: PAL[0], borderRadius: 4, grouped: false, order: 1 }] },
     { indexAxis: 'y', plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8 } } }, scales: { x: { ticks: { callback: function (v) { return F(v); } } }, y: { grid: { display: false } } }, onClick: function (e, el) { if (el.length) setF('s', sec[el[0].index]); } });
-  var yrs = uniq(P.map(function (p) { return p.yr; })).sort(), ss = uniq(P.map(function (p) { return p.st; })).sort();
-  mk('o3', 'bar', { labels: yrs, datasets: ss.map(function (s, i) { return { label: s, data: yrs.map(function (y) { return P.filter(function (p) { return p.yr === y && p.st === s; }).length; }), backgroundColor: PAL[(i + 1) % PAL.length], borderRadius: 4 }; }) },
-    { plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8 } } }, scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, ticks: { stepSize: 1 } } } });
+  liveMount(P);
 };
 
 start();
