@@ -105,7 +105,16 @@ function mk(id, type, data, opt) {
   CH[id] = new Chart(document.getElementById(id), { type: type, data: data, options: o });
 }
 function box(cls, title, sub, id) { return '<div class="card ' + cls + '"><h2>' + E(title) + '</h2><div class="sub2">' + E(sub) + '</div><div class="ch"><canvas id="' + id + '"></canvas></div></div>'; }
-
+function liveMount(P) {
+  if (window.LIVEP) { window.LIVEP(P); return; }
+  if (LD.lv) return;
+  LD.lv = 1;
+  var sc = document.createElement('script');
+  sc.src = 'livefolio.js?v=' + Date.now();
+  sc.onload = function () { if (window.LIVEP && $('#lv')) window.LIVEP(FP()); };
+  sc.onerror = function () { var c = $('#lv'); if (c) c.innerHTML = '<h2>Living portfolio</h2><div class="sub2">This section is unavailable right now.</div>'; };
+  document.head.appendChild(sc);
+}
 V.ov = function (P) {
   var S = sum(P, 'sa'), R = sum(P, 're'), U = sum(P, 'ex');
   var fun = [['Sanctioned', S, PAL[0]], ['Released', R, PAL[1]], ['Utilized', U, PAL[2]]].map(function (x) {
