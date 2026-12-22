@@ -14,6 +14,7 @@
     { "id": "fi", "label": "Finance" },
     { "id": "di", "label": "Districts" },
     { "id": "ex", "label": "Explorer" },
+    { "id": "tl", "label": "Timeline" },
     { "id": "vi", "label": "Visuals" }
   ],
   "districtAliases": {}
