@@ -88,7 +88,7 @@ function render() {
 }
 
 // Each tab lives in its own file, loaded the first time the tab is opened.
-var VF = { fi: 'finance.js', di: 'districts.js', ex: 'explorer.js', vi: 'visuals.js', tl: 'timeline.js' }, LD = {};
+var VF = { fi: 'finance.js', di: 'districts.js', ex: 'explorer.js', vi: 'visuals.js', tl: 'timeline.js', dp: 'departments.js' }, LD = {};
 function loadView(id) {
   LD[id] = 1;
   var sc = document.createElement('script');
