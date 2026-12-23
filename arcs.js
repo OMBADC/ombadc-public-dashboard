@@ -29,11 +29,8 @@
       '@media(prefers-reduced-motion:reduce){.ar-anim,.ar-fade{animation:none}}',
       '.ar-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ar-chips button{font-size:12px;text-align:left}',
       '#ar-tip{position:fixed;z-index:50;pointer-events:none;background:#1c2f52;color:#fff;font-size:12px;padding:7px 10px;border-radius:7px;max-width:320px;opacity:0}',
-      '#ar-pop{position:fixed;z-index:60;width:390px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);overflow:auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 50px rgba(15,25,45,.35);padding:16px;display:none}',
-      '#ar-pop h3{margin:0 28px 4px 0;font-size:15px;line-height:1.3}#ar-pop .x{position:absolute;right:8px;top:8px;border:0;background:none;color:var(--mut);font-size:20px;cursor:pointer}',
-      '.ar-bub{display:flex;justify-content:space-around;align-items:flex-end;text-align:center;margin:12px 0}.ar-c{border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:650;margin:0 auto 4px}',
-      '.ar-pb{margin:8px 0}.ar-pb .t{display:flex;justify-content:space-between;font-size:12px}.ar-pb .b{height:9px;border-radius:5px;background:rgba(128,140,170,.25);overflow:hidden}.ar-pb .b i{display:block;height:100%}',
-      '.ar-in{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:12.5px;margin:10px 0 0}.ar-in dt{color:var(--mut)}.ar-in dd{margin:0}'
+      '.ar-vw{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}.ar-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.ar-tabs [aria-pressed="true"]{background:#27406b;border-color:#27406b;color:#fff}',
+      '.ar-rg{display:flex;flex-wrap:wrap;gap:20px 36px;align-items:center;justify-content:center}.ar-rl{display:flex;gap:10px;margin:10px 0}.ar-rl i{width:14px;height:14px;border-radius:50%;margin-top:3px}'
     ].join('');
     document.head.appendChild(s);
   }
@@ -47,42 +44,132 @@
     t.style.left = x + 'px'; t.style.top = y + 'px';
   }
   function hideTip() { var t = document.getElementById('ar-tip'); if (t) t.style.opacity = 0; }
-  function closePop() { var p = document.getElementById('ar-pop'); if (p) p.style.display = 'none'; }
-  function openPop(r, e) {
-    var p = r.p, pop = box('ar-pop'), sa = num(p.sa), re = num(p.re), ex = num(p.ex);
-    function bub(v, c, label, note) {
-      var d = Math.round(60 + 55 * Math.sqrt(Math.max(sa > 0 ? v / sa : 0, 0)));
-      return '<div><div class="ar-c" style="width:' + d + 'px;height:' + d + 'px;background:' + c + '">' + n1(v) + '</div><b>' + label + '</b><div class="sub2">' + note + '</div></div>';
+  // ---------- the project view: money river, project road, rings ----------
+  var SELID = null, VIEW = 'river', ROWS = [], SVG = null;
+  function mark() {
+    if (!SVG) return;
+    SVG.querySelectorAll('.ar-mk').forEach(function (n) { n.remove(); });
+    var r = ROWS.filter(function (x) { return x.p.id === SELID; })[0]; if (!r) return;
+    [r.a, r.b].forEach(function (q) { SVG.appendChild(el('circle', { 'class': 'ar-mk', cx: q.x, cy: q.y, r: 11, fill: 'none', style: 'stroke:var(--ink);pointer-events:none', 'stroke-width': 2 })); });
+  }
+  function closeView() { SELID = null; var h = $('#ar-view'); if (h) h.innerHTML = ''; mark(); }
+  function openView(id, scroll) { SELID = id; view(); mark(); if (scroll) $('#ar-view').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+  function T(svg, x, y, text, size, style, anchor, weight) { svg.appendChild(el('text', { x: x, y: y, 'font-size': size || 12, 'text-anchor': anchor || 'start', 'font-weight': weight || 400, style: style || 'fill:var(--ink)' }, text)); }
+  var MUT = 'fill:var(--mut)';
+
+  function districtsOf(p) {
+    var m = {};
+    (DF[p.id] || []).forEach(function (x) { var d = canon(x['District']); m[d] = (m[d] || 0) + num(x['Utilized']); });
+    return Object.keys(m).map(function (k) { return { d: k, u: m[k] }; }).sort(function (a, b) { return b.u - a.u; });
+  }
+
+  function river(host, r, W) {
+    var p = r.p, sa = num(p.sa), re = num(p.re), ex = num(p.ex), ds = districtsOf(p).filter(function (d) { return d.u > 0; });
+    W = Math.max(W, 620);
+    var n = ds.length, H = Math.max(300, n * 46 + 90), cy = H / 2 + 14, TH = 150, gap = 14;
+    var base = Math.max(sa, re, ex, 1), h = function (v) { return Math.max(3, v / base * TH); };
+    var x = [20, W * .26, W * .52, W - 190];
+    var s = el('svg', { width: W, height: H, role: 'img', 'aria-label': 'Money flow from sanctioned to utilized' });
+    function flow(x1, c1, h1, x2, c2, h2, fill, op) {
+      var m = (x1 + x2) / 2;
+      s.appendChild(el('path', { d: 'M' + x1 + ',' + (c1 - h1 / 2) + ' C' + m + ',' + (c1 - h1 / 2) + ' ' + m + ',' + (c2 - h2 / 2) + ' ' + x2 + ',' + (c2 - h2 / 2) + ' L' + x2 + ',' + (c2 + h2 / 2) + ' C' + m + ',' + (c2 + h2 / 2) + ' ' + m + ',' + (c1 + h1 / 2) + ' ' + x1 + ',' + (c1 + h1 / 2) + 'Z', fill: fill, opacity: op }));
     }
-    function bar(label, v, c) { return '<div class="ar-pb"><div class="t"><span>' + label + '</span><b>' + Math.round(v) + '%</b></div><div class="b"><i style="width:' + Math.min(100, v) + '%;background:' + c + '"></i></div></div>'; }
-    var dm = {};
-    (DF[p.id] || []).forEach(function (x) { var d = canon(x['District']); dm[d] = (dm[d] || 0) + num(x['Utilized']); });
-    var dl = Object.keys(dm).sort(function (a, b) { return dm[b] - dm[a]; });
-    hideTip();
-    pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'Project details');
-    pop.innerHTML = '<button class="x" aria-label="Close">×</button><h3>' + E(p.t) + '</h3><div class="sub2"><span style="color:' + col(p) + '">●</span> ' + E(p.s) + ' · ' + E(p.st) + '</div>' +
-      '<div class="ar-bub">' + bub(sa, NAVY, 'Sanctioned', '₹ Cr') + bub(re, SKY, 'Released', Math.round(pc(re, sa)) + '% of sanctioned') + bub(ex, DONE, 'Utilized', Math.round(pc(ex, re)) + '% of released') + '</div>' +
-      bar('Physical progress', num(p.ph), col(p)) + bar('Utilized of sanctioned', pc(ex, sa), NAVY) +
-      '<dl class="ar-in"><dt>Start date</dt><dd>' + dt(r.s) + '</dd><dt>Completion</dt><dd>' + dt(r.e) + '</dd><dt>Department</dt><dd>' + E(p.dp || 'Not stated') + '</dd><dt>Agency</dt><dd>' + E(p.ag || 'Not stated') + '</dd><dt>Districts</dt><dd>' + E(p.ds.join(', ') || '—') + '</dd>' +
-      (dl.length > 1 ? '<dt>Utilized by district</dt><dd>' + dl.map(function (d) { return E(d) + ': ' + rs(dm[d]); }).join('<br>') + '</dd>' : '') + '</dl>';
-    pop.style.display = 'block'; pop.scrollTop = 0;
-    var w = pop.offsetWidth, h = pop.offsetHeight, x = (e.clientX || innerWidth / 2) + 16, y = (e.clientY || innerHeight / 2) - 40;
-    if (x + w > innerWidth - 8) x = Math.max(8, (e.clientX || 0) - w - 16);
-    pop.style.left = x + 'px'; pop.style.top = Math.max(8, Math.min(y, innerHeight - h - 8)) + 'px';
-    pop.querySelector('.x').onclick = closePop;
+    flow(x[0], cy, h(sa), x[1], cy, h(re), NAVY, .3); flow(x[1], cy, h(re), x[2], cy, h(ex), SKY, .45);
+    [['Sanctioned', sa, NAVY, ''], ['Released', re, SKY, Math.round(pc(re, sa)) + '% of sanctioned'], ['Utilized', ex, DONE, Math.round(pc(ex, re)) + '% of released']].forEach(function (a, i) {
+      s.appendChild(el('rect', { x: x[i] - 4, y: cy - h(a[1]) / 2, width: 8, height: h(a[1]), rx: 3, fill: a[2] }));
+      T(s, x[i] - 4, 20, a[0], 12, MUT); T(s, x[i] - 4, 39, rs(a[1]), 15, null, 'start', 700); T(s, x[i] - 4, 54, a[3], 11, MUT);
+    });
+    if (n) {
+      var tot = ds.reduce(function (t, d) { return t + d.u; }, 0), from = cy - h(ex) / 2, avail = H - 80 - (n - 1) * gap, to = 70;
+      var hs = ds.map(function (d) { return Math.max(3, Math.min(TH, avail) * d.u / tot); });
+      to = cy - (hs.reduce(function (t, v) { return t + v; }, 0) + (n - 1) * 30) / 2;
+      to = Math.max(70, to);
+      var step = n > 1 ? 30 : 0;
+      ds.forEach(function (d, i) {
+        var hh = h(ex) * d.u / tot, mid = to + hs[i] / 2;
+        flow(x[2], from + hh / 2, hh, x[3], mid, hs[i], DONE, .35);
+        s.appendChild(el('rect', { x: x[3], y: to, width: 8, height: hs[i], rx: 3, fill: DONE }));
+        T(s, x[3] + 16, mid - 2, d.d, 12.5, null, 'start', 650); T(s, x[3] + 16, mid + 13, rs(d.u) + ' utilized', 11, MUT);
+        from += hh; to += hs[i] + step;
+      });
+      s.setAttribute('height', Math.max(H, to + 10));
+    } else T(s, x[3], cy, 'No district figures', 12, MUT);
+    host.appendChild(s);
+  }
+
+  function road(host, r, W) {
+    var p = r.p; W = Math.max(W, 620);
+    var H = 270, L = 50, R = W - 50, y = 110, ph = Math.max(0, Math.min(100, num(p.ph))), today = new Date();
+    var span = Math.max(1, r.e - r.s), passed = Math.max(0, Math.min(1, (today - r.s) / span));
+    function x(f) { return L + f * (R - L); }
+    var s = el('svg', { width: W, height: H, role: 'img', 'aria-label': 'Project road from start to completion' });
+    s.appendChild(el('rect', { x: L, y: y - 16, width: R - L, height: 32, rx: 16, fill: '#8b95ab', opacity: .35 }));
+    if (ph > 0) s.appendChild(el('rect', { x: L, y: y - 16, width: Math.max(32, x(ph / 100) - L), height: 32, rx: 16, fill: DONE }));
+    s.appendChild(el('line', { x1: L + 14, x2: R - 14, y1: y, y2: y, stroke: '#fff', 'stroke-width': 2, 'stroke-dasharray': '12 10' }));
+    var first = r.s.getFullYear() + 1, last = r.e.getFullYear(), every = Math.max(1, Math.ceil((last - first + 1) / 10));
+    for (var yr = first; yr <= last; yr += every) {
+      var fx = x((new Date(yr, 0, 1) - r.s) / span);
+      s.appendChild(el('line', { x1: fx, x2: fx, y1: y - 16, y2: y - 40, style: 'stroke:var(--mut)' }));
+      s.appendChild(el('path', { d: 'M' + fx + ',' + (y - 40) + ' l18,5 l-18,6 z', fill: ONG }));
+      T(s, fx, y - 44, String(yr), 11, MUT, 'middle');
+    }
+    [[L, 'Start', dt(r.s), 'start'], [R, 'Completion', dt(r.e), 'end']].forEach(function (a) { T(s, a[0], y + 36, a[1], 11, MUT, a[3]); T(s, a[0], y + 52, a[2], 12.5, null, a[3], 650); });
+    if (today >= r.s && today <= r.e) {
+      var tx = x(passed);
+      s.appendChild(el('line', { x1: tx, x2: tx, y1: 28, y2: y + 20, stroke: '#e76f51', 'stroke-width': 2.5 }));
+      T(s, tx, 20, 'Today', 12, 'fill:#e76f51', 'middle', 700);
+    }
+    T(s, W / 2, y + 40, Math.round(ph) + '% work done', 16, null, 'middle', 700);
+    T(s, W / 2, y + 57, Math.round(passed * 100) + '% of planned time has passed', 11, MUT, 'middle');
+    var bw = Math.min(190, (W - 80) / 3);
+    [['Sanctioned', p.sa, NAVY], ['Released', p.re, SKY], ['Utilized', p.ex, DONE]].forEach(function (a, i) {
+      var cx = W / 2 + (i - 1) * (bw + 16);
+      s.appendChild(el('rect', { x: cx - bw / 2, y: 188, width: bw, height: 52, rx: 9, fill: a[2] }));
+      s.appendChild(el('rect', { x: cx - 3, y: 240, width: 6, height: 14, fill: '#8b95ab' }));
+      T(s, cx, 208, a[0], 11.5, 'fill:#fff', 'middle'); T(s, cx, 228, rs(a[1]), 14, 'fill:#fff', 'middle', 700);
+    });
+    T(s, W / 2, 267, 'Money signs show totals to date; they are not tied to points on the road.', 10.5, MUT, 'middle');
+    host.appendChild(s);
+  }
+
+  function rings(host, r) {
+    var p = r.p, list = [['Released of sanctioned', pc(p.re, p.sa), SKY, rs(p.re)], ['Utilized of sanctioned', pc(p.ex, p.sa), DONE, rs(p.ex)], ['Physical progress', num(p.ph), ONG, 'work done']];
+    var s = el('svg', { width: 300, height: 300, viewBox: '0 0 300 300', role: 'img', 'aria-label': 'Activity rings' });
+    list.forEach(function (a, i) {
+      var rad = 132 - i * 27, len = 2 * Math.PI * rad, v = Math.max(0, Math.min(100, a[1]));
+      s.appendChild(el('circle', { cx: 150, cy: 150, r: rad, fill: 'none', stroke: a[2], 'stroke-width': 21, opacity: .18 }));
+      if (v > 0) s.appendChild(el('circle', { cx: 150, cy: 150, r: rad, fill: 'none', stroke: a[2], 'stroke-width': 21, 'stroke-linecap': 'round', 'stroke-dasharray': len * v / 100 + ' ' + len, transform: 'rotate(-90 150 150)' }));
+    });
+    T(s, 150, 140, 'Sanctioned', 11, MUT, 'middle'); T(s, 150, 158, '₹' + n1(p.sa), 16, null, 'middle', 700); T(s, 150, 173, 'Cr', 11, MUT, 'middle');
+    var wrap = document.createElement('div'); wrap.className = 'ar-rg'; wrap.appendChild(s);
+    var lg = document.createElement('div');
+    lg.innerHTML = list.map(function (a) { return '<div class="ar-rl"><i style="background:' + a[2] + '"></i><div><b>' + Math.round(a[1]) + '%</b> ' + a[0] + '<div class="sub2" style="margin:0">' + a[3] + '</div></div></div>'; }).join('');
+    wrap.appendChild(lg); host.appendChild(wrap);
+  }
+
+  function view() {
+    var h = $('#ar-view'); if (!h) return;
+    var r = ROWS.filter(function (x) { return x.p.id === SELID; })[0];
+    if (!r) { SELID = null; h.innerHTML = ''; return; }
+    var p = r.p;
+    h.innerHTML = '<div class="ar-vw"><div class="ar-top"><div><h2>' + E(p.t) + '</h2><div class="sub2"><span style="color:' + col(p) + '">●</span> ' + E(p.s) + ' · ' + E(p.st) + ' · ' + E(p.dp || 'Department not stated') + ' · Agency: ' + E(p.ag || 'Not stated') + '</div></div><button type="button" class="ar-btn" id="ar-x">Close</button></div>' +
+      '<div class="ar-tabs">' + [['river', 'Money river'], ['road', 'Project road'], ['rings', 'Rings']].map(function (a) { return '<button type="button" class="ar-btn" data-v="' + a[0] + '" aria-pressed="' + (VIEW === a[0]) + '">' + a[1] + '</button>'; }).join('') + '</div><div class="ar-sc" id="ar-body"></div></div>';
+    $('#ar-x').onclick = closeView;
+    h.querySelectorAll('[data-v]').forEach(function (b) { b.onclick = function () { VIEW = b.getAttribute('data-v'); view(); }; });
+    var body = $('#ar-body'), W = body.clientWidth;
+    if (VIEW === 'river') river(body, r, W); else if (VIEW === 'road') road(body, r, W); else rings(body, r);
   }
   function bind() {
     if (BOUND) return; BOUND = true;
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePop(); });
-    document.addEventListener('mousedown', function (e) { var p = document.getElementById('ar-pop'); if (p && !p.contains(e.target) && !(e.target.closest && e.target.closest('[data-pid]'))) closePop(); });
-    $('#tabs').addEventListener('click', function () { closePop(); hideTip(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('#ar-view') && SELID) closeView(); });
+    $('#tabs').addEventListener('click', hideTip);
     var rt, w = innerWidth; addEventListener('resize', function () { if (innerWidth === w) return; w = innerWidth; clearTimeout(rt); rt = setTimeout(function () { if ($('#ar-host')) draw(false); }, 250); });
   }
 
   // ---------- the arches ----------
   function draw(animate) {
     var v = $('#v'), rows = [], miss = 0;
-    closePop(); hideTip();
+    hideTip();
     LP.forEach(function (p) {
       var r = RB[p.id] || {}, s = pd(r['Start Date']), e = pd(r['Current Completion']) || pd(r['Scheduled Completion']);
       if (!s || !e) { miss++; return; }
@@ -91,11 +178,12 @@
     var lg = '<span><i style="width:18px;height:6px;border-radius:3px;background:' + NAVY + ';opacity:.25"></i>planned span</span><span><i style="width:18px;height:6px;border-radius:3px;background:' + NAVY + '"></i>physical progress</span><span><i style="width:9px;height:9px;border-radius:50%;background:' + NAVY + '"></i>start</span><span><i style="width:11px;height:11px;border-radius:50%;background:' + DONE + '"></i>✓ completed</span><span><i style="width:11px;height:11px;border-radius:50%;border:2px solid ' + ONG + '"></i>not yet completed, completion date</span>' +
       uniq(rows.map(function (r) { return r.p.s; })).map(function (s) { return '<span><i style="width:10px;height:10px;border-radius:3px;background:' + col({ s: s }) + '"></i>' + E(s) + '</span>'; }).join('');
     var nd = rows.filter(function (r) { return r.done; }).length;
-    v.innerHTML = '<div class="grid"><div class="card c12"><div class="ar-top"><div><h2>Project arcs: start to completion across the years</h2><div class="sub2">Arches above the year line are completed projects (' + nd + '), arches below are not yet completed (' + (rows.length - nd) + '). A higher arch means a longer project, a thicker line a bigger sanctioned amount. Click a dot or arch for details, or a year to highlight it.</div></div><button class="ar-btn" id="ar-re">↺ Replay</button></div>' +
-      '<div class="ar-lg">' + lg + '</div><div class="ar-sc"><div id="ar-host"></div></div><div id="ar-fp"></div>' +
+    v.innerHTML = '<div class="grid"><div class="card c12"><div class="ar-top"><div><h2>Project arcs: start to completion across the years</h2><div class="sub2">Arches above the year line are completed projects (' + nd + '), arches below are not yet completed (' + (rows.length - nd) + '). A higher arch means a longer project, a thicker line a bigger sanctioned amount. Click a dot or arch to open that project below, or a year to highlight it.</div></div><button class="ar-btn" id="ar-re">↺ Replay</button></div>' +
+      '<div class="ar-lg">' + lg + '</div><div class="ar-sc"><div id="ar-host"></div></div><div id="ar-view"></div><div id="ar-fp"></div>' +
       (miss ? '<div class="sub2" style="margin:10px 0 0">' + miss + (miss === 1 ? ' project' : ' projects') + ' without a start or completion date ' + (miss === 1 ? 'is' : 'are') + ' not shown.</div>' : '') + '</div></div>';
     $('#ar-re').onclick = function () { draw(true); };
     var host = $('#ar-host');
+    ROWS = rows; SVG = null;
     if (!rows.length) { host.innerHTML = '<div class="sub2">' + (LP.length ? 'No project dates to show.' : 'No projects match the current filters.') + '</div>'; return; }
 
     var today = new Date();
@@ -179,20 +267,21 @@
       marks.appendChild(m);
       [g, m].forEach(function (n) {
         n.addEventListener('mouseenter', function () { hover = p.id; dim(); });
-        n.addEventListener('mousemove', function (ev) { showTip('<b>' + E(cut(p.t, 90)) + '</b><br>' + dt(r.s) + ' → ' + dt(r.e) + '<br>Sanctioned ' + n1(p.sa) + ' · Utilized ' + n1(p.ex) + ' · ' + Math.round(p.ph) + '% done<br><i>Click for details</i>', ev); });
+        n.addEventListener('mousemove', function (ev) { showTip('<b>' + E(cut(p.t, 90)) + '</b><br>' + dt(r.s) + ' → ' + dt(r.e) + '<br>Sanctioned ' + n1(p.sa) + ' · Utilized ' + n1(p.ex) + ' · ' + Math.round(p.ph) + '% done<br><i>Click to open below</i>', ev); });
         n.addEventListener('mouseleave', function () { hover = null; dim(); hideTip(); });
-        n.addEventListener('click', function (ev) { openPop(r, ev); });
+        n.addEventListener('click', function () { openView(p.id, true); });
       });
-      m.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); var bb = m.getBoundingClientRect(); openPop(r, { clientX: bb.right, clientY: bb.top }); } });
+      m.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openView(p.id, true); } });
     });
     host.appendChild(svg);
+    SVG = svg; view(); mark();
     dim();
     if (YEAR !== null) {
       var list = rows.filter(function (r) { return fset.indexOf(r.p.id) >= 0; }), c = yearCounts(YEAR), fp = $('#ar-fp');
       fp.innerHTML = '<h2 style="margin-top:10px">' + YEAR + ': ' + c[0] + ' started · ' + c[1] + ' completed · ' + c[2] + ' to complete <button class="ar-btn" id="ar-clr">Clear</button></h2><div class="ar-chips">' +
         list.map(function (r, i) { return '<button class="ar-btn" data-pid="' + E(r.p.id) + '" data-i="' + i + '"><span style="color:' + col(r.p) + '">●</span> ' + E(cut(r.p.t, 48)) + ' · ₹' + F(r.p.sa) + ' Cr</button>'; }).join('') + '</div>';
       $('#ar-clr').onclick = function () { YEAR = null; draw(false); };
-      fp.querySelectorAll('.ar-chips button').forEach(function (b) { b.onclick = function (ev) { openPop(list[+b.getAttribute('data-i')], ev); }; });
+      fp.querySelectorAll('.ar-chips button').forEach(function (b) { b.onclick = function () { openView(list[+b.getAttribute('data-i')].p.id, true); }; });
     }
   }
 
