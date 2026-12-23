@@ -42,7 +42,7 @@ function start() {
     return fetch(C.dataUrl);
   }).then(function (r) { return r.json(); }).then(function (d) {
     if (d.error) throw new Error('unavailable');
-    prep(d); ready();
+    window.DRAW = d; prep(d); ready();
   }).catch(function () { $('#msg').textContent = 'Data is temporarily unavailable. Please try again later.'; });
 }
 
@@ -50,6 +50,7 @@ function ready() {
   var st = [[F(sum(D.P, 'sa')), 'Crores sanctioned'], [D.P.length, 'Projects'], [D.dist.length, 'Districts'], [F(sum(D.P, 'ex')), 'Crores utilized']];
   $('#ls').innerHTML = st.map(function (x) { return '<div class="st"><b>' + E(x[0]) + '</b><span>' + E(x[1]) + '</span></div>'; }).join('');
   $('#msg').textContent = '';
+  if (window.LANDSET) window.LANDSET();
   $('#ft2').textContent = (C.footer || '') + ' · Amounts in ' + (C.unitBadge || '') + ' · Figures as on ' + D.last;
   fill('#fs', 'All sectors', D.sec); fill('#ft', 'All statuses', D.sts); fill('#fd', 'All districts', D.dist);
   ['#fs', '#ft', '#fd'].forEach(function (id, i) { $(id).onchange = function () { FL[['s', 't', 'd'][i]] = this.value; render(); }; });
