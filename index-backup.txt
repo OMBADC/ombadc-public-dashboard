@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OMBADC Public Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#f3f5f9;--card:#fff;--ink:#1c2740;--mut:#6b7794;--line:#e4e8f0;--navy:#27406b;--teal:#2a9d8f;--amber:#e9b44c;--coral:#e76f51;--vio:#7b6cd9;--sky:#5aa9e6;--sage:#8ab17d;--sh:0 1px 2px rgba(28,39,64,.06),0 4px 14px rgba(28,39,64,.05)}
+@media(prefers-color-scheme:dark){:root{--bg:#10151f;--card:#182030;--ink:#e8ecf5;--mut:#92a0bd;--line:#26314a;--navy:#7ea0d8;--sh:none}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.5 Inter,"Segoe UI",system-ui,sans-serif}
+#land{position:fixed;inset:0;z-index:30;background:#0B1E3D;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;font-family:'DM Sans',system-ui,sans-serif;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:56px 56px;transition:opacity .5s}
+#land.off{opacity:0;pointer-events:none}.eye{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:#5BA3E0;font-weight:500}
+#land h1{font-size:clamp(46px,9vw,56px);font-weight:600;letter-spacing:-.03em;margin:12px 0 6px;line-height:1}.sub{color:#5BA3E0;font-size:13px;margin-bottom:34px}
+.rule{width:280px;height:1px;background:rgba(55,138,221,.4);margin-bottom:30px}
+.stats{display:flex;flex-wrap:wrap;justify-content:center;margin-bottom:46px;min-height:62px}.st{padding:0 34px;border-left:1px solid rgba(255,255,255,.12)}.st:first-child{border:0}
+.st b{display:block;font:500 28px 'DM Mono',ui-monospace,monospace}.st span{font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:#5BA3E0}
+.go{background:#185FA5;color:#fff;border:0;border-radius:6px;padding:13px 34px;font:600 13px 'DM Sans',sans-serif;cursor:pointer}.go:hover{background:#378ADD}.go:disabled{opacity:.5;cursor:default}
+#msg{margin-top:18px;color:#5BA3E0;min-height:18px;font-size:12px}
+.top{background:linear-gradient(120deg,#1c2f52,#27406b 55%,#2a7f8f);color:#fff;padding:16px 26px 0}
+.row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.top h1{margin:0;font-size:20px;font-weight:650;letter-spacing:.2px}.top small{opacity:.75}
+.fl{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+select{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.28);border-radius:20px;padding:6px 12px;font:inherit;max-width:190px}select option{color:#1c2740}
+.rs{background:var(--amber);color:#1c2740;border:0;border-radius:20px;padding:6px 14px;font-weight:650;cursor:pointer}
+nav{display:flex;gap:4px;margin-top:14px;align-items:flex-end}#tabs{display:flex;gap:4px;overflow:auto;flex:1}
+nav button{background:none;border:0;color:#d5def0;padding:9px 18px;font:inherit;font-weight:550;cursor:pointer;border-radius:8px 8px 0 0;white-space:nowrap}nav button.on{background:var(--bg);color:var(--navy)}
+.rt{display:flex;gap:8px;align-items:center;padding-bottom:8px;white-space:nowrap}.bd{font-size:11px;border:1px solid rgba(255,255,255,.3);border-radius:4px;padding:2px 9px;background:rgba(255,255,255,.1)}
+#staff{color:#d5def0;font-size:12px;text-decoration:none;opacity:.8;margin-left:4px}#staff:hover{opacity:1;text-decoration:underline}
+main{max-width:1480px;margin:auto;padding:18px 26px 30px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:14px;margin-bottom:14px}
+.card{background:var(--card);border-radius:14px;padding:16px 18px;box-shadow:var(--sh);border:1px solid var(--line)}
+.k .l{color:var(--mut);font-size:11.5px;text-transform:uppercase;letter-spacing:.7px}.k .v{font-size:28px;font-weight:700;margin:2px 0}.k .v small{font-size:14px;font-weight:600;color:var(--mut)}.k .s{font-size:12px;color:var(--mut)}
+.k i{display:block;height:4px;border-radius:4px;margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px;margin-bottom:14px}.c3{grid-column:span 3}.c4{grid-column:span 4}.c5{grid-column:span 5}.c6{grid-column:span 6}.c8{grid-column:span 8}.c12{grid-column:span 12}
+@media(max-width:950px){.grid>*{grid-column:span 12}.top{padding:14px 14px 0}main{padding:14px}.fl{margin-left:0}}
+h2{font-size:13.5px;margin:0 0 2px;font-weight:650}.sub2{color:var(--mut);font-size:11.5px;margin-bottom:10px}.ch{position:relative;height:270px}
+.fun div{margin:10px 0}.fun b{display:flex;justify-content:space-between;font-weight:600}.fun span{display:block;height:26px;border-radius:6px;margin-top:3px}
+footer{color:var(--mut);font-size:11.5px;padding:6px 26px 20px;max-width:1480px;margin:auto}
+</style></head><body>
+<div id="land"><div class="eye" id="eye"></div><h1 id="ttl">OMBADC</h1><div class="sub" id="sub"></div><div class="rule"></div><div class="stats" id="ls"></div><button class="go" id="enter" disabled>Enter Dashboard →</button><div id="msg">Loading data…</div></div>
+<div class="top"><div class="row"><div><h1 id="ht"></h1><small id="hs"></small></div>
+<div class="fl"><select id="fs" aria-label="Sector"></select><select id="ft" aria-label="Status"></select><select id="fd" aria-label="District"></select><button class="rs" id="rs">Reset</button></div></div>
+<nav><div id="tabs"></div><div class="rt"><span class="bd" id="b1"></span><span class="bd" id="b2"></span><a id="staff" href="#" target="_blank" rel="noopener" hidden>Staff login</a></div></nav></div>
+<main><div class="kpis" id="kpis"></div><div id="v"></div></main><footer id="ft2"></footer>
+<script src="app.js"></script>
+</body></html>
