@@ -155,6 +155,6 @@
     if (!running && !reduce) { running = true; last = performance.now(); requestAnimationFrame(step); }
 
     var ft = $('#lfoot');
-    if (ft) ft.innerHTML = '© ' + esc(Cc.footer || 'OMBADC') + (pop > 0 ? '<span class="note">Population covered: sum of the ' + prof.length + ' districts shown</span>' : '');
+    if (ft) ft.innerHTML = '© ' + esc(Cc.footer || 'OMBADC');
   };
 })();
