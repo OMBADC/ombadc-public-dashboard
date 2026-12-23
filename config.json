@@ -16,6 +16,7 @@
     { "id": "ex", "label": "Explorer" },
     { "id": "dp", "label": "Departments" },
     { "id": "tl", "label": "Timeline" },
+    { "id": "ar", "label": "Project Arcs" },
     { "id": "vi", "label": "Visuals" }
   ],
   "districtAliases": {}
