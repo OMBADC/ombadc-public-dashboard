@@ -15,6 +15,7 @@
     { "id": "di", "label": "Districts" },
     { "id": "ex", "label": "Explorer" },
     { "id": "dp", "label": "Departments" },
+    { "id": "rc", "label": "Reach" },
     { "id": "tl", "label": "Timeline" },
     { "id": "ar", "label": "Project Arcs" },
     { "id": "vi", "label": "Visuals" }
