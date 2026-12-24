@@ -145,7 +145,7 @@
         var i = items.push({ it: it, key: s + '|' + it.n + '|' + it.u }) - 1, n = Object.keys(it.ids).length;
         return '<button type="button" class="rc-card" data-i="' + i + '" aria-expanded="false"><span class="rc-top"><span class="rc-ic" style="color:' + c + '"><i style="background:' + c + '"></i>' + svg(icon(it.n, s), 30) + '</span><span style="min-width:0"><span class="rc-v">' + fm(it.v) + '<small>' + E(unit(it.u)) + '</small></span><span class="rc-l">' + E(it.n) + '</span></span></span><span class="rc-ft"><span>Across ' + n + (n === 1 ? ' project' : ' projects') + '</span><b>By district ▾</b></span></button>';
       }).join('') + '</div></section>';
-    }).join('') + '<div class="sub2" style="margin:0">Cumulative figures' + (FL.d ? ' for ' + E(FL.d) : '') + '. Totals are added project by project, so the same household, person or school may be counted under more than one project.</div></div>';
+    }).join('') + '<div class="sub2" style="margin:0">Cumulative figures' + (FL.d ? ' for ' + E(FL.d) : '') + '. Totals are added project by project.</div></div>';
 
     var cards = host.querySelectorAll('.rc-card');
     function close() {
