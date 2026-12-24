@@ -1,5 +1,5 @@
 'use strict';
-// Reach tab: cumulative coverage in icon story bands, one band per sector.
+// Reach tab: cumulative coverage as a bold poster: households as the hero, other figures as colour tiles.
 // Figures come from window.DRAW.coverage (sum of all monthly values). No targets are shown.
 (function () {
   var OPEN = null, TOK = 0;
@@ -28,7 +28,6 @@
   }
   function svg(k, size) { return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + IC[k] + '"/></svg>'; }
   function fm(x) { return Number(x).toLocaleString('en-IN', { maximumFractionDigits: 2 }); }
-  function unit(u) { return /^number$/i.test(u) ? '' : /^hh$/i.test(u) ? 'households' : /^person/i.test(u) ? 'people' : u; }
 
   function css() {
     if (document.getElementById('rc-css')) return;
@@ -36,19 +35,22 @@
     s.textContent = [
       'main:has(.rc-wrap)>#kpis{display:none}',
       '.rc-wrap{display:flex;flex-direction:column;gap:14px}',
-      '.rc-band{display:grid;grid-template-columns:190px minmax(0,1fr);background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--sh)}',
-      '.rc-head{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px 14px;text-align:center;color:#fff}',
-      '.rc-head span{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.2);box-shadow:0 0 0 8px rgba(255,255,255,.1)}',
-      '.rc-head b{font-size:14.5px;line-height:1.3;text-shadow:0 1px 2px rgba(0,0,0,.25)}',
-      '.rc-body{padding:12px;min-width:0}.rc-items{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}',
-      '.rc-item{display:flex;gap:12px;align-items:center;text-align:left;background:none;border:1px solid transparent;border-radius:14px;padding:12px;cursor:pointer;color:var(--ink);font:inherit;min-width:0}',
-      '.rc-item:hover{background:rgba(128,140,170,.09)}.rc-item[aria-expanded="true"]{border-color:currentColor;background:rgba(128,140,170,.09)}',
-      '.rc-ic{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;position:relative;overflow:hidden}.rc-ic i{position:absolute;inset:0;opacity:.15}.rc-ic svg{position:relative}',
-      '.rc-v{display:block;font-size:27px;font-weight:700;letter-spacing:-.02em;line-height:1.15;font-variant-numeric:tabular-nums}.rc-v small{font-size:11.5px;font-weight:600;color:var(--mut);letter-spacing:0;margin-left:5px}',
-      '.rc-l{display:block;font-size:12.5px;font-weight:600}.rc-n{display:block;font-size:11px;color:var(--mut)}',
-      '.rc-split{border-top:1px solid var(--line);margin-top:10px;padding:12px}.rc-row{display:grid;grid-template-columns:100px minmax(0,1fr) 96px;gap:10px;align-items:center;margin:7px 0;font-size:12.5px}',
-      '.rc-row .b{height:11px;border-radius:6px;background:rgba(128,140,170,.18)}.rc-row .b i{display:block;height:100%;border-radius:6px}.rc-row b{text-align:right;font-variant-numeric:tabular-nums}',
-      '@media(max-width:700px){.rc-band{grid-template-columns:minmax(0,1fr)}.rc-head{flex-direction:row;justify-content:flex-start;padding:12px 16px;text-align:left}.rc-head span{width:52px;height:52px;box-shadow:none}.rc-items{grid-template-columns:minmax(0,1fr)}}'
+      '.rc-hero{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:center;border-radius:24px;padding:30px 34px;color:#fff;background:linear-gradient(120deg,#1c2f52,#27406b 45%,#2a9d8f);box-shadow:0 16px 40px rgba(28,47,82,.25)}',
+      '.rc-hero .big{font-size:clamp(46px,7vw,88px);font-weight:700;line-height:1;letter-spacing:-.035em;font-variant-numeric:tabular-nums;margin:8px 0}',
+      '.rc-hero h3{margin:0;font-size:18px}.rc-hero p{margin:4px 0 0;font-size:12.5px;opacity:.8}.rc-hero svg.art{display:block;width:100%;max-width:420px;margin-top:14px}',
+      '.rc-hd{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:16px 18px}',
+      '.rc-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));grid-auto-flow:row dense;gap:14px}',
+      '.rc-tile{position:relative;overflow:hidden;text-align:left;border:0;border-radius:20px;padding:18px;min-height:178px;cursor:pointer;color:#fff;font:inherit;display:flex;flex-direction:column;justify-content:space-between;gap:10px;box-shadow:0 8px 22px rgba(28,39,64,.14);transition:transform .2s,box-shadow .2s;min-width:0}',
+      '.rc-tile:hover{transform:translateY(-4px);box-shadow:0 16px 30px rgba(28,39,64,.22)}.rc-tile[aria-expanded="true"]{outline:3px solid var(--ink);outline-offset:2px}',
+      '.rc-tile .ghost{position:absolute;right:-18px;bottom:-22px;opacity:.16;pointer-events:none}',
+      '.rc-badge{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.22)}',
+      '.rc-v{display:block;font-size:38px;font-weight:700;letter-spacing:-.03em;line-height:1.05;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px rgba(0,0,0,.2)}',
+      '.rc-l{display:block;font-size:13.5px;font-weight:650;margin-top:3px;text-shadow:0 1px 2px rgba(0,0,0,.25)}.rc-n{display:block;font-size:11px;opacity:.9}',
+      '.rc-split{grid-column:1/-1;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px}',
+      '.rc-row{display:grid;grid-template-columns:100px minmax(0,1fr) 90px;gap:10px;align-items:center;margin:8px 0;font-size:12.5px}',
+      '.rc-row .b{height:11px;border-radius:6px;background:rgba(128,140,170,.2)}.rc-row .b i{display:block;height:100%;border-radius:6px}.rc-row b{text-align:right;font-variant-numeric:tabular-nums}',
+      '@media(prefers-reduced-motion:reduce){.rc-tile{transition:none}}',
+      '@media(max-width:800px){.rc-hero{grid-template-columns:minmax(0,1fr);padding:22px 18px;gap:18px}.rc-tiles{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.rc-v{font-size:30px}.rc-row{grid-template-columns:86px minmax(0,1fr) 76px}}'
     ].join('');
     document.head.appendChild(s);
   }
@@ -67,47 +69,69 @@
     });
     var names = Object.keys(secs).sort(function (a, b) { return D.sec.indexOf(a) - D.sec.indexOf(b); });
     if (!names.length) { host.innerHTML = '<div class="rc-wrap"><div class="card"><h2>Reach</h2><div class="sub2">No coverage figures to show' + (FL.s || FL.t || FL.d ? ' for the current filters. Press Reset to see everything.' : ' yet.') + '</div></div></div>'; return; }
-    var items = [];
-    var html = names.map(function (s) {
-      var c = PAL[(Math.max(0, D.sec.indexOf(s)) + 1) % PAL.length];
-      var list = Object.keys(secs[s]).map(function (k) { return secs[s][k]; }).sort(function (a, b) { return b.v - a.v; });
-      return '<section class="rc-band"><div class="rc-head" style="background:linear-gradient(150deg,' + c + ',' + c + 'cc)"><span>' + svg(icon('', s), 46) + '</span><b>' + E(s) + '</b></div><div class="rc-body"><div class="rc-items">' +
-        list.map(function (it) {
-          var i = items.push({ it: it, c: c, s: s }) - 1, n = Object.keys(it.ids).length;
-          return '<button type="button" class="rc-item" data-i="' + i + '" aria-expanded="false"><span class="rc-ic" style="color:' + c + '"><i style="background:' + c + '"></i>' + svg(icon(it.n, s), 27) + '</span><span style="min-width:0"><span class="rc-v"><span class="rc-num">' + fm(it.v) + '</span><small>' + E(/household/i.test(it.n) && /^hh$/i.test(it.u) ? '' : unit(it.u)) + '</small></span><span class="rc-l">' + E(it.n) + '</span><span class="rc-n">Across ' + n + (n === 1 ? ' project' : ' projects') + '</span></span></button>';
-        }).join('') + '</div><div class="rc-sp"></div></div></section>';
+    // households (from any sector) are the hero; if there are none, the largest figure is
+    var all = [], hh = null;
+    names.forEach(function (sn) {
+      Object.keys(secs[sn]).forEach(function (k) {
+        var it = secs[sn][k];
+        if (!/household/i.test(it.n)) { all.push({ it: it, s: sn }); return; }
+        if (!hh) hh = { n: it.n, u: it.u, v: 0, ids: {}, d: {} };
+        hh.v += it.v;
+        Object.keys(it.ids).forEach(function (i) { hh.ids[i] = 1; });
+        Object.keys(it.d).forEach(function (d) { hh.d[d] = (hh.d[d] || 0) + it.d[d]; });
+      });
+    });
+    all.sort(function (a, b) { return D.sec.indexOf(a.s) - D.sec.indexOf(b.s) || b.it.v - a.it.v; });
+    var hero = hh;
+    if (!hero) hero = all.splice(all.reduce(function (m, x, i) { return x.it.v > all[m].it.v ? i : m; }, 0), 1)[0].it;
+
+    function rows(it, c) {
+      var ds = Object.keys(it.d).sort(function (a, b) { return it.d[b] - it.d[a]; }), mx = it.d[ds[0]] || 1;
+      return ds.map(function (d) {
+        return '<div class="rc-row"><span>' + E(d) + '</span><div class="b"><i style="width:' + Math.max(1, it.d[d] / mx * 100) + '%;background:' + c + '"></i></div><b>' + fm(it.d[d]) + '</b></div>';
+      }).join('');
+    }
+    function projects(it) { var n = Object.keys(it.ids).length; return 'Across ' + n + (n === 1 ? ' project' : ' projects'); }
+    function houses() {
+      var o = '';
+      for (var i = 0; i < 9; i++) {
+        var x = 6 + i * 45, h = i % 2 ? 0 : 7;
+        o += '<g transform="translate(' + x + ',' + h + ')" opacity="' + (0.45 + (i % 3) * 0.2) + '"><path d="M0 22 18 6l18 16" fill="none" stroke="#e9b44c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 21h26v22H5z" fill="#fff"/><path d="M14 43V31h8v12z" fill="#27406b"/></g>';
+      }
+      return '<svg class="art" viewBox="0 0 410 52" aria-hidden="true">' + o + '</svg>';
+    }
+
+    var tiles = all.map(function (x, i) {
+      var c = PAL[(Math.max(0, D.sec.indexOf(x.s)) + 1) % PAL.length], it = x.it, k = icon(it.n, x.s);
+      x.c = c;
+      return '<button type="button" class="rc-tile" data-i="' + i + '" aria-expanded="false" style="background:' + c + ';background:linear-gradient(140deg,' + c + ',color-mix(in srgb,' + c + ' 84%,#1c2740))"><span class="ghost">' + svg(k, 128) + '</span><span class="rc-badge">' + svg(k, 30) + '</span><span><span class="rc-v"><span class="rc-num">' + fm(it.v) + '</span></span><span class="rc-l">' + E(it.n) + '</span><span class="rc-n">' + E(x.s) + ' · ' + projects(it) + '</span></span></button>';
     }).join('');
-    host.innerHTML = '<div class="rc-wrap"><div><h2 style="font-size:19px">Reach: what has been covered so far</h2><div class="sub2">Cumulative figures' + (FL.d ? ' for ' + E(FL.d) : '') + '. Click a figure to see it by district.</div></div>' + html +
+
+    host.innerHTML = '<div class="rc-wrap"><div class="rc-hero"><div><h3>' + E(hero.n) + (FL.d ? ' in ' + E(FL.d) : '') + '</h3><div class="big"><span class="rc-num">' + fm(hero.v) + '</span></div><p>Cumulative figure · ' + projects(hero) + '</p>' + (/household/i.test(hero.n) ? houses() : '') + '</div><div class="rc-hd"><h3 style="font-size:13px">By district</h3>' + rows(hero, '#e9b44c') + '</div></div>' +
+      (all.length ? '<div class="sub2" style="margin:0">Click a tile to see it by district.</div><div class="rc-tiles">' + tiles + '</div>' : '') +
       '<div class="sub2">Totals are added project by project, so the same household, person or school may be counted under more than one project.</div></div>';
 
-    var btns = host.querySelectorAll('.rc-item');
+    var btns = host.querySelectorAll('.rc-tile');
+    function close() { btns.forEach(function (o) { o.setAttribute('aria-expanded', 'false'); }); host.querySelectorAll('.rc-split').forEach(function (o) { o.remove(); }); }
     function show(b) {
-      var x = items[+b.getAttribute('data-i')], it = x.it, band = b.closest('.rc-band'), sp = band.querySelector('.rc-sp');
-      var ds = Object.keys(it.d).sort(function (a, c) { return it.d[c] - it.d[a]; }), mx = it.d[ds[0]] || 1;
+      var x = all[+b.getAttribute('data-i')];
       b.setAttribute('aria-expanded', 'true');
-      sp.innerHTML = '<div class="rc-split"><h2>' + E(it.n) + ' by district</h2>' + ds.map(function (d) {
-        return '<div class="rc-row"><span>' + E(d) + '</span><div class="b"><i style="width:' + Math.max(1, it.d[d] / mx * 100) + '%;background:' + x.c + '"></i></div><b>' + fm(it.d[d]) + '</b></div>';
-      }).join('') + '</div>';
+      b.insertAdjacentHTML('afterend', '<div class="rc-split"><h2>' + E(x.it.n) + ' by district <span class="sub2">· ' + E(x.s) + '</span></h2>' + rows(x.it, x.c) + '</div>');
     }
     btns.forEach(function (b) {
-      var x = items[+b.getAttribute('data-i')], key = x.s + '|' + x.it.n + '|' + x.it.u;
-      b.onclick = function () {
-        var was = OPEN === key;
-        btns.forEach(function (o) { o.setAttribute('aria-expanded', 'false'); });
-        host.querySelectorAll('.rc-sp').forEach(function (o) { o.innerHTML = ''; });
-        OPEN = was ? null : key; if (!was) show(b);
-      };
+      var x = all[+b.getAttribute('data-i')], key = x.s + '|' + x.it.n + '|' + x.it.u;
+      b.onclick = function () { var was = OPEN === key; close(); OPEN = was ? null : key; if (!was) show(b); };
       if (OPEN === key) show(b);
     });
 
     // count up
     if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
-    var nums = host.querySelectorAll('.rc-num'), t0 = null;
+    var nums = host.querySelectorAll('.rc-num'), vals = [hero.v].concat(all.map(function (x) { return x.it.v; })), t0 = null;
     requestAnimationFrame(function step(t) {
       if (tok !== TOK) return;
       if (t0 === null) t0 = t;
-      var f = Math.min(1, (t - t0) / 900), e = 1 - Math.pow(1 - f, 3);
-      nums.forEach(function (n, i) { var v = items[i].it.v; n.textContent = fm(f < 1 ? Math.round(v * e) : v); });
+      var f = Math.min(1, (t - t0) / 1100), e = 1 - Math.pow(1 - f, 3);
+      nums.forEach(function (n, i) { n.textContent = fm(f < 1 ? Math.round(vals[i] * e) : vals[i]); });
       if (f < 1) requestAnimationFrame(step);
     });
   };
