@@ -39,11 +39,37 @@ function start() {
     $('#ht').textContent = C.headerTitle || ''; $('#hs').textContent = C.headerSub || '';
     $('#b1').textContent = C.unitBadge || ''; $('#b2').textContent = C.liveBadge || '';
     if (C.staffLoginUrl) { var a = $('#staff'); a.href = C.staffLoginUrl; a.hidden = false; }
-    return fetch(C.dataUrl);
-  }).then(function (r) { return r.json(); }).then(function (d) {
-    if (d.error) throw new Error('unavailable');
+        return getData(3);
+  }).then(function (d) {
     window.DRAW = d; prep(d); ready();
-  }).catch(function () { $('#msg').textContent = 'Data is temporarily unavailable. Please try again later.'; });
+  }).catch(showSaved);
+}
+
+// ask for the figures up to "tries" times, and keep a copy of the last good answer in this browser
+function getData(tries) {
+  var opt = window.AbortSignal && AbortSignal.timeout ? { signal: AbortSignal.timeout(25000) } : {};
+  return fetch(C.dataUrl, opt).then(function (r) { return r.json(); }).then(function (d) {
+    if (d.error || !d.projects) throw new Error('unavailable');
+    try { localStorage.setItem('ombadc-data', JSON.stringify(d)); } catch (e) {}
+    return d;
+  }).catch(function (err) {
+    if (tries <= 1) throw err;
+    $('#msg').textContent = 'Still loading, please wait…';
+    return new Promise(function (ok) { setTimeout(ok, 3000); }).then(function () { return getData(tries - 1); });
+  });
+}
+
+// if the latest figures cannot be loaded, show the saved copy with its date
+function showSaved() {
+  try {
+    var d = JSON.parse(localStorage.getItem('ombadc-data'));
+    window.DRAW = d; prep(d); ready();
+    var note = 'Latest figures could not be loaded. Showing saved figures as on ' + D.last + '.';
+    $('#msg').textContent = note;
+    $('#ft2').textContent += ' · ' + note;
+  } catch (e) {
+    $('#msg').textContent = 'Data is temporarily unavailable. Please try again later.';
+  }
 }
 
 function ready() {
