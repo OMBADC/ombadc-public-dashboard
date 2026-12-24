@@ -1,8 +1,8 @@
 'use strict';
-// Reach tab: cumulative coverage as a bold poster: households as the hero, other figures as colour tiles.
+// Reach tab: cumulative coverage. Each sector has a heading, a divider and equal cards; a card branches into district boxes.
 // Figures come from window.DRAW.coverage (sum of all monthly values). No targets are shown.
 (function () {
-  var OPEN = null, TOK = 0;
+  var OPEN = null, BOUND = false;
   var IC = {
     home: 'M3 11.5 12 4l9 7.5M5.5 10v10h13V10M10 20v-6h4v6',
     people: 'M9 11a3.2 3.2 0 1 0 0-6.4A3.2 3.2 0 0 0 9 11zM3 20c0-3.5 2.6-5.5 6-5.5s6 2 6 5.5M16 5a3 3 0 0 1 0 5.8M17.5 14.8c2.2.6 3.5 2.4 3.5 5.2',
@@ -34,30 +34,51 @@
     var s = document.createElement('style'); s.id = 'rc-css';
     s.textContent = [
       'main:has(.rc-wrap)>#kpis{display:none}',
-      '.rc-wrap{display:flex;flex-direction:column;gap:14px}',
-      '.rc-hero{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:center;border-radius:24px;padding:30px 34px;color:#fff;background:linear-gradient(120deg,#1c2f52,#27406b 45%,#2a9d8f);box-shadow:0 16px 40px rgba(28,47,82,.25)}',
-      '.rc-hero .big{font-size:clamp(46px,7vw,88px);font-weight:700;line-height:1;letter-spacing:-.035em;font-variant-numeric:tabular-nums;margin:8px 0}',
-      '.rc-hero h3{margin:0;font-size:18px}.rc-hero p{margin:4px 0 0;font-size:12.5px;opacity:.8}.rc-hero svg.art{display:block;width:100%;max-width:420px;margin-top:14px}',
-      '.rc-hd{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:16px 18px}',
-      '.rc-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));grid-auto-flow:row dense;gap:14px}',
-      '.rc-tile{position:relative;overflow:hidden;text-align:left;border:0;border-radius:20px;padding:18px;min-height:178px;cursor:pointer;color:#fff;font:inherit;display:flex;flex-direction:column;justify-content:space-between;gap:10px;box-shadow:0 8px 22px rgba(28,39,64,.14);transition:transform .2s,box-shadow .2s;min-width:0}',
-      '.rc-tile:hover{transform:translateY(-4px);box-shadow:0 16px 30px rgba(28,39,64,.22)}.rc-tile[aria-expanded="true"]{outline:3px solid var(--ink);outline-offset:2px}',
-      '.rc-tile .ghost{position:absolute;right:-18px;bottom:-22px;opacity:.16;pointer-events:none}',
-      '.rc-badge{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.22)}',
-      '.rc-v{display:block;font-size:38px;font-weight:700;letter-spacing:-.03em;line-height:1.05;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px rgba(0,0,0,.2)}',
-      '.rc-l{display:block;font-size:13.5px;font-weight:650;margin-top:3px;text-shadow:0 1px 2px rgba(0,0,0,.25)}.rc-n{display:block;font-size:11px;opacity:.9}',
-      '.rc-split{grid-column:1/-1;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px}',
-      '.rc-row{display:grid;grid-template-columns:100px minmax(0,1fr) 90px;gap:10px;align-items:center;margin:8px 0;font-size:12.5px}',
-      '.rc-row .b{height:11px;border-radius:6px;background:rgba(128,140,170,.2)}.rc-row .b i{display:block;height:100%;border-radius:6px}.rc-row b{text-align:right;font-variant-numeric:tabular-nums}',
-      '@media(prefers-reduced-motion:reduce){.rc-tile{transition:none}}',
-      '@media(max-width:800px){.rc-hero{grid-template-columns:minmax(0,1fr);padding:22px 18px;gap:18px}.rc-tiles{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.rc-v{font-size:30px}.rc-row{grid-template-columns:86px minmax(0,1fr) 76px}}'
+      '.rc-wrap{display:flex;flex-direction:column;gap:28px}',
+      '.rc-sec h2{font-size:18px;font-weight:700;margin:0;padding-bottom:8px;border-bottom:2px solid}',
+      '.rc-grid{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-flow:row dense;gap:14px;margin-top:14px}',
+      '.rc-card{display:flex;flex-direction:column;justify-content:space-between;gap:12px;min-height:128px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;cursor:pointer;color:var(--ink);font:inherit;min-width:0}',
+      '.rc-card:hover{box-shadow:var(--sh);border-color:#059669}.rc-card[aria-expanded="true"]{border:2px solid #059669;padding:15px}',
+      '.rc-top{display:flex;gap:14px;align-items:center}.rc-ic{flex:none;width:52px;height:52px;border-radius:12px;display:grid;place-items:center;position:relative;overflow:hidden}.rc-ic i{position:absolute;inset:0;opacity:.09}.rc-ic svg{position:relative}',
+      '.rc-v{display:block;font-size:26px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums}.rc-v small{font-size:11px;font-weight:600;color:var(--mut);margin-left:5px}',
+      '.rc-l{display:block;font-size:12.5px;font-weight:600}.rc-ft{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--mut)}.rc-ft b{font-weight:600;color:#059669;white-space:nowrap}',
+      '.rc-tree{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:34px 14px;padding:24px 0 6px 26px}',
+      '.rc-box{position:relative;background:var(--card);border:2px dotted #059669;border-radius:12px;padding:11px 14px;min-width:0}',
+      '.rc-box span{display:block;font-size:12px;color:var(--mut)}.rc-box b{display:block;font-size:19px;margin:2px 0 6px;font-variant-numeric:tabular-nums}',
+      '.rc-box .b{height:9px;border-radius:5px;background:rgba(5,150,105,.14)}.rc-box .b i{display:block;height:100%;border-radius:5px;background:#059669}',
+      '.rc-wire{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}.rc-wire path{fill:none;stroke:#059669;stroke-width:2.4;stroke-dasharray:1 6;stroke-linecap:round}.rc-wire circle{fill:#059669}',
+      '@media(max-width:1050px){.rc-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:780px){.rc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.rc-grid{grid-template-columns:minmax(0,1fr)}}'
     ].join('');
     document.head.appendChild(s);
   }
 
+  // one green line leaves the card and branches to every district box
+  function wire() {
+    document.querySelectorAll('.rc-wire').forEach(function (n) { n.remove(); });
+    var tree = document.querySelector('.rc-tree'); if (!tree) return;
+    var grid = tree.parentElement, card = grid.querySelector('.rc-card[aria-expanded="true"]'); if (!card) return;
+    var g = grid.getBoundingClientRect(), c = card.getBoundingClientRect(), rows = {};
+    tree.querySelectorAll('.rc-box').forEach(function (b) { var r = b.getBoundingClientRect(), y = Math.round(r.top - g.top); (rows[y] || (rows[y] = [])).push(r.left - g.left + r.width / 2); });
+    var ys = Object.keys(rows).map(Number).sort(function (a, b) { return a - b; });
+    var cx = c.left - g.left + c.width / 2, cy = c.bottom - g.top, spine = 8, d = '', dots = [[cx, cy]];
+    ys.forEach(function (y, i) {
+      var bus = y - 16, xs = rows[y], lo = Math.min.apply(null, xs), hi = Math.max.apply(null, xs);
+      if (i === 0) {
+        d += 'M' + cx + ' ' + cy + 'V' + bus + 'M' + Math.min(lo, cx, ys.length > 1 ? spine : lo) + ' ' + bus + 'H' + Math.max(hi, cx);
+      } else d += 'M' + spine + ' ' + (ys[0] - 16) + 'V' + bus + 'H' + hi;
+      xs.forEach(function (x) { d += 'M' + x + ' ' + bus + 'V' + y; dots.push([x, y]); });
+    });
+    var NS = 'http://www.w3.org/2000/svg', s = document.createElementNS(NS, 'svg');
+    s.setAttribute('class', 'rc-wire'); s.setAttribute('width', grid.clientWidth); s.setAttribute('height', grid.clientHeight); s.setAttribute('aria-hidden', 'true');
+    var p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); s.appendChild(p);
+    dots.forEach(function (q) { var o = document.createElementNS(NS, 'circle'); o.setAttribute('cx', q[0]); o.setAttribute('cy', q[1]); o.setAttribute('r', 4); s.appendChild(o); });
+    grid.appendChild(s);
+  }
+
   V.rc = function (P) {
     css();
-    var by = {}, secs = {}, host = $('#v'), tok = ++TOK;
+    if (!BOUND) { BOUND = true; addEventListener('resize', wire); }
+    var by = {}, secs = {}, host = $('#v');
     P.forEach(function (p) { by[p.id] = p; });
     (DRAW.coverage || []).forEach(function (r) {
       var p = by[r['Project ID']], val = +r['Value'], d = canon(r['District']);
@@ -69,70 +90,35 @@
     });
     var names = Object.keys(secs).sort(function (a, b) { return D.sec.indexOf(a) - D.sec.indexOf(b); });
     if (!names.length) { host.innerHTML = '<div class="rc-wrap"><div class="card"><h2>Reach</h2><div class="sub2">No coverage figures to show' + (FL.s || FL.t || FL.d ? ' for the current filters. Press Reset to see everything.' : ' yet.') + '</div></div></div>'; return; }
-    // households (from any sector) are the hero; if there are none, the largest figure is
-    var all = [], hh = null;
-    names.forEach(function (sn) {
-      Object.keys(secs[sn]).forEach(function (k) {
-        var it = secs[sn][k];
-        if (!/household/i.test(it.n)) { all.push({ it: it, s: sn }); return; }
-        if (!hh) hh = { n: it.n, u: it.u, v: 0, ids: {}, d: {} };
-        hh.v += it.v;
-        Object.keys(it.ids).forEach(function (i) { hh.ids[i] = 1; });
-        Object.keys(it.d).forEach(function (d) { hh.d[d] = (hh.d[d] || 0) + it.d[d]; });
-      });
-    });
-    all.sort(function (a, b) { return D.sec.indexOf(a.s) - D.sec.indexOf(b.s) || b.it.v - a.it.v; });
-    var hero = hh;
-    if (!hero) hero = all.splice(all.reduce(function (m, x, i) { return x.it.v > all[m].it.v ? i : m; }, 0), 1)[0].it;
+    var TONE = ['#3f6fb0', '#6f63b8', '#2f7d4f', '#a06a1c', '#b25a45', '#2a7f8c'], items = [];
+    function unit(u) { return /^number$/i.test(u) ? '' : /^person/i.test(u) ? 'persons' : u; }
+    host.innerHTML = '<div class="rc-wrap">' + names.map(function (s) {
+      var c = TONE[Math.max(0, D.sec.indexOf(s)) % TONE.length];
+      var list = Object.keys(secs[s]).map(function (k) { return secs[s][k]; }).sort(function (a, b) { return b.v - a.v; });
+      return '<section class="rc-sec"><h2 style="border-color:' + c + '">' + E(s) + '</h2><div class="rc-grid">' + list.map(function (it) {
+        var i = items.push({ it: it, key: s + '|' + it.n + '|' + it.u }) - 1, n = Object.keys(it.ids).length;
+        return '<button type="button" class="rc-card" data-i="' + i + '" aria-expanded="false"><span class="rc-top"><span class="rc-ic" style="color:' + c + '"><i style="background:' + c + '"></i>' + svg(icon(it.n, s), 30) + '</span><span style="min-width:0"><span class="rc-v">' + fm(it.v) + '<small>' + E(unit(it.u)) + '</small></span><span class="rc-l">' + E(it.n) + '</span></span></span><span class="rc-ft"><span>Across ' + n + (n === 1 ? ' project' : ' projects') + '</span><b>By district ▾</b></span></button>';
+      }).join('') + '</div></section>';
+    }).join('') + '<div class="sub2" style="margin:0">Cumulative figures' + (FL.d ? ' for ' + E(FL.d) : '') + '. Totals are added project by project, so the same household, person or school may be counted under more than one project.</div></div>';
 
-    function rows(it, c) {
+    var cards = host.querySelectorAll('.rc-card');
+    function close() {
+      host.querySelectorAll('.rc-tree,.rc-wire').forEach(function (n) { n.remove(); });
+      cards.forEach(function (o) { o.setAttribute('aria-expanded', 'false'); o.querySelector('b').textContent = 'By district ▾'; });
+    }
+    function show(card) {
+      var it = items[+card.getAttribute('data-i')].it;
       var ds = Object.keys(it.d).sort(function (a, b) { return it.d[b] - it.d[a]; }), mx = it.d[ds[0]] || 1;
-      return ds.map(function (d) {
-        return '<div class="rc-row"><span>' + E(d) + '</span><div class="b"><i style="width:' + Math.max(1, it.d[d] / mx * 100) + '%;background:' + c + '"></i></div><b>' + fm(it.d[d]) + '</b></div>';
-      }).join('');
+      card.setAttribute('aria-expanded', 'true'); card.querySelector('b').textContent = 'Hide districts ▴';
+      card.insertAdjacentHTML('afterend', '<div class="rc-tree">' + ds.map(function (d) {
+        return '<div class="rc-box"><span>' + E(d) + '</span><b>' + fm(it.d[d]) + '</b><div class="b"><i style="width:' + Math.max(2, it.d[d] / mx * 100) + '%"></i></div></div>';
+      }).join('') + '</div>');
+      wire();
     }
-    function projects(it) { var n = Object.keys(it.ids).length; return 'Across ' + n + (n === 1 ? ' project' : ' projects'); }
-    function houses() {
-      var o = '';
-      for (var i = 0; i < 9; i++) {
-        var x = 6 + i * 45, h = i % 2 ? 0 : 7;
-        o += '<g transform="translate(' + x + ',' + h + ')" opacity="' + (0.45 + (i % 3) * 0.2) + '"><path d="M0 22 18 6l18 16" fill="none" stroke="#e9b44c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 21h26v22H5z" fill="#fff"/><path d="M14 43V31h8v12z" fill="#27406b"/></g>';
-      }
-      return '<svg class="art" viewBox="0 0 410 52" aria-hidden="true">' + o + '</svg>';
-    }
-
-    var tiles = all.map(function (x, i) {
-      var c = PAL[(Math.max(0, D.sec.indexOf(x.s)) + 1) % PAL.length], it = x.it, k = icon(it.n, x.s);
-      x.c = c;
-      return '<button type="button" class="rc-tile" data-i="' + i + '" aria-expanded="false" style="background:' + c + ';background:linear-gradient(140deg,' + c + ',color-mix(in srgb,' + c + ' 84%,#1c2740))"><span class="ghost">' + svg(k, 128) + '</span><span class="rc-badge">' + svg(k, 30) + '</span><span><span class="rc-v"><span class="rc-num">' + fm(it.v) + '</span></span><span class="rc-l">' + E(it.n) + '</span><span class="rc-n">' + E(x.s) + ' · ' + projects(it) + '</span></span></button>';
-    }).join('');
-
-    host.innerHTML = '<div class="rc-wrap"><div class="rc-hero"><div><h3>' + E(hero.n) + (FL.d ? ' in ' + E(FL.d) : '') + '</h3><div class="big"><span class="rc-num">' + fm(hero.v) + '</span></div><p>Cumulative figure · ' + projects(hero) + '</p>' + (/household/i.test(hero.n) ? houses() : '') + '</div><div class="rc-hd"><h3 style="font-size:13px">By district</h3>' + rows(hero, '#e9b44c') + '</div></div>' +
-      (all.length ? '<div class="sub2" style="margin:0">Click a tile to see it by district.</div><div class="rc-tiles">' + tiles + '</div>' : '') +
-      '<div class="sub2">Totals are added project by project, so the same household, person or school may be counted under more than one project.</div></div>';
-
-    var btns = host.querySelectorAll('.rc-tile');
-    function close() { btns.forEach(function (o) { o.setAttribute('aria-expanded', 'false'); }); host.querySelectorAll('.rc-split').forEach(function (o) { o.remove(); }); }
-    function show(b) {
-      var x = all[+b.getAttribute('data-i')];
-      b.setAttribute('aria-expanded', 'true');
-      b.insertAdjacentHTML('afterend', '<div class="rc-split"><h2>' + E(x.it.n) + ' by district <span class="sub2">· ' + E(x.s) + '</span></h2>' + rows(x.it, x.c) + '</div>');
-    }
-    btns.forEach(function (b) {
-      var x = all[+b.getAttribute('data-i')], key = x.s + '|' + x.it.n + '|' + x.it.u;
-      b.onclick = function () { var was = OPEN === key; close(); OPEN = was ? null : key; if (!was) show(b); };
-      if (OPEN === key) show(b);
+    cards.forEach(function (card) {
+      var key = items[+card.getAttribute('data-i')].key;
+      card.onclick = function () { var was = OPEN === key; close(); OPEN = was ? null : key; if (!was) show(card); };
     });
-
-    // count up
-    if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
-    var nums = host.querySelectorAll('.rc-num'), vals = [hero.v].concat(all.map(function (x) { return x.it.v; })), t0 = null;
-    requestAnimationFrame(function step(t) {
-      if (tok !== TOK) return;
-      if (t0 === null) t0 = t;
-      var f = Math.min(1, (t - t0) / 1100), e = 1 - Math.pow(1 - f, 3);
-      nums.forEach(function (n, i) { n.textContent = fm(f < 1 ? Math.round(vals[i] * e) : vals[i]); });
-      if (f < 1) requestAnimationFrame(step);
-    });
+    cards.forEach(function (card) { if (items[+card.getAttribute('data-i')].key === OPEN) show(card); });
   };
 })();
