@@ -2,7 +2,7 @@
 // Reach tab: cumulative coverage. Each sector has a heading, a divider and equal cards; a card branches into district boxes.
 // Figures come from window.DRAW.coverage (sum of all monthly values). No targets are shown.
 (function () {
-  var OPEN = null, BOUND = false;
+  var OPEN = null, BOUND = false, MODE = 'd';
   var IC = {
     home: 'M3 11.5 12 4l9 7.5M5.5 10v10h13V10M10 20v-6h4v6',
     people: 'M9 11a3.2 3.2 0 1 0 0-6.4A3.2 3.2 0 0 0 9 11zM3 20c0-3.5 2.6-5.5 6-5.5s6 2 6 5.5M16 5a3 3 0 0 1 0 5.8M17.5 14.8c2.2.6 3.5 2.4 3.5 5.2',
@@ -46,33 +46,77 @@
       '.rc-box{position:relative;background:var(--card);border:2px dotted #059669;border-radius:12px;padding:11px 14px;min-width:0}',
       '.rc-box span{display:block;font-size:12px;color:var(--mut)}.rc-box b{display:block;font-size:19px;margin:2px 0 6px;font-variant-numeric:tabular-nums}',
       '.rc-box .b{height:9px;border-radius:5px;background:rgba(5,150,105,.14)}.rc-box .b i{display:block;height:100%;border-radius:5px;background:#059669}',
+      '.rc-sw{grid-column:1/-1;display:flex;gap:6px;margin-bottom:-6px;justify-self:start;position:relative;z-index:1}.rc-sw button{font:inherit;font-size:12px;font-weight:600;padding:5px 14px;border-radius:99px;border:1px solid #059669;background:var(--card);color:var(--ink);cursor:pointer}.rc-sw button[aria-pressed="true"]{background:#047857;color:#fff}',
+      '.rc-box{z-index:1;align-self:start}.rc-box .rc-pt{font-weight:600;color:var(--ink);line-height:1.35}.rc-pd{display:grid;grid-template-columns:78px minmax(0,1fr) auto;gap:6px;align-items:center;margin-top:5px}.rc-box .rc-pd span{font-size:11px}.rc-pd em{font-style:normal;font-size:11px;font-weight:600;text-align:right}',
+      '.rc-wire .rc-spark{fill:#10b981;filter:drop-shadow(0 0 5px #10b981)}',
       '.rc-wire{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}.rc-wire path{fill:none;stroke:#059669;stroke-width:2.4;stroke-dasharray:1 6;stroke-linecap:round}.rc-wire circle{fill:#059669}',
       '@media(max-width:1050px){.rc-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:780px){.rc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.rc-grid{grid-template-columns:minmax(0,1fr)}}'
     ].join('');
     document.head.appendChild(s);
   }
 
-  // one green line leaves the card and branches to every district box
+  // one green line leaves the card and branches to every box; boxes float and sparks travel the lines
+  var NS = 'http://www.w3.org/2000/svg';
+  function make(tag, a) { var e = document.createElementNS(NS, tag); for (var k in a) e.setAttribute(k, a[k]); return e; }
   function wire() {
     document.querySelectorAll('.rc-wire').forEach(function (n) { n.remove(); });
     var tree = document.querySelector('.rc-tree'); if (!tree) return;
     var grid = tree.parentElement, card = grid.querySelector('.rc-card[aria-expanded="true"]'); if (!card) return;
-    var g = grid.getBoundingClientRect(), c = card.getBoundingClientRect(), rows = {};
-    tree.querySelectorAll('.rc-box').forEach(function (b) { var r = b.getBoundingClientRect(), y = Math.round(r.top - g.top); (rows[y] || (rows[y] = [])).push(r.left - g.left + r.width / 2); });
-    var ys = Object.keys(rows).map(Number).sort(function (a, b) { return a - b; });
-    var cx = c.left - g.left + c.width / 2, cy = c.bottom - g.top, spine = 8, d = '', dots = [[cx, cy]];
-    ys.forEach(function (y, i) {
-      var bus = y - 16, xs = rows[y], lo = Math.min.apply(null, xs), hi = Math.max.apply(null, xs);
-      if (i === 0) {
-        d += 'M' + cx + ' ' + cy + 'V' + bus + 'M' + Math.min(lo, cx, ys.length > 1 ? spine : lo) + ' ' + bus + 'H' + Math.max(hi, cx);
-      } else d += 'M' + spine + ' ' + (ys[0] - 16) + 'V' + bus + 'H' + hi;
-      xs.forEach(function (x) { d += 'M' + x + ' ' + bus + 'V' + y; dots.push([x, y]); });
-    });
-    var NS = 'http://www.w3.org/2000/svg', s = document.createElementNS(NS, 'svg');
-    s.setAttribute('class', 'rc-wire'); s.setAttribute('width', grid.clientWidth); s.setAttribute('height', grid.clientHeight); s.setAttribute('aria-hidden', 'true');
-    var p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); s.appendChild(p);
-    dots.forEach(function (q) { var o = document.createElementNS(NS, 'circle'); o.setAttribute('cx', q[0]); o.setAttribute('cy', q[1]); o.setAttribute('r', 4); s.appendChild(o); });
+    var still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+    var boxes = Array.prototype.slice.call(tree.querySelectorAll('.rc-box'));
+    var clock = boxes.map(function (b, i) { return i * 1300; });
+    var s = make('svg', { 'class': 'rc-wire', 'aria-hidden': 'true' }), path = make('path', {});
+    s.appendChild(path);
+    var start = make('circle', { r: 4 }); s.appendChild(start);
+    var dots = boxes.map(function () { var o = make('circle', { r: 4 }); s.appendChild(o); return o; });
+    var sparks = still ? [] : boxes.map(function () { var o = make('circle', { r: 3.5, 'class': 'rc-spark' }); s.appendChild(o); return o; });
     grid.appendChild(s);
+    function along(pts, f) {
+      var len = [], tot = 0, i;
+      for (i = 1; i < pts.length; i++) { len.push(Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])); tot += len[i - 1]; }
+      var at = f * tot;
+      for (i = 0; i < len.length; i++) {
+        if (at <= len[i] || i === len.length - 1) { var k = len[i] ? at / len[i] : 0; return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * k, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * k]; }
+        at -= len[i];
+      }
+      return pts[0];
+    }
+    var last = null;
+    function frame(t) {
+      var dt = last === null ? 0 : t - last; last = t;
+      var cx = card.offsetLeft + card.offsetWidth / 2, cy = card.offsetTop + card.offsetHeight, spine = 8, rows = {};
+      var pos = boxes.map(function (b, i) {
+        if (!still && !b.matches(':hover') && !b.matches(':focus-within')) clock[i] += dt;
+        var dx = still ? 0 : Math.sin(clock[i] / 1100) * 3, dy = still ? 0 : Math.cos(clock[i] / 900) * 3.5;
+        b.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+        var row = b.offsetTop, x = b.offsetLeft + b.offsetWidth / 2;
+        (rows[row] || (rows[row] = [])).push(x);
+        return { row: row, x: x, tx: x + dx, ty: row + dy };
+      });
+      var ys = Object.keys(rows).map(Number).sort(function (a, b) { return a - b; }), bus0 = ys[0] - 16, d = 'M' + cx + ' ' + cy + 'V' + bus0;
+      ys.forEach(function (y, i) {
+        var bus = y - 16, hi = Math.max.apply(null, rows[y]), lo = Math.min.apply(null, rows[y]);
+        if (i === 0) d += 'M' + Math.min(lo, cx, ys.length > 1 ? spine : lo) + ' ' + bus + 'H' + Math.max(hi, cx);
+        else d += 'M' + spine + ' ' + bus0 + 'V' + bus + 'H' + hi;
+      });
+      pos.forEach(function (p, i) {
+        var bus = p.row - 16;
+        d += 'M' + p.x + ' ' + bus + 'L' + p.tx + ' ' + p.ty;
+        dots[i].setAttribute('cx', p.tx); dots[i].setAttribute('cy', p.ty);
+        if (still) return;
+        var pts = [[cx, cy], [cx, bus0]];
+        if (p.row !== ys[0]) pts.push([spine, bus0], [spine, bus]);
+        pts.push([p.x, bus], [p.tx, p.ty]);
+        var f = (t / 2400 + i * .17) % 1, q = along(pts, f);
+        sparks[i].setAttribute('cx', q[0]); sparks[i].setAttribute('cy', q[1]);
+        var glow = f > .82 ? (f - .82) / .18 : f < .18 ? 1 - f / .18 : 0;
+        boxes[i].style.boxShadow = '0 0 ' + (6 + 16 * glow) + 'px rgba(16,185,129,' + (.12 + .4 * glow) + ')';
+      });
+      path.setAttribute('d', d); start.setAttribute('cx', cx); start.setAttribute('cy', cy);
+      s.setAttribute('width', grid.clientWidth); s.setAttribute('height', grid.clientHeight);
+    }
+    frame(performance.now());
+    if (!still) (function loop(t) { if (!s.isConnected) return; if (t) frame(t); requestAnimationFrame(loop); })();
   }
 
   V.rc = function (P) {
@@ -86,6 +130,8 @@
       var sec = secs[p.s] || (secs[p.s] = {}), key = r['Indicator'] + '|' + r['Unit'];
       var it = sec[key] || (sec[key] = { n: String(r['Indicator']), u: String(r['Unit'] || ''), v: 0, ids: {}, d: {} });
       it.v += val; it.ids[p.id] = 1;
+      var pj = (it.pr || (it.pr = {}))[p.id] || (it.pr[p.id] = { t: p.t, v: 0, d: {} }), pdn = d || 'District not stated';
+      pj.v += val; pj.d[pdn] = (pj.d[pdn] || 0) + val;
       var dn = d || 'District not stated'; it.d[dn] = (it.d[dn] || 0) + val;
     });
     var names = Object.keys(secs).sort(function (a, b) { return D.sec.indexOf(a) - D.sec.indexOf(b); });
@@ -106,13 +152,28 @@
       host.querySelectorAll('.rc-tree,.rc-wire').forEach(function (n) { n.remove(); });
       cards.forEach(function (o) { o.setAttribute('aria-expanded', 'false'); o.querySelector('b').textContent = 'By district ▾'; });
     }
+    function keys(o, val) { return Object.keys(o).sort(function (a, b) { return val(o[b]) - val(o[a]); }); }
+    function bar(v, mx) { return '<div class="b"><i style="width:' + Math.max(2, v / mx * 100) + '%"></i></div>'; }
     function show(card) {
-      var it = items[+card.getAttribute('data-i')].it;
-      var ds = Object.keys(it.d).sort(function (a, b) { return it.d[b] - it.d[a]; }), mx = it.d[ds[0]] || 1;
-      card.setAttribute('aria-expanded', 'true'); card.querySelector('b').textContent = 'Hide districts ▴';
-      card.insertAdjacentHTML('afterend', '<div class="rc-tree">' + ds.map(function (d) {
-        return '<div class="rc-box"><span>' + E(d) + '</span><b>' + fm(it.d[d]) + '</b><div class="b"><i style="width:' + Math.max(2, it.d[d] / mx * 100) + '%"></i></div></div>';
-      }).join('') + '</div>');
+      var it = items[+card.getAttribute('data-i')].it, boxes;
+      if (MODE === 'd') {
+        var ds = keys(it.d, Number), mx = it.d[ds[0]] || 1;
+        boxes = ds.map(function (d) { return '<div class="rc-box"><span>' + E(d) + '</span><b>' + fm(it.d[d]) + '</b>' + bar(it.d[d], mx) + '</div>'; });
+      } else {
+        boxes = keys(it.pr, function (p) { return p.v; }).map(function (id) {
+          var p = it.pr[id], ds = keys(p.d, Number), mx = p.d[ds[0]] || 1;
+          return '<div class="rc-box"><span class="rc-pt">' + E(p.t) + '</span><b>' + fm(p.v) + '</b>' + ds.map(function (d) {
+            return '<div class="rc-pd"><span>' + E(d) + '</span>' + bar(p.d[d], mx) + '<em>' + fm(p.d[d]) + '</em></div>';
+          }).join('') + '</div>';
+        });
+      }
+      card.setAttribute('aria-expanded', 'true'); card.querySelector('b').textContent = 'Hide ▴';
+      card.insertAdjacentHTML('afterend', '<div class="rc-tree"><div class="rc-sw">' + [['d', 'By district'], ['p', 'By project']].map(function (m) {
+        return '<button type="button" data-m="' + m[0] + '" aria-pressed="' + (MODE === m[0]) + '">' + m[1] + '</button>';
+      }).join('') + '</div>' + boxes.join('') + '</div>');
+      card.parentElement.querySelectorAll('.rc-sw button').forEach(function (b) {
+        b.onclick = function () { MODE = b.getAttribute('data-m'); close(); show(card); };
+      });
       wire();
     }
     cards.forEach(function (card) {
