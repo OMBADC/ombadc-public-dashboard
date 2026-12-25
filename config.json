@@ -18,7 +18,8 @@
     { "id": "rc", "label": "Reach" },
     { "id": "tl", "label": "Timeline" },
     { "id": "ar", "label": "Project Arcs" },
-    { "id": "vi", "label": "Visuals" }
+    { "id": "vi", "label": "Visuals" },
+    { "id": "gx", "label": "Project Atlas" }
   ],
   "districtAliases": {}
 }
