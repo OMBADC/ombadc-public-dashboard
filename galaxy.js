@@ -1,235 +1,157 @@
 'use strict';
-// Project Atlas tab: all projects on a chess board; a square opens that project as a star constellation.
-// All figures come from window.DRAW. District amounts come only from the district financial rows.
+// Project Atlas tab: every project as a star radiating from OMBADC through its sector; a star opens the full record.
+// All figures come from window.DRAW. District amounts come only from the district financial rows. No overdue or delay wording.
 (function () {
-  var NS = 'http://www.w3.org/2000/svg';
-  var LIST = [], CUR = -1, HI = null, TOK = 0, RB = {}, DF = {}, CV = {}, BOUND = false, COL = {};
+  var LIST = [], CUR = null, RB = {}, DF = {}, CV = {}, BOUND = false, INTRO = true;
+  var SC = ['#d97757', '#6a9bcc', '#788c5d', '#c9a27e', '#c46686', '#cbb26a', '#9a8fc0'];
   var DAY = true; try { DAY = localStorage.getItem('ombadc-atlas-mode') !== 'night'; } catch (e) {}
-  // deeper versions of the night colours, so bubbles read well on the light sky
-  var STRONG = { '#8fd8ff': '#1c7fb8', '#b7a6ff': '#6d55c9', '#cdbdff': '#6d55c9', '#ffc2a8': '#c4552f', '#bfe8c4': '#2f7d45', '#d9e4ff': '#3f5fae', '#ffe08a': '#a8780a', '#ffd0a0': '#b8650f', '#a8e6ff': '#1479a8', '#9ff0d8': '#0d8a6c', '#ffb6d5': '#b83b75', '#ffd36b': '#b8860b' };
   function setMode() { DAY = !DAY; try { localStorage.setItem('ombadc-atlas-mode', DAY ? 'day' : 'night'); } catch (e) {} }
   function modeLabel() { return DAY ? '☾ Night view' : '☀ Day view'; }
-  function alpha(c, a) { return c.charAt(0) === '#' ? mix(c, c, 0).replace('rgb(', 'rgba(').replace(')', ',' + a + ')') : c.replace('rgb(', 'rgba(').replace(')', ',' + a + ')'); }
-  var SPARE = ['#c2527a', '#9a6b42', '#5f7183', '#1f8a9e', '#7d8a2e', '#a4479e', '#b0473c'];
-  var NAMED = [[/water/i, '#12998a'], [/educat/i, '#6d55c9'], [/health/i, '#d4553f'], [/environ|forest|pollut/i, '#3b8f45'], [/road|connect|communic/i, '#bd7f10']];
-  var IC = {
-    drop: 'M12 3s6.500 7 6.500 11.500a6.500 6.500 0 0 1-13 0C5.500 10 12 3 12 3z', school: 'M2.500 9 12 4.500 21.500 9 12 13.500zM6.500 11v5c3 2.600 8 2.600 11 0v-5M21.500 9v6',
-    health: 'M9 3.500h6V9h5.500v6H15v5.500H9V15H3.500V9H9z', leaf: 'M5 19C5 10 10 5 20 4c0 10-5 15-13 14M5 20c2-5 5-8 9-10', road: 'M8 3 4 21M16 3l4 18M12 4v3M12 11v3M12 18v3',
-    work: 'M4 8h16v12H4zM9 8V5h6v3M4 13h16', star: 'M12 3.500l2.600 5.400 5.900.8-4.300 4.100 1 5.800L12 16.800l-5.200 2.800 1-5.800-4.300-4.100 5.900-.8z'
-  };
-  var IR = [[/water/i, 'drop'], [/educat/i, 'school'], [/health/i, 'health'], [/environ|forest|pollut|agri/i, 'leaf'], [/road|connect|communic/i, 'road'], [/skill|livelihood|employ/i, 'work']];
 
   function num(x) { x = +x; return isFinite(x) ? x : 0; }
-  function money(x) { return '₹' + num(x).toLocaleString('en-IN', { maximumFractionDigits: 2 }) + ' Cr'; }
-  function fm(x) { return num(x).toLocaleString('en-IN', { maximumFractionDigits: 2 }); }
-  function pd(s) { var m = /(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(String(s || '')); return m ? new Date(+m[3], +m[2] - 1, +m[1]).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—'; }
-  function ico(sector) { var i; for (i = 0; i < IR.length; i++) if (IR[i][0].test(sector)) return IR[i][1]; return 'star'; }
-  function svg(k, s) { return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + IC[k] + '"/></svg>'; }
-  function mix(c, to, f) { var a = parseInt(c.slice(1), 16), b = parseInt(to.slice(1), 16); function ch(s) { return Math.round(((a >> s) & 255) * (1 - f) + ((b >> s) & 255) * f); } return 'rgb(' + ch(16) + ',' + ch(8) + ',' + ch(0) + ')'; }
-  function colours() {
-    var n = 0; COL = {};
-    D.sec.forEach(function (s) { var i; for (i = 0; i < NAMED.length; i++) if (NAMED[i][0].test(s)) { COL[s] = NAMED[i][1]; return; } COL[s] = SPARE[n++ % SPARE.length]; });
-  }
-  function el(tag, a) { var e = document.createElementNS(NS, tag); for (var k in a) e.setAttribute(k, a[k]); return e; }
-  function still() { return matchMedia('(prefers-reduced-motion:reduce)').matches; }
+  function sum(l, k) { return l.reduce(function (a, p) { return a + num(p[k]); }, 0); }
+  function n(x, d) { return num(x).toLocaleString('en-IN', { maximumFractionDigits: d || 0 }); }
+  function pd(s) { var m = /(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(String(s || '')); return m ? new Date(+m[3], +m[2] - 1, +m[1]) : null; }
+  function dt(d) { return d ? d.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }) : 'Not recorded'; }
+  function raw(p) { return RB[p.id] || {}; }
+  function sdate(p) { return pd(raw(p)['Start Date']); }
+  function edate(p) { return pd(raw(p)['Current Completion']) || pd(raw(p)['Scheduled Completion']); }
+  function col(p) { return p.st === 'Completed' ? '#788c5d' : p.st === 'Ongoing' ? '#6a9bcc' : '#b0aea5'; }
+  function sc(s) { return SC[Math.max(0, D.sec.indexOf(s)) % SC.length]; }
+  function short(p) { return String(p.id).replace(/\D/g, '').replace(/^0+(?=\d\d)/, ''); }
+  function hex(x, y, r) { return [0, 1, 2, 3, 4, 5].map(function (i) { return (x + r * Math.cos(i * Math.PI / 3)).toFixed(1) + ',' + (y + r * Math.sin(i * Math.PI / 3)).toFixed(1); }).join(' '); }
 
   function css() {
     if (document.getElementById('gx-css')) return;
+    var f = document.createElement('link'); f.rel = 'stylesheet'; f.href = 'https://fonts.googleapis.com/css2?family=Lora:wght@400;500&display=swap'; document.head.appendChild(f);
     var s = document.createElement('style'); s.id = 'gx-css';
     s.textContent = [
       'main:has(.gx-wrap)>#kpis{display:none}',
-      '.gx-lg{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.gx-lg button{display:flex;gap:7px;align-items:center;font:inherit;font-size:12.5px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:5px 13px;cursor:pointer}.gx-lg i{width:12px;height:12px;border-radius:3px}.gx-lg button[aria-pressed="true"]{outline:2px solid var(--ink)}',
-      '.gx-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:10px}.gx-mode{font:inherit;font-size:12.5px;font-weight:600;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:6px 14px;cursor:pointer;white-space:nowrap}',
-      '.gx-strip{display:flex;flex-wrap:wrap;gap:6px 22px;justify-content:center;align-items:baseline;padding:10px 16px;margin-bottom:14px;border-radius:12px;border:1px solid var(--line);background:var(--card)}.gx-strip b{font-size:24px}',
-      '.gx-frame{padding:16px;border-radius:18px;border:1px solid #cfdcee;background:linear-gradient(160deg,#eef4fd,#e3edf9)}.gx-wrap.night .gx-frame{border-color:#2b3044;background:linear-gradient(160deg,#191c2a,#0e1018)}',
-      '.gx-board{display:grid;gap:14px;grid-auto-rows:146px}',
-      '.gx-sq{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:0;border-radius:14px;padding:8px 7px;font:inherit;cursor:pointer;min-width:0;transition:transform .18s,opacity .2s,box-shadow .18s}',
-      '.gx-sq:hover,.gx-sq:focus-visible{transform:translateY(-4px);z-index:3;box-shadow:0 12px 24px rgba(28,39,64,.25)!important}.gx-sq.dim{opacity:.18}',
-      '.gx-no{position:absolute;left:8px;top:6px;font-size:10.5px;font-weight:700;opacity:.65}.gx-st{position:absolute;right:8px;top:3px;font-size:16px;color:#ffd95e;text-shadow:0 1px 2px rgba(0,0,0,.5)}',
-      '.gx-ring{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center}.gx-ring span{width:38px;height:38px;border-radius:50%;display:grid;place-items:center}',
-      '.gx-nm{font-size:11.5px;line-height:15px;font-weight:600;text-align:center;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-height:45px;max-width:100%}.gx-pc{font-size:10.5px;opacity:.85}',
-      '#gx-sky{position:fixed;inset:0;z-index:80;background:radial-gradient(ellipse at 85% 12%,#17132b,#06060b 55%,#010103);color:#fff;overflow:hidden}#gx-sky canvas{position:absolute;inset:0;width:100%;height:100%}',
-      '.gx-bar{position:absolute;left:0;right:0;top:0;z-index:5;display:flex;justify-content:space-between;gap:8px;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top))}',
-      '.gx-bar button{font:inherit;font-size:13px;color:#fff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);border-radius:99px;padding:6px 14px;cursor:pointer}',
-      '.gx-scroll{position:absolute;left:0;right:0;top:54px;bottom:0;overflow:auto}.gx-stage{position:relative;margin:0 auto}.gx-stage svg{position:absolute;left:0;top:0;pointer-events:none}',
-      '.gx-node{position:absolute;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8px;box-sizing:border-box;border:1.5px solid;background:radial-gradient(circle at 50% 35%,#2a2c3c,#08090f 70%);color:#fff;font:inherit;cursor:pointer;transition:left .9s cubic-bezier(.2,.8,.2,1),top .9s cubic-bezier(.2,.8,.2,1),opacity .6s,transform .9s}',
-      '.gx-node small{font-size:10.5px;line-height:1.2}.gx-node b{font-size:12.5px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px}',
-      '.gx-node.start{opacity:0;transform:rotate(-200deg) scale(.2)}',
-      '@keyframes gx-tw{50%{filter:brightness(1.35)}}.gx-node.tw{animation:gx-tw 2.8s ease-in-out infinite}',
-      '.gx-panel{position:absolute;z-index:6;left:50%;bottom:14px;transform:translateX(-50%);width:440px;max-width:calc(100vw - 20px);max-height:52vh;overflow:auto;background:rgba(14,15,26,.97);border:1px solid rgba(255,255,255,.28);border-radius:14px;padding:14px 16px}',
-      '.gx-panel h3{margin:0 30px 8px 0;font-size:14px}.gx-panel .x{position:absolute;right:8px;top:8px;background:none;border:0;color:#fff;font-size:20px;cursor:pointer}',
-      '.gx-row{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:12px;margin:6px 0}.gx-row i{display:block;height:8px;border-radius:4px}',
-      '#gx-sky.day{background:radial-gradient(ellipse at 85% 12%,#e6e4fa,#eaf2fd 55%,#f7faff);color:#1c2740}',
-      '#gx-sky.day .gx-bar button{color:#1c2740;background:rgba(255,255,255,.8);border-color:#b9c8e0}',
-      '#gx-sky.day .gx-node{border-width:2.5px;background:radial-gradient(circle at 50% 35%,#ffffff,#f1f6ff 75%);color:#1c2740}#gx-sky.day .gx-node.tw{animation-name:gx-tw-day}@keyframes gx-tw-day{50%{filter:brightness(1.04) saturate(1.5)}}',
-      '#gx-sky.day .gx-panel{background:rgba(255,255,255,.98);border-color:#c5d3ea;box-shadow:0 14px 40px rgba(28,39,64,.2)}#gx-sky.day .gx-panel .x{color:#1c2740}#gx-sky.day .gx-row i{filter:brightness(.68) saturate(1.6)}',
-      '@media(prefers-reduced-motion:reduce){.gx-sq,.gx-node{transition:none}.gx-node.tw{animation:none}}'
+      '.gx{--bg:#faf9f5;--pn:#f0eee6;--ln:#e3dfd3;--tx:#141413;--mu:#6e6c64;--cd:#fff;color:var(--tx);background:var(--bg)}',
+      '.gx.night{--bg:#141413;--pn:#1f1e1d;--ln:#3a3935;--tx:#faf9f5;--mu:#b0aea5;--cd:#1f1e1d}',
+      '.gx h1,.gx h2,.gx h3,.gx-serif{font-family:Lora,Georgia,serif;font-weight:500}',
+      '.gx-wrap{border:1px solid var(--ln);border-radius:24px;padding:22px}.gx-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.gx-top h2{margin:0;font-size:28px}.gx-mu{color:var(--mu);font-size:12.5px}',
+      '.gx-btn{font:inherit;font-size:13px;background:transparent;color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:6px 14px;cursor:pointer;white-space:nowrap}',
+      '.gx-info{min-height:92px;margin-top:12px;border-top:1px solid var(--tx);border-bottom:1px solid var(--ln);padding:10px 0}.gx-info b{display:block;font:500 17px/1.4 Lora,Georgia,serif;margin:2px 0}',
+      '.gx-svg{display:block;width:100%;max-width:940px;margin:0 auto;fill:var(--tx)}.gx-star{cursor:pointer;transition:opacity .15s}.gx-svg:has(.gx-star:hover) .gx-star:not(:hover){opacity:.18}.gx-star:hover{filter:brightness(1.2)}.gx-star:focus{outline:none}.gx-star:focus-visible{filter:drop-shadow(0 0 6px #d97757)}',
+      '.gx-flow{stroke-dasharray:3 9;animation:gx-flow 1.6s linear infinite}@keyframes gx-flow{to{stroke-dashoffset:-24}}',
+      '.gx-pop{transform-box:fill-box;transform-origin:center;animation:gx-pop .5s cubic-bezier(.2,1.6,.4,1) backwards}@keyframes gx-pop{from{transform:scale(0) rotate(-60deg);opacity:0}}',
+      '.gx-key{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;font-size:12px;color:var(--mu);margin-top:8px}.gx-key i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}',
+      '.gx-list h3{margin:18px 0 4px;font-size:16px}.gx-item{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--ln);background:none;color:var(--tx);font:inherit;font-size:13px;padding:10px 0;cursor:pointer}.gx-item i{flex:none;width:11px;height:11px;border-radius:50%}.gx-item span{flex:1}',
+      '#gx-rec{position:fixed;inset:0;z-index:80;overflow:auto;padding:20px max(4vw,calc(50% - 600px)) 40px;padding-top:max(20px,env(safe-area-inset-top))}',
+      '#gx-rec h1{font-size:clamp(23px,3vw,36px);line-height:1.2;margin:6px 0}.gx-bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}',
+      '.gx-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:16px;margin-top:16px}.gx-rings{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}',
+      '.gx-card{border:1px solid var(--ln);border-radius:16px;padding:18px;background:var(--cd);min-width:0}.gx-card h3{margin:0 0 10px;font-size:18px}',
+      '.gx-card svg{display:block;width:100%;fill:var(--tx);font-size:12px}.gx-lab{margin-top:10px;font-size:12.5px}.gx-bl{height:6px;background:var(--ln);margin:3px 0 8px}.gx-bl i{display:block;height:100%}.gx-scroll{overflow-x:auto}',
+      '@media(prefers-reduced-motion:reduce){.gx-flow,.gx-pop{animation:none}}',
+      '@media print{body:has(#gx-rec)>*:not(#gx-rec){display:none!important}#gx-rec{position:static;padding:0}#gx-rec .gx-bar{display:none}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}'
     ].join('');
     document.head.appendChild(s);
   }
 
-  // ---------- the board ----------
+  // ---------- the constellation ----------
+  function star(secs) {
+    var C = 600, total = LIST.length, step = 2 * Math.PI / (total + secs.length), a = -Math.PI / 2, h = '', no = 0, i;
+    function xy(an, r) { return [(C + r * Math.cos(an)).toFixed(1), (C + r * Math.sin(an)).toFixed(1)]; }
+    function link(a1, r1, a2, r2, c, w, cls) { var m = (r1 + r2) / 2; return '<path class="' + (cls || '') + '" d="M' + xy(a1, r1) + 'C' + xy(a1, m) + ' ' + xy(a2, m) + ' ' + xy(a2, r2) + '" fill="none" stroke="' + c + '" stroke-width="' + w + '" opacity=".65"/>'; }
+    for (i = 0; i < 140; i++) h += '<circle cx="' + (i * 397) % 1200 + '" cy="' + (i * (i * 7 + 131)) % 1200 + '" r="' + (i % 9 ? .9 : 2) + '" style="fill:var(--tx)" opacity="' + (.08 + (i % 5) / 28) + '"/>';
+    secs.forEach(function (s) {
+      var g = LIST.filter(function (p) { return p.s === s; }), c = sc(s), m = a + (g.length - 1) * step / 2, q = xy(m, 190);
+      h += link(m, 74, m, 160, c, 2 + Math.sqrt(sum(g, 'sa')) / 14, 'gx-flow');
+      g.forEach(function (p) {
+        var at = xy(a, 410), x = +at[0], y = +at[1], r = 10 + Math.min(6, Math.sqrt(num(p.sa)) / 11), deg = a * 180 / Math.PI, left = Math.cos(a) < 0, t = xy(a, 440), ph = Math.max(0, Math.min(100, num(p.ph)));
+        h += '<g class="gx-star" data-id="' + E(p.id) + '" tabindex="0" role="button" aria-label="' + E(p.t) + '">' + link(m, 222, a, 410 - r, c, 1.2) +
+          '<g' + (INTRO ? ' class="gx-pop" style="animation-delay:' + (no++ * 25) + 'ms"' : '') + '><polygon points="' + hex(x, y, r) + '" fill="' + col(p) + '"/><circle cx="' + x + '" cy="' + y + '" r="' + (r + 4) + '" fill="none" stroke="var(--ln)" stroke-width="2.5"/>' +
+          (ph > 0 ? '<circle cx="' + x + '" cy="' + y + '" r="' + (r + 4) + '" fill="none" style="stroke:var(--tx)" stroke-width="2.5" pathLength="100" stroke-dasharray="' + ph + ' 100" transform="rotate(-90 ' + x + ' ' + y + ')"/>' : '') +
+          '<text x="' + t[0] + '" y="' + t[1] + '" font-size="13" text-anchor="' + (left ? 'end' : 'start') + '" dominant-baseline="middle" transform="rotate(' + (left ? deg + 180 : deg) + ' ' + t[0] + ' ' + t[1] + ')" style="fill:var(--mu)">' + E(short(p)) + '</text></g></g>';
+        a += step;
+      });
+      h += '<g><title>' + E(s) + '</title><polygon points="' + hex(+q[0], +q[1], 34) + '" style="fill:var(--bg)" stroke="' + c + '" stroke-width="3"/><text x="' + q[0] + '" y="' + q[1] + '" text-anchor="middle" font-size="11" font-weight="600">' + E(s.split(' ')[0]) + '</text><text x="' + q[0] + '" y="' + (+q[1] + 15) + '" text-anchor="middle" font-size="11">' + g.length + '</text></g>';
+      a += step;
+    });
+    h += '<polygon points="' + hex(C, C, 80) + '" fill="#faf9f5" stroke="#d97757" stroke-width="5"/><text x="600" y="598" text-anchor="middle" class="gx-serif" font-size="26" style="fill:#141413">OMBADC</text><text x="600" y="624" text-anchor="middle" font-size="15" style="fill:#141413">₹' + n(sum(LIST, 'sa')) + ' Cr</text>';
+    return '<svg class="gx-svg" viewBox="105 105 990 990">' + h + '</svg>';
+  }
+
   function board() {
     var v = $('#v');
-    if (!LIST.length) { v.innerHTML = '<div class="gx-wrap"><div class="card"><h2>Project Atlas</h2><div class="sub2">No projects match the current filters. Press Reset to see all projects.</div></div></div>'; return; }
-    var secs = uniq(LIST.map(function (p) { return p.s; }));
-    var total = LIST.reduce(function (a, p) { return a + num(p.sa); }, 0), done = LIST.filter(function (p) { return p.st === 'Completed'; }).length;
-    v.innerHTML = '<div class="gx-wrap ' + (DAY ? 'day' : 'night') + '"><div class="gx-top"><div><h2 style="font-size:19px">Project Atlas</h2><div class="sub2">Every project is a square. Click one to open its constellation. Ring shows physical progress, ★ means completed.</div></div><button type="button" class="gx-mode">' + modeLabel() + '</button></div>' +
-      '<div class="gx-strip"><span><b>' + LIST.length + '</b> projects</span><span><b>₹ ' + F(total) + '</b> Cr sanctioned</span><span><b>' + done + '</b> completed</span></div>' +
-      '<div class="gx-lg">' + D.sec.filter(function (s) { return secs.indexOf(s) >= 0; }).map(function (s) { return '<button type="button" data-s="' + E(s) + '" aria-pressed="' + (HI === s) + '"><i style="background:' + COL[s] + '"></i>' + E(s) + '</button>'; }).join('') + '</div><div class="gx-frame"><div class="gx-board"></div></div></div>';
-    var bd = v.querySelector('.gx-board'), W = bd.clientWidth;
-    var cols = W >= 900 ? 6 : W >= 660 ? 4 : W >= 440 ? 3 : 2;
-    bd.style.gridTemplateColumns = 'repeat(' + cols + ',minmax(0,1fr))';
-    v.querySelector('.gx-mode').onclick = function () { setMode(); board(); };
-    var html = '';
-    LIST.forEach(function (p, i) {
-      var deep = (Math.floor(i / cols) + i % cols) % 2, c = COL[p.s], ph = Math.max(0, Math.min(100, num(p.ph)));
-      var dark = !DAY && deep;
-      var bg = DAY ? (deep ? mix(c, '#ffffff', .86) : '#ffffff') : deep ? 'linear-gradient(145deg,' + mix(c, '#000000', .18) + ',' + mix(c, '#000000', .45) + ')' : 'linear-gradient(145deg,' + mix(c, '#ffffff', .86) + ',' + mix(c, '#ffffff', .68) + ')';
-      var ink = dark ? '#ffffff' : '#1c2740';
-      var edge = DAY ? 'box-shadow:inset 0 5px 0 ' + c + ',0 2px 8px rgba(28,39,64,.09);' : '';
-      html += '<button type="button" class="gx-sq' + (HI && HI !== p.s ? ' dim' : '') + '" data-i="' + i + '" title="' + E(p.t) + '" style="background:' + bg + ';color:' + ink + ';' + edge + '"><span class="gx-no">' + E(String(p.id).replace(/\D/g, '').replace(/^0+(?=\d\d)/, '')) + '</span>' + (p.st === 'Completed' ? '<span class="gx-st"' + (DAY ? ' style="color:#c8920f;text-shadow:none"' : '') + '>★</span>' : '') +
-        '<span class="gx-ring" style="background:conic-gradient(' + (dark ? '#ffffff' : c) + ' ' + ph + '%,' + (dark ? 'rgba(255,255,255,.22)' : 'rgba(0,0,0,.12)') + ' 0)"><span style="background:' + (dark ? mix(c, '#000000', .32) : '#ffffff') + ';color:' + (dark ? '#ffffff' : c) + '">' + svg(ico(p.s), 22) + '</span></span><span class="gx-nm">' + E(p.t) + '</span><span class="gx-pc">' + Math.round(ph) + '% done</span></button>';
+    if (!LIST.length) { v.innerHTML = '<div class="gx-wrap gx ' + (DAY ? 'day' : 'night') + '"><h2>Project Atlas</h2><div class="gx-mu">No projects match the current filters. Press Reset to see all projects.</div></div>'; return; }
+    var secs = D.sec.filter(function (s) { return LIST.some(function (p) { return p.s === s; }); });
+    var narrow = v.clientWidth < 700;
+    var sts = uniq(LIST.map(function (p) { return p.st; }));
+    var key = '<div class="gx-key">' + sts.map(function (s) { return '<span><i style="background:' + col({ st: s }) + '"></i>' + E(s) + '</span>'; }).join('') + (narrow ? '' : '<span>Ring: physical progress</span><span>Star size: sanctioned amount</span>') + '</div>';
+    var body = narrow ? '<div class="gx-list">' + secs.map(function (s) {
+      return '<h3 style="color:' + sc(s) + '">' + E(s) + '</h3>' + LIST.filter(function (p) { return p.s === s; }).map(function (p) { return '<button type="button" class="gx-item" data-id="' + E(p.id) + '"><i style="background:' + col(p) + '"></i><span>' + E(p.t) + '</span><b>' + Math.round(num(p.ph)) + '%</b></button>'; }).join('');
+    }).join('') + '</div>' : '<div class="gx-info" aria-live="polite"></div>' + star(secs);
+    v.innerHTML = '<div class="gx-wrap gx ' + (DAY ? 'day' : 'night') + '"><div class="gx-top"><div><h2>Project Atlas</h2><div class="gx-mu">' + LIST.length + ' projects, ₹ ' + n(sum(LIST, 'sa')) + ' Cr sanctioned. Select a project to open its full record.</div></div><button type="button" class="gx-btn" id="gx-mode">' + modeLabel() + '</button></div>' + key + body + '</div>';
+    INTRO = false;
+    $('#gx-mode').onclick = function () { setMode(); board(); };
+    var info = v.querySelector('.gx-info'), idle = '<b>Point at a star to read a project, select it for the full picture</b><span class="gx-mu">Lines run from OMBADC to each sector and on to its projects.</span>';
+    function show(p) { info.innerHTML = '<span style="color:' + col(p) + ';font-weight:600;font-size:12.5px">' + E(short(p)) + ' · ' + E(p.st) + '</span><b>' + E(p.t) + '</b><span class="gx-mu">' + Math.round(num(p.ph)) + '% physical · ₹' + n(p.sa, 2) + ' Cr sanctioned · ' + dt(sdate(p)) + ' to ' + dt(edate(p)) + '</span>'; }
+    if (info) info.innerHTML = idle;
+    v.querySelectorAll('[data-id]').forEach(function (g) {
+      var id = g.getAttribute('data-id'), p = LIST.filter(function (x) { return x.id === id; })[0];
+      g.addEventListener('click', function () { open(id); });
+      g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(id); } });
+      if (info) { g.addEventListener('mouseenter', function () { show(p); }); g.addEventListener('focus', function () { show(p); }); }
     });
-    bd.innerHTML = html;
-    bd.querySelectorAll('.gx-sq').forEach(function (b) { b.onclick = function () { open(+b.getAttribute('data-i')); }; });
-    v.querySelectorAll('.gx-lg button').forEach(function (b) { b.onclick = function () { var s = b.getAttribute('data-s'); HI = HI === s ? null : s; board(); }; });
   }
 
-  // ---------- the constellation ----------
-  function info(p) {
-    var r = RB[p.id] || {};
+  // ---------- the full-page record ----------
+  function ring(v, label, c) { return '<div class="gx-card" style="text-align:center"><svg viewBox="0 0 120 120" style="max-width:140px;margin:auto"><circle cx="60" cy="60" r="50" fill="none" stroke="var(--ln)" stroke-width="11"/>' + (v > 0 ? '<circle cx="60" cy="60" r="50" fill="none" style="stroke:' + c + '" stroke-width="11" pathLength="100" stroke-dasharray="' + Math.min(v, 100) + ' 100" transform="rotate(-90 60 60)"/>' : '') + '<text x="60" y="68" text-anchor="middle" class="gx-serif" font-size="25">' + Math.round(v) + '%</text></svg><div class="gx-mu">' + label + '</div></div>'; }
+  function bar(label, v, mx, text, c) { return '<div>' + label + ' <span class="gx-mu">' + text + '</span><div class="gx-bl"><i style="width:' + Math.min(100, pc(v, mx)) + '%;background:' + c + '"></i></div></div>'; }
+  function timeline(p) {
+    var s = sdate(p), sch = pd(raw(p)['Scheduled Completion']), e = edate(p), today = new Date();
+    if (!s || !e) return '<div class="gx-mu">Start or completion date not recorded.</div>';
+    var t1 = Math.max(e, sch || e, today), X = function (t) { return 60 + (t - s) / Math.max(1, t1 - s) * 880; };
+    function mark(t, label, y, c) { if (!t) return ''; var x = X(t), anchor = x > 820 ? 'end' : x < 180 ? 'start' : 'middle'; return '<line x1="' + x + '" x2="' + x + '" y1="70" y2="' + y + '" style="stroke:' + c + '"/><circle cx="' + x + '" cy="70" r="7" style="fill:' + c + '"/><text x="' + x + '" y="' + (y < 70 ? y - 6 : y + 14) + '" text-anchor="' + anchor + '">' + label + ': ' + dt(t) + '</text>'; }
+    return '<div class="gx-scroll"><svg viewBox="0 0 1000 150" style="min-width:620px"><rect x="60" y="65" width="' + (X(e) - 60) + '" height="10" fill="var(--ln)"/><rect x="60" y="65" width="' + (X(e) - 60) * Math.min(100, num(p.ph)) / 100 + '" height="10" fill="' + col(p) + '"/>' +
+      mark(s, 'Start', 40, 'var(--tx)') + mark(sch, 'Scheduled', 100, '#d97757') + mark(e, 'Current', 24, '#788c5d') + mark(today, 'Today', 128, '#6a9bcc') + '</svg></div>';
+  }
+  function funnel(p) {
+    var v = [num(p.sa), num(p.re), num(p.ex)], base = Math.max(v[0], v[1], v[2], 1), W = v.map(function (x) { return Math.max(4, 300 * x / base); });
+    return '<svg viewBox="0 0 460 184">' + [['Sanctioned', 'var(--tx)'], ['Released', '#6a9bcc'], ['Utilized', '#788c5d']].map(function (a, i) {
+      var w = W[i], nx = W[Math.min(2, i + 1)], y = i * 62;
+      return '<polygon points="' + (160 - w / 2) + ',' + y + ' ' + (160 + w / 2) + ',' + y + ' ' + (160 + nx / 2) + ',' + (y + 56) + ' ' + (160 - nx / 2) + ',' + (y + 56) + '" style="fill:' + a[1] + '"/><text x="325" y="' + (y + 24) + '">' + a[0] + '</text><text x="325" y="' + (y + 44) + '" font-weight="600">₹' + n(v[i], 2) + ' Cr</text>';
+    }).join('') + '</svg>';
+  }
+  function close(focus) { var el = document.getElementById('gx-rec'), id = CUR; if (el) el.remove(); document.body.style.overflow = ''; CUR = null; if (focus) { var b = $('#v [data-id="' + id + '"]'); if (b) b.focus(); } }
+  function move(d) { var i = LIST.map(function (p) { return p.id; }).indexOf(CUR); if (i >= 0) open(LIST[(i + d + LIST.length) % LIST.length].id); }
+  function open(id) {
+    var p = LIST.filter(function (x) { return x.id === id; })[0]; if (!p) return;
+    close(); CUR = id;
+    var s = sdate(p), e = edate(p), elapsed = s && e ? Math.max(0, Math.min(100, pc(new Date() - s, e - s))) : 0;
     var dm = {}; (DF[p.id] || []).forEach(function (x) { var d = canon(x['District']), o = dm[d] || (dm[d] = [0, 0, 0]); o[0] += num(x['Sanctioned']); o[1] += num(x['Released']); o[2] += num(x['Utilized']); });
-    var cov = {}; (CV[p.id] || []).forEach(function (x) { var k = x['Indicator'] + '|' + x['Unit'], o = cov[k] || (cov[k] = { n: x['Indicator'], v: 0, d: {} }), d = canon(x['District']) || 'District not stated'; o.v += num(x['Value']); o.d[d] = (o.d[d] || 0) + num(x['Value']); });
-    var covs = Object.keys(cov).map(function (k) { return cov[k]; }), dnames = Object.keys(dm).sort(function (a, b) { return dm[b][0] - dm[a][0]; });
-    var list = [
-      ['Sector', p.s, COL[p.s] === '#6d55c9' ? '#b7a6ff' : '#8fd8ff'], ['Department', p.dp || 'Not stated', '#cdbdff'], ['Implementing agency', p.ag || 'Not stated', '#ffc2a8'],
-      ['Districts', p.ds.length + (p.ds.length === 1 ? ' district' : ' districts'), '#bfe8c4', E(p.ds.join(', ') || '—')],
-      ['Start date', pd(r['Start Date']), '#d9e4ff'], ['Scheduled completion', pd(r['Scheduled Completion']), '#d9e4ff'], ['Current completion', pd(r['Current Completion']), '#d9e4ff'],
-      ['Status', p.st || '—', '#ffe08a'], ['Physical progress', Math.round(num(p.ph)) + '%', '#ffe08a'],
-      ['Sanctioned', money(p.sa), '#ffd0a0'], ['Released', money(p.re), '#a8e6ff', Math.round(pc(p.re, p.sa)) + '% of sanctioned'], ['Utilized', money(p.ex), '#9ff0d8', Math.round(pc(p.ex, p.re)) + '% of released']
-    ];
-    if (dnames.length) list.push(['District money', 'View ▸', '#9ff0d8', dnames.map(function (d) { return '<p style="margin:10px 0 2px"><b>' + E(d) + '</b></p>' + ['Sanctioned', 'Released', 'Utilized'].map(function (l, i) { var mx = Math.max(dm[d][0], dm[d][1], dm[d][2], 1); return '<div class="gx-row"><span>' + l + '</span><span><i style="width:' + (dm[d][i] / mx * 100) + '%;background:' + ['#ffd0a0', '#a8e6ff', '#9ff0d8'][i] + '"></i></span><span>' + money(dm[d][i]) + '</span></div>'; }).join(''); }).join('')]);
-    if (covs.length) list.push(['Coverage', covs.length === 1 ? fm(covs[0].v) : covs.length + ' indicators', '#ffb6d5', covs.map(function (c) { var ds = Object.keys(c.d), mx = Math.max.apply(null, ds.map(function (d) { return c.d[d]; }).concat([1])); return '<p style="margin:10px 0 2px"><b>' + E(c.n) + ': ' + fm(c.v) + '</b></p>' + ds.map(function (d) { return '<div class="gx-row"><span>' + E(d) + '</span><span><i style="width:' + (c.d[d] / mx * 100) + '%;background:#ffb6d5"></i></span><span>' + fm(c.d[d]) + '</span></div>'; }).join(''); }).join(''), covs.length === 1 ? covs[0].n : '']);
-    return list;
-  }
-
-  function close() { TOK++; var s = document.getElementById('gx-sky'); if (s) s.remove(); document.body.style.overflow = ''; CUR = -1; }
-  function open(i) {
-    close(); CUR = i;
-    var p = LIST[i], tok = TOK, list = info(p), calm = still();
-    var sky = document.createElement('div'); sky.id = 'gx-sky'; sky.className = DAY ? 'day' : 'night'; sky.setAttribute('role', 'dialog'); sky.setAttribute('aria-modal', 'true'); sky.setAttribute('aria-label', p.t);
-    sky.innerHTML = '<canvas></canvas><div class="gx-bar"><button type="button" id="gx-back">← Back to board</button><span><button type="button" id="gx-mode">' + modeLabel() + '</button> <button type="button" id="gx-prev">‹ Previous</button> <button type="button" id="gx-next">Next ›</button></span></div><div class="gx-scroll"><div class="gx-stage"></div></div>';
-    document.body.appendChild(sky); document.body.style.overflow = 'hidden';
-    $('#gx-back').onclick = function () { var at = CUR; close(); var b = $('.gx-sq[data-i="' + at + '"]'); if (b) b.focus(); };
-    $('#gx-prev').onclick = function () { open((i - 1 + LIST.length) % LIST.length); };
-    $('#gx-next').onclick = function () { open((i + 1) % LIST.length); };
+    var ds = Object.keys(dm).sort(function (a, b) { return dm[b][0] - dm[a][0]; }), mx = Math.max.apply(null, ds.map(function (d) { return Math.max(dm[d][0], dm[d][1], dm[d][2]); }).concat([1]));
+    var dist = ds.map(function (d) { return '<div class="gx-lab"><b>' + E(d) + '</b></div>' + ['Sanctioned', 'Released', 'Utilized'].map(function (l, i) { return bar(l, dm[d][i], mx, '₹' + n(dm[d][i], 2), ['#d97757', '#6a9bcc', '#788c5d'][i]); }).join(''); }).join('');
+    var cv = {}; (CV[p.id] || []).forEach(function (x) { var k = x['Indicator'] + '|' + x['Unit'], o = cv[k] || (cv[k] = { n: x['Indicator'], u: x['Unit'], v: 0, d: {} }), d = canon(x['District']) || 'District not stated'; o.v += num(x['Value']); o.d[d] = (o.d[d] || 0) + num(x['Value']); });
+    var cov = Object.keys(cv).map(function (k) { var c = cv[k], keys = Object.keys(c.d), m = Math.max.apply(null, keys.map(function (d) { return c.d[d]; }).concat([1])); return '<div class="gx-lab"><b>' + E(c.n) + ': ' + n(c.v, 2) + (/^number$/i.test(c.u) ? '' : ' ' + E(c.u)) + '</b></div>' + keys.map(function (d) { return bar(E(d), c.d[d], m, n(c.d[d], 2), '#d97757'); }).join(''); }).join('');
+    var rec = document.createElement('div'); rec.id = 'gx-rec'; rec.className = 'gx ' + (DAY ? 'day' : 'night'); rec.setAttribute('role', 'dialog'); rec.setAttribute('aria-modal', 'true'); rec.setAttribute('aria-label', p.t);
+    rec.innerHTML = '<div class="gx-bar">' + [['back', '← Back to all projects'], ['prev', '‹ Previous'], ['next', 'Next ›'], ['mode2', modeLabel()], ['print', 'Print or save PDF']].map(function (b) { return '<button type="button" class="gx-btn" id="gx-' + b[0] + '">' + b[1] + '</button>'; }).join('') + '</div>' +
+      '<span style="color:' + col(p) + ';font-weight:600">' + E(p.id) + ' · ' + E(p.st) + '</span><h1>' + E(p.t) + '</h1><div class="gx-mu">' + E(p.s) + '. ' + E(p.dp || 'Department not stated') + '. Agency: ' + E(p.ag || 'Not stated') + '. Districts: ' + E(p.ds.join(', ') || '—') + '.</div>' +
+      '<div class="gx-grid gx-rings">' + ring(num(p.ph), 'Physical progress', col(p)) + ring(elapsed, 'Time elapsed', 'var(--tx)') + ring(pc(p.re, p.sa), 'Released of sanctioned', '#6a9bcc') + ring(pc(p.ex, p.sa), 'Utilized of sanctioned', '#788c5d') + '</div>' +
+      '<div class="gx-card" style="margin-top:16px"><h3>Timeline</h3>' + timeline(p) + '</div>' +
+      '<div class="gx-grid"><div class="gx-card"><h3>Fund flow</h3>' + funnel(p) + '</div><div class="gx-card"><h3>Districts</h3>' + (dist || '<div class="gx-mu">Not recorded</div>') + '</div><div class="gx-card"><h3>Coverage</h3>' + (cov || '<div class="gx-mu">Not recorded</div>') + '</div></div>';
+    document.body.appendChild(rec); document.body.style.overflow = 'hidden';
+    $('#gx-back').onclick = function () { close(true); };
+    $('#gx-prev').onclick = function () { move(-1); };
+    $('#gx-next').onclick = function () { move(1); };
+    $('#gx-mode2').onclick = function () { setMode(); board(); open(id); };
+    $('#gx-print').onclick = function () { window.print(); };
     $('#gx-back').focus();
-    $('#gx-mode').onclick = function () { setMode(); board(); open(i); };
-
-    var vw = sky.clientWidth, vh = sky.clientHeight - 54, stage = sky.querySelector('.gx-stage'), wide = vw >= 820 && vh >= 520;
-    var W = wide ? Math.min(vw, 1300) : vw, n = list.length, pos = [], cx, cy, H, size, core = wide ? 184 : 158;
-    if (wide) {
-      H = Math.max(vh - 6, 580); cx = W / 2; cy = H / 2; size = Math.min(112, H * .18);
-      list.forEach(function (x, k) { var a = -1.5708 + k / n * 6.2832, out = 1 - (k % 2) * .05; pos.push([cx + Math.cos(a) * (W / 2 - size / 2 - 18) * .93 * out, cy + Math.sin(a) * (H / 2 - size / 2 - 12) * out]); });
-    } else {
-      size = Math.min(122, (W - 40) / 2.3); cx = W / 2; cy = core / 2 + 12; H = cy + core / 2 + Math.ceil(n / 2) * (size + 16) + size / 2 + 20;
-      list.forEach(function (x, k) { var row = Math.floor(k / 2), left = k % 2 === 0; pos.push([left ? W * .26 : W * .74, cy + core / 2 + 24 + size / 2 + row * (size + 16) + (left ? 0 : size * .35)]); });
-    }
-    stage.style.width = W + 'px'; stage.style.height = H + 'px';
-
-    var web = el('svg', { width: W, height: H }); stage.appendChild(web);
-    var links = pos.map(function (q, k) {
-      var mx = (cx + q[0]) / 2 + (q[1] - cy) * (wide ? .14 : .05), my = (cy + q[1]) / 2 - (q[0] - cx) * (wide ? .14 : .05);
-      var path = el('path', { d: 'M' + cx + ' ' + cy + 'Q' + mx + ' ' + my + ' ' + q[0] + ' ' + q[1], fill: 'none', stroke: DAY ? '#5b6b8c' : '#dfe6ff', 'stroke-width': 1, opacity: .45 }); web.appendChild(path);
-      if (k) web.appendChild(el('line', { x1: pos[k - 1][0], y1: pos[k - 1][1], x2: q[0], y2: q[1], stroke: DAY ? '#44557c' : '#ffffff', 'stroke-width': 1.2, 'stroke-dasharray': '1 8', 'stroke-linecap': 'round', opacity: .5 }));
-      return path;
-    });
-    var sparks = calm ? [] : links.map(function () { var c = el('circle', { r: DAY ? 3.2 : 2.6, fill: DAY ? '#0e9f8a' : '#ffffff', style: 'filter:drop-shadow(0 0 5px ' + (DAY ? '#0e9f8a' : '#ffffff') + ')' }); web.appendChild(c); return c; });
-
-    function node(x, y, d, color, title, value, cls) {
-      var b = document.createElement('button'); b.type = 'button'; b.className = 'gx-node ' + cls;
-      if (DAY) color = STRONG[color] || '#3f5fae';
-      b.style.cssText = 'width:' + d + 'px;height:' + d + 'px;left:' + (x - d / 2) + 'px;top:' + (y - d / 2) + 'px;border-color:' + color + ';box-shadow:0 0 6px ' + alpha(color, DAY ? .35 : 1) + ',0 0 24px ' + alpha(color, DAY ? .3 : .4);
-      b.innerHTML = '<small style="color:' + color + '">' + E(title) + '</small><b>' + E(value) + '</b>';
-      stage.appendChild(b); return b;
-    }
-    function panel(title, body) {
-      var old = sky.querySelector('.gx-panel'); if (old) old.remove();
-      var d = document.createElement('div'); d.className = 'gx-panel';
-      d.innerHTML = '<button type="button" class="x" aria-label="Close">×</button><h3>' + E(title) + '</h3>' + body;
-      sky.appendChild(d); d.querySelector('.x').onclick = function () { d.remove(); };
-    }
-    var centre = node(cx, cy, core, '#ffd36b', 'Project ' + String(p.id).replace(/\D/g, ''), p.t, '');
-    centre.querySelector('b').style.webkitLineClamp = 5;
-    centre.onclick = function () { panel(p.t, '<div>' + E(p.s) + ' · ' + E(p.st) + '</div>'); };
-    var nodes = list.map(function (x, k) {
-      var q = pos[k], b = node(calm ? q[0] : cx, calm ? q[1] : cy, size, x[2], x[0], x[1], calm ? '' : 'start');
-      if (x[0] === 'Coverage' && x[4]) b.querySelector('small').textContent = x[4];
-      b.setAttribute('aria-label', x[0] + ': ' + x[1]);
-      b.onclick = function () { panel(x[0], x[0] === 'District money' || x[0] === 'Coverage' ? x[3] : '<div style="font-size:14px">' + E(x[1]) + (x[3] ? '<div style="opacity:.75;margin-top:4px">' + x[3] + '</div>' : '') + '</div>'); };
-      if (!calm) setTimeout(function () {
-        if (tok !== TOK) return;
-        b.classList.remove('start'); b.style.left = (q[0] - size / 2) + 'px'; b.style.top = (q[1] - size / 2) + 'px';
-        setTimeout(function () { b.style.animationDelay = (k % 5) * .5 + 's'; b.classList.add('tw'); }, 1000);
-      }, 120 + k * 110);
-      return b;
-    });
-    sparkle(sky.querySelector('canvas'), tok, calm, links, sparks, nodes.length);
-  }
-
-  // real-looking night sky: many small stars, a hazy Milky Way band, some twinkle and a rare shooting star
-  function sparkle(cv, tok, calm, links, sparks, count) {
-    var w = cv.clientWidth, h = cv.clientHeight, dpr = devicePixelRatio || 1, ctx = cv.getContext('2d');
-    cv.width = w * dpr; cv.height = h * dpr;
-    var back = document.createElement('canvas'); back.width = cv.width; back.height = cv.height;
-    var g = back.getContext('2d'); g.scale(dpr, dpr);
-    function rnd(a, b) { return a + Math.random() * (b - a); }
-    function tone() { var r = Math.random(); if (DAY) return r < .2 ? '200,146,15' : r < .55 ? '14,140,125' : '70,100,190'; return r < .12 ? '255,226,170' : r < .24 ? '190,210,255' : '255,255,255'; }
-    function dot(c, x, y, r, col, a) { c.fillStyle = 'rgba(' + col + ',' + a + ')'; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }
-    var i, len = Math.hypot(w, h), ang = -Math.atan2(h, w);
-    g.save(); g.translate(w / 2, h / 2); g.rotate(ang);
-    for (i = 0; i < 70; i++) {
-      var x = rnd(-len / 2, len / 2), y = (Math.random() + Math.random() - 1) * h * .12, r = rnd(40, 120), gr = g.createRadialGradient(x, y, 0, x, y, r);
-      gr.addColorStop(0, DAY ? (Math.random() < .3 ? 'rgba(160,140,220,.09)' : 'rgba(120,160,230,.08)') : Math.random() < .3 ? 'rgba(190,160,200,.055)' : 'rgba(170,175,210,.05)'); gr.addColorStop(1, DAY ? 'rgba(160,160,230,0)' : 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
-    }
-    for (i = 0; i < 1500; i++) dot(g, rnd(-len / 2, len / 2), (Math.random() + Math.random() + Math.random() - 1.5) * h * .2, rnd(.2, .8), tone(), rnd(.2, .7));
-    g.restore();
-    var area = Math.min(2600, Math.round(w * h / 420));
-    for (i = 0; i < area; i++) dot(g, rnd(0, w), rnd(0, h), Math.pow(Math.random(), 3) * 1.4 + .2, tone(), rnd(.25, .9));
-    var tw = []; for (i = 0; i < 90; i++) tw.push({ x: rnd(0, w), y: rnd(0, h), r: rnd(.8, 1.9), c: tone(), s: rnd(500, 1600), p: rnd(0, 6) });
-    var shoot = null, next = 0;
-    function frame(t) {
-      if (tok !== TOK) return;
-      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); ctx.drawImage(back, 0, 0); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      tw.forEach(function (s) { var a = calm ? .8 : .35 + .65 * Math.abs(Math.sin(t / s.s + s.p)); dot(ctx, s.x, s.y, s.r, s.c, a); dot(ctx, s.x, s.y, s.r * 3, s.c, a * .12); });
-      if (calm) return;
-      if (!next) next = t + 2500;
-      if (!shoot && t > next) shoot = { x: rnd(w * .2, w * .9), y: rnd(0, h * .4), t: t };
-      if (shoot) {
-        var f = (t - shoot.t) / 900, sx = shoot.x - f * 260, sy = shoot.y + f * 130, gr = ctx.createLinearGradient(sx, sy, sx + 90, sy - 45);
-        var sc = DAY ? '70,100,190' : '255,255,255'; gr.addColorStop(0, 'rgba(' + sc + ',' + (1 - f) + ')'); gr.addColorStop(1, 'rgba(' + sc + ',0)'); ctx.strokeStyle = gr; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx + 90, sy - 45); ctx.stroke();
-        if (f >= 1) { shoot = null; next = t + rnd(3500, 8000); }
-      }
-      sparks.forEach(function (c, k) { var l = links[k].getTotalLength(), q = links[k].getPointAtLength(((t / 2600 + k * .13) % 1) * l); c.setAttribute('cx', q.x); c.setAttribute('cy', q.y); });
-      requestAnimationFrame(frame);
-    }
-    requestAnimationFrame(frame);
   }
 
   function bind() {
     if (BOUND) return; BOUND = true;
     document.addEventListener('keydown', function (e) {
-      if (CUR < 0) return;
-      if (e.key === 'Escape') { var p = $('.gx-panel'); if (p) p.remove(); else close(); }
-      else if (e.key === 'ArrowRight') open((CUR + 1) % LIST.length);
-      else if (e.key === 'ArrowLeft') open((CUR - 1 + LIST.length) % LIST.length);
+      if (!CUR) return;
+      if (e.key === 'Escape') close(true); else if (e.key === 'ArrowRight') move(1); else if (e.key === 'ArrowLeft') move(-1);
     });
-    var rt, w = innerWidth; addEventListener('resize', function () { if (innerWidth === w) return; w = innerWidth; clearTimeout(rt); rt = setTimeout(function () { if ($('.gx-wrap')) { var at = CUR; board(); if (at >= 0) open(at); } }, 250); });
+    var rt, w = innerWidth; addEventListener('resize', function () { if (innerWidth === w) return; w = innerWidth; clearTimeout(rt); rt = setTimeout(function () { if ($('.gx-wrap')) board(); }, 250); });
   }
 
   V.gx = function (P) {
-    css(); bind(); close(); colours();
+    css(); bind(); close(); INTRO = true;
     RB = {}; DF = {}; CV = {};
     (DRAW.projects || []).forEach(function (r) { RB[r['Project ID']] = r; });
     (DRAW.districtFinancials || []).forEach(function (r) { (DF[r['Project ID']] = DF[r['Project ID']] || []).push(r); });
