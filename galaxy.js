@@ -1,9 +1,9 @@
 'use strict';
-// Project Atlas tab: every project as a star radiating from OMBADC through its sector; a star opens the full record.
+// Project Atlas tab: Constellation, Honeycomb, Orbit and Money views, a timeline player, search, presentation mode and a full-page record.
 // All figures come from window.DRAW. District amounts come only from the district financial rows. No overdue or delay wording.
 (function () {
-  var LIST = [], CUR = null, RB = {}, DF = {}, CV = {}, BOUND = false, INTRO = true;
-  var SC = ['#d97757', '#6a9bcc', '#788c5d', '#c9a27e', '#c46686', '#cbb26a', '#9a8fc0'];
+  var ALL = [], LIST = [], CUR = null, RB = {}, DF = {}, CV = {}, BOUND = false, INTRO = true;
+  var VIEW = 'star', SEC = null, DIST = null, Q = '', CUT = 1000, TIMER = 0, PRES = false;
   var DAY = true; try { DAY = localStorage.getItem('ombadc-atlas-mode') !== 'night'; } catch (e) {}
   function setMode() { DAY = !DAY; try { localStorage.setItem('ombadc-atlas-mode', DAY ? 'day' : 'night'); } catch (e) {} }
   function modeLabel() { return DAY ? '☾ Night view' : '☀ Day view'; }
@@ -16,89 +16,212 @@
   function raw(p) { return RB[p.id] || {}; }
   function sdate(p) { return pd(raw(p)['Start Date']); }
   function edate(p) { return pd(raw(p)['Current Completion']) || pd(raw(p)['Scheduled Completion']); }
-  function col(p) { return p.st === 'Completed' ? '#788c5d' : p.st === 'Ongoing' ? '#6a9bcc' : '#b0aea5'; }
-  function sc(s) { return SC[Math.max(0, D.sec.indexOf(s)) % SC.length]; }
+  function col(p) { return p.st === 'Completed' ? '#2a9d8f' : p.st === 'Ongoing' ? '#e9b44c' : '#9aa6bd'; }
+  function sc(s) { return PAL[(Math.max(0, D.sec.indexOf(s)) + 1) % PAL.length]; }
   function short(p) { return String(p.id).replace(/\D/g, '').replace(/^0+(?=\d\d)/, ''); }
   function hex(x, y, r) { return [0, 1, 2, 3, 4, 5].map(function (i) { return (x + r * Math.cos(i * Math.PI / 3)).toFixed(1) + ',' + (y + r * Math.sin(i * Math.PI / 3)).toFixed(1); }).join(' '); }
+  function cut(s, k) { s = String(s); return s.length > k ? s.slice(0, k - 1) + '…' : s; }
+  function secsOf(l) { return D.sec.filter(function (s) { return l.some(function (p) { return p.s === s; }); }); }
 
   function css() {
     if (document.getElementById('gx-css')) return;
-    var f = document.createElement('link'); f.rel = 'stylesheet'; f.href = 'https://fonts.googleapis.com/css2?family=Lora:wght@400;500&display=swap'; document.head.appendChild(f);
     var s = document.createElement('style'); s.id = 'gx-css';
     s.textContent = [
       'main:has(.gx-wrap)>#kpis{display:none}',
-      '.gx{--bg:#faf9f5;--pn:#f0eee6;--ln:#e3dfd3;--tx:#141413;--mu:#6e6c64;--cd:#fff;color:var(--tx);background:var(--bg)}',
-      '.gx.night{--bg:#141413;--pn:#1f1e1d;--ln:#3a3935;--tx:#faf9f5;--mu:#b0aea5;--cd:#1f1e1d}',
-      '.gx h1,.gx h2,.gx h3,.gx-serif{font-family:Lora,Georgia,serif;font-weight:500}',
-      '.gx-wrap{border:1px solid var(--ln);border-radius:24px;padding:22px}.gx-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.gx-top h2{margin:0;font-size:28px}.gx-mu{color:var(--mu);font-size:12.5px}',
-      '.gx-btn{font:inherit;font-size:13px;background:transparent;color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:6px 14px;cursor:pointer;white-space:nowrap}',
-      '.gx-info{min-height:92px;margin-top:12px;border-top:1px solid var(--tx);border-bottom:1px solid var(--ln);padding:10px 0}.gx-info b{display:block;font:500 17px/1.4 Lora,Georgia,serif;margin:2px 0}',
-      '.gx-svg{display:block;width:100%;max-width:940px;margin:0 auto;fill:var(--tx)}.gx-star{cursor:pointer;transition:opacity .15s}.gx-svg:has(.gx-star:hover) .gx-star:not(:hover){opacity:.18}.gx-star:hover{filter:brightness(1.2)}.gx-star:focus{outline:none}.gx-star:focus-visible{filter:drop-shadow(0 0 6px #d97757)}',
+      '.gx{color:var(--ink)}.gx.night{--bg:#111a2e;--card:#19243c;--ink:#eaf0fb;--mut:#9fadc9;--line:#2c3a5a;color:var(--ink)}',
+      '.gx-wrap{display:flex;flex-direction:column;gap:12px}.gx-wrap.night{background:var(--bg);border-radius:14px;padding:14px}',
+      '.gx-mu{color:var(--mut);font-size:12.5px}.gx h1,.gx h2,.gx h3{font-family:inherit}',
+      '.gx-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}',
+      '.gx-btn,.gx-q{font:inherit;font-size:12.5px;font-weight:600;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:6px 14px}.gx-btn{cursor:pointer;white-space:nowrap}.gx-btn[aria-pressed="true"]{background:#27406b;border-color:#27406b;color:#fff}.gx.night .gx-btn[aria-pressed="true"]{background:#2a9d8f;border-color:#2a9d8f}.gx-q{flex:1 1 200px;max-width:320px;font-weight:400}',
+      '.gx-kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}',
+      '.gx-play input{flex:1;min-width:140px;accent-color:#2a9d8f}.gx-play b{font-size:12.5px;min-width:150px}',
+      '.gx-card{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--card);box-shadow:var(--sh);min-width:0}.gx-card h3{margin:0 0 10px;font-size:15px}',
+      '.gx-info{min-height:80px;border-bottom:1px solid var(--line);padding-bottom:10px}.gx-info b{display:block;font-size:15px;margin:2px 0}',
+      '.gx-svg{display:block;width:100%;margin:0 auto;fill:var(--ink)}.gx-star{cursor:pointer;transition:opacity .15s}.gx-svg:has(.gx-star:hover) .gx-star:not(:hover){opacity:.18}.gx-star:hover{filter:brightness(1.15)}.gx-star:focus{outline:none}.gx-star:focus-visible{filter:drop-shadow(0 0 6px #2a9d8f)}.gx-pick{cursor:pointer}',
+      '.gx-comb{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:26px;margin-top:14px}.gx-comb figure{margin:0;text-align:center}.gx-comb figcaption{cursor:pointer;font-weight:700;font-size:13.5px;max-width:240px;margin:0 auto 8px}.gx-comb svg{display:block;margin:auto;max-width:100%;height:auto}',
       '.gx-flow{stroke-dasharray:3 9;animation:gx-flow 1.6s linear infinite}@keyframes gx-flow{to{stroke-dashoffset:-24}}',
       '.gx-pop{transform-box:fill-box;transform-origin:center;animation:gx-pop .5s cubic-bezier(.2,1.6,.4,1) backwards}@keyframes gx-pop{from{transform:scale(0) rotate(-60deg);opacity:0}}',
-      '.gx-key{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;font-size:12px;color:var(--mu);margin-top:8px}.gx-key i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}',
-      '.gx-list h3{margin:18px 0 4px;font-size:16px}.gx-item{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--ln);background:none;color:var(--tx);font:inherit;font-size:13px;padding:10px 0;cursor:pointer}.gx-item i{flex:none;width:11px;height:11px;border-radius:50%}.gx-item span{flex:1}',
-      '#gx-rec{position:fixed;inset:0;z-index:80;overflow:auto;padding:20px max(4vw,calc(50% - 600px)) 40px;padding-top:max(20px,env(safe-area-inset-top))}',
-      '#gx-rec h1{font-size:clamp(23px,3vw,36px);line-height:1.2;margin:6px 0}.gx-bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}',
-      '.gx-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:16px;margin-top:16px}.gx-rings{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}',
-      '.gx-card{border:1px solid var(--ln);border-radius:16px;padding:18px;background:var(--cd);min-width:0}.gx-card h3{margin:0 0 10px;font-size:18px}',
-      '.gx-card svg{display:block;width:100%;fill:var(--tx);font-size:12px}.gx-lab{margin-top:10px;font-size:12.5px}.gx-bl{height:6px;background:var(--ln);margin:3px 0 8px}.gx-bl i{display:block;height:100%}.gx-scroll{overflow-x:auto}',
+      '.gx-key{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;font-size:12px;color:var(--mut);margin-top:8px}.gx-key i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}',
+      '.gx-list h3{margin:18px 0 4px;font-size:15px}.gx-item{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:13px;padding:10px 0;cursor:pointer}.gx-item i{flex:none;width:11px;height:11px;border-radius:50%}.gx-item span{flex:1}',
+      '.gx-scroll{overflow-x:auto}.gx-scroll table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:12px}.gx-scroll td,.gx-scroll th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right}.gx-scroll td:first-child,.gx-scroll th:first-child{text-align:left}',
+      'body.gx-present .gx-wrap{position:fixed;inset:0;z-index:70;overflow:auto;background:var(--bg);padding:18px 3vw;border-radius:0}body.gx-present .gx-q{display:none}',
+      '#gx-rec{position:fixed;inset:0;z-index:80;overflow:auto;background:var(--bg);padding:20px max(4vw,calc(50% - 600px)) 40px;padding-top:max(20px,env(safe-area-inset-top))}',
+      '#gx-rec h1{font-size:clamp(21px,2.6vw,30px);line-height:1.25;margin:6px 0}.gx-bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}',
+      '.gx-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:14px;margin-top:14px}.gx-rings{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}',
+      '#gx-rec .gx-card svg{display:block;width:100%;fill:var(--ink);font-size:12px}.gx-lab{margin-top:10px;font-size:12.5px}.gx-bl{height:6px;background:var(--line);margin:3px 0 8px;border-radius:3px}.gx-bl i{display:block;height:100%;border-radius:3px}',
       '@media(prefers-reduced-motion:reduce){.gx-flow,.gx-pop{animation:none}}',
       '@media print{body:has(#gx-rec)>*:not(#gx-rec){display:none!important}#gx-rec{position:static;padding:0}#gx-rec .gx-bar{display:none}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}'
     ].join('');
     document.head.appendChild(s);
   }
 
-  // ---------- the constellation ----------
-  function star(secs) {
-    var C = 600, total = LIST.length, step = 2 * Math.PI / (total + secs.length), a = -Math.PI / 2, h = '', no = 0, i;
-    function xy(an, r) { return [(C + r * Math.cos(an)).toFixed(1), (C + r * Math.sin(an)).toFixed(1)]; }
-    function link(a1, r1, a2, r2, c, w, cls) { var m = (r1 + r2) / 2; return '<path class="' + (cls || '') + '" d="M' + xy(a1, r1) + 'C' + xy(a1, m) + ' ' + xy(a2, m) + ' ' + xy(a2, r2) + '" fill="none" stroke="' + c + '" stroke-width="' + w + '" opacity=".65"/>'; }
-    for (i = 0; i < 140; i++) h += '<circle cx="' + (i * 397) % 1200 + '" cy="' + (i * (i * 7 + 131)) % 1200 + '" r="' + (i % 9 ? .9 : 2) + '" style="fill:var(--tx)" opacity="' + (.08 + (i % 5) / 28) + '"/>';
-    secs.forEach(function (s) {
-      var g = LIST.filter(function (p) { return p.s === s; }), c = sc(s), m = a + (g.length - 1) * step / 2, q = xy(m, 190);
-      h += link(m, 74, m, 160, c, 2 + Math.sqrt(sum(g, 'sa')) / 14, 'gx-flow');
-      g.forEach(function (p) {
-        var at = xy(a, 410), x = +at[0], y = +at[1], r = 10 + Math.min(6, Math.sqrt(num(p.sa)) / 11), deg = a * 180 / Math.PI, left = Math.cos(a) < 0, t = xy(a, 440), ph = Math.max(0, Math.min(100, num(p.ph)));
-        h += '<g class="gx-star" data-id="' + E(p.id) + '" tabindex="0" role="button" aria-label="' + E(p.t) + '">' + link(m, 222, a, 410 - r, c, 1.2) +
-          '<g' + (INTRO ? ' class="gx-pop" style="animation-delay:' + (no++ * 25) + 'ms"' : '') + '><polygon points="' + hex(x, y, r) + '" fill="' + col(p) + '"/><circle cx="' + x + '" cy="' + y + '" r="' + (r + 4) + '" fill="none" stroke="var(--ln)" stroke-width="2.5"/>' +
-          (ph > 0 ? '<circle cx="' + x + '" cy="' + y + '" r="' + (r + 4) + '" fill="none" style="stroke:var(--tx)" stroke-width="2.5" pathLength="100" stroke-dasharray="' + ph + ' 100" transform="rotate(-90 ' + x + ' ' + y + ')"/>' : '') +
-          '<text x="' + t[0] + '" y="' + t[1] + '" font-size="13" text-anchor="' + (left ? 'end' : 'start') + '" dominant-baseline="middle" transform="rotate(' + (left ? deg + 180 : deg) + ' ' + t[0] + ' ' + t[1] + ')" style="fill:var(--mu)">' + E(short(p)) + '</text></g></g>';
-        a += step;
-      });
-      h += '<g><title>' + E(s) + '</title><polygon points="' + hex(+q[0], +q[1], 34) + '" style="fill:var(--bg)" stroke="' + c + '" stroke-width="3"/><text x="' + q[0] + '" y="' + q[1] + '" text-anchor="middle" font-size="11" font-weight="600">' + E(s.split(' ')[0]) + '</text><text x="' + q[0] + '" y="' + (+q[1] + 15) + '" text-anchor="middle" font-size="11">' + g.length + '</text></g>';
-      a += step;
+  // ---------- timeline range ----------
+  function range() {
+    var a = null, b = new Date();
+    ALL.forEach(function (p) { var s = sdate(p), e = edate(p); if (s && (!a || s < a)) a = s; if (e && e > b) b = e; });
+    a = new Date((a || new Date(b.getFullYear() - 5, 0, 1)).getFullYear(), 0, 1); b = new Date(b.getFullYear(), 11, 31);
+    return [a, b];
+  }
+  function cutDate() { var r = range(); return CUT >= 1000 ? r[1] : new Date(+r[0] + (r[1] - r[0]) * CUT / 1000); }
+  function pick() {
+    var q = Q.trim().toLowerCase(), c = cutDate();
+    LIST = ALL.filter(function (p) {
+      var s = sdate(p);
+      return (!SEC || p.s === SEC) && (!DIST || p.ds.some(function (d) { return same(d, DIST); })) && (CUT >= 1000 || (s && s <= c)) && (!q || (p.id + ' ' + p.t + ' ' + p.dp + ' ' + p.ag).toLowerCase().indexOf(q) >= 0);
     });
-    h += '<polygon points="' + hex(C, C, 80) + '" fill="#faf9f5" stroke="#d97757" stroke-width="5"/><text x="600" y="598" text-anchor="middle" class="gx-serif" font-size="26" style="fill:#141413">OMBADC</text><text x="600" y="624" text-anchor="middle" font-size="15" style="fill:#141413">₹' + n(sum(LIST, 'sa')) + ' Cr</text>';
-    return '<svg class="gx-svg" viewBox="105 105 990 990">' + h + '</svg>';
   }
 
-  function board() {
-    var v = $('#v');
-    if (!LIST.length) { v.innerHTML = '<div class="gx-wrap gx ' + (DAY ? 'day' : 'night') + '"><h2>Project Atlas</h2><div class="gx-mu">No projects match the current filters. Press Reset to see all projects.</div></div>'; return; }
-    var secs = D.sec.filter(function (s) { return LIST.some(function (p) { return p.s === s; }); });
-    var narrow = v.clientWidth < 700;
-    var sts = uniq(LIST.map(function (p) { return p.st; }));
-    var key = '<div class="gx-key">' + sts.map(function (s) { return '<span><i style="background:' + col({ st: s }) + '"></i>' + E(s) + '</span>'; }).join('') + (narrow ? '' : '<span>Ring: physical progress</span><span>Star size: sanctioned amount</span>') + '</div>';
-    var body = narrow ? '<div class="gx-list">' + secs.map(function (s) {
-      return '<h3 style="color:' + sc(s) + '">' + E(s) + '</h3>' + LIST.filter(function (p) { return p.s === s; }).map(function (p) { return '<button type="button" class="gx-item" data-id="' + E(p.id) + '"><i style="background:' + col(p) + '"></i><span>' + E(p.t) + '</span><b>' + Math.round(num(p.ph)) + '%</b></button>'; }).join('');
-    }).join('') + '</div>' : '<div class="gx-info" aria-live="polite"></div>' + star(secs);
-    v.innerHTML = '<div class="gx-wrap gx ' + (DAY ? 'day' : 'night') + '"><div class="gx-top"><div><h2>Project Atlas</h2><div class="gx-mu">' + LIST.length + ' projects, ₹ ' + n(sum(LIST, 'sa')) + ' Cr sanctioned. Select a project to open its full record.</div></div><button type="button" class="gx-btn" id="gx-mode">' + modeLabel() + '</button></div>' + key + body + '</div>';
-    INTRO = false;
-    $('#gx-mode').onclick = function () { setMode(); board(); };
-    var info = v.querySelector('.gx-info'), idle = '<b>Point at a star to read a project, select it for the full picture</b><span class="gx-mu">Lines run from OMBADC to each sector and on to its projects.</span>';
-    function show(p) { info.innerHTML = '<span style="color:' + col(p) + ';font-weight:600;font-size:12.5px">' + E(short(p)) + ' · ' + E(p.st) + '</span><b>' + E(p.t) + '</b><span class="gx-mu">' + Math.round(num(p.ph)) + '% physical · ₹' + n(p.sa, 2) + ' Cr sanctioned · ' + dt(sdate(p)) + ' to ' + dt(edate(p)) + '</span>'; }
-    if (info) info.innerHTML = idle;
-    v.querySelectorAll('[data-id]').forEach(function (g) {
-      var id = g.getAttribute('data-id'), p = LIST.filter(function (x) { return x.id === id; })[0];
+  // ---------- views ----------
+  function pop(no) { return INTRO ? ' class="gx-pop" style="animation-delay:' + (no * 25) + 'ms"' : ''; }
+  function starOpen(p) { return '<g class="gx-star" data-id="' + E(p.id) + '" tabindex="0" role="button" aria-label="' + E(p.t) + '">'; }
+
+  function star() {
+    var secs = secsOf(LIST), C = 600, step = 2 * Math.PI / (LIST.length + secs.length), a = -Math.PI / 2, h = '', no = 0, i;
+    function xy(an, r) { return [(C + r * Math.cos(an)).toFixed(1), (C + r * Math.sin(an)).toFixed(1)]; }
+    function link(a1, r1, a2, r2, c, w, cls) { var m = (r1 + r2) / 2; return '<path class="' + (cls || '') + '" d="M' + xy(a1, r1) + 'C' + xy(a1, m) + ' ' + xy(a2, m) + ' ' + xy(a2, r2) + '" fill="none" stroke="' + c + '" stroke-width="' + w + '" opacity=".65"/>'; }
+    for (i = 0; i < 140; i++) h += '<circle cx="' + (i * 397) % 1200 + '" cy="' + (i * (i * 7 + 131)) % 1200 + '" r="' + (i % 9 ? .9 : 2) + '" style="fill:var(--ink)" opacity="' + (.08 + (i % 5) / 28) + '"/>';
+    secs.forEach(function (s) {
+      var g = LIST.filter(function (p) { return p.s === s; }), c = sc(s), m = a + (g.length - 1) * step / 2, q = xy(m, 190);
+      h += link(m, 74, m, 160, c, Math.min(12, 2 + Math.sqrt(sum(g, 'sa')) / 14), 'gx-flow');
+      g.forEach(function (p) {
+        var at = xy(a, 410), x = +at[0], y = +at[1], r = 10 + Math.min(6, Math.sqrt(num(p.sa)) / 11), deg = a * 180 / Math.PI, left = Math.cos(a) < 0, t = xy(a, 440), ph = Math.max(0, Math.min(100, num(p.ph)));
+        h += starOpen(p) + link(m, 222, a, 410 - r, c, 1.2) + '<g' + pop(no++) + '><polygon points="' + hex(x, y, r) + '" fill="' + col(p) + '"/><circle cx="' + x + '" cy="' + y + '" r="' + (r + 4) + '" fill="none" stroke="var(--line)" stroke-width="2.5"/>' +
+          (ph > 0 ? '<circle cx="' + x + '" cy="' + y + '" r="' + (r + 4) + '" fill="none" style="stroke:var(--ink)" stroke-width="2.5" pathLength="100" stroke-dasharray="' + ph + ' 100" transform="rotate(-90 ' + x + ' ' + y + ')"/>' : '') +
+          '<text x="' + t[0] + '" y="' + t[1] + '" font-size="13" text-anchor="' + (left ? 'end' : 'start') + '" dominant-baseline="middle" transform="rotate(' + (left ? deg + 180 : deg) + ' ' + t[0] + ' ' + t[1] + ')" style="fill:var(--mut)">' + E(short(p)) + '</text></g></g>';
+        a += step;
+      });
+      h += '<g class="gx-pick" data-sec="' + E(s) + '"><title>' + E(s) + '</title><polygon points="' + hex(+q[0], +q[1], 34) + '" style="fill:var(--card)" stroke="' + c + '" stroke-width="3"/><text x="' + q[0] + '" y="' + q[1] + '" text-anchor="middle" font-size="11" font-weight="700">' + E(s.split(' ')[0]) + '</text><text x="' + q[0] + '" y="' + (+q[1] + 15) + '" text-anchor="middle" font-size="11">' + g.length + '</text></g>';
+      a += step;
+    });
+    h += '<polygon points="' + hex(C, C, 80) + '" fill="#27406b" stroke="#2a9d8f" stroke-width="5"/><text x="600" y="598" text-anchor="middle" font-size="25" font-weight="700" style="fill:#fff">OMBADC</text><text x="600" y="624" text-anchor="middle" font-size="15" style="fill:#fff">₹' + n(sum(LIST, 'sa')) + ' Cr</text>';
+    return '<svg class="gx-svg" style="max-width:940px" viewBox="105 105 990 990">' + h + '</svg>';
+  }
+
+  function honey() {
+    var R = 44, cells = [[0, 0]], dir = [[1, 0], [1, -1], [0, -1], [-1, 0], [-1, 1], [0, 1]], k, i, no = 0;
+    for (k = 1; cells.length < LIST.length; k++) { var q = -k, r = k; dir.forEach(function (d) { for (i = 0; i < k; i++) { cells.push([q, r]); q += d[0]; r += d[1]; } }); }
+    var mx = Math.max.apply(null, LIST.map(function (p) { return num(p.sa); }).concat([1]));
+    var html = secsOf(LIST).map(function (s) {
+      var g = LIST.filter(function (p) { return p.s === s; }).sort(function (a, b) { return num(b.sa) - num(a.sa); }), c = sc(s);
+      var at = cells.slice(0, g.length).map(function (z) { return [1.5 * R * z[0], Math.sqrt(3) * R * (z[1] + z[0] / 2)]; });
+      var xs = at.map(function (z) { return z[0]; }), ys = at.map(function (z) { return z[1]; });
+      var x0 = Math.min.apply(null, xs) - R - 3, y0 = Math.min.apply(null, ys) - R - 3, w = Math.max.apply(null, xs) + R + 3 - x0, ht = Math.max.apply(null, ys) + R + 3 - y0;
+      var body = g.map(function (p, j) {
+        var x = at[j][0], y = at[j][1], rr = 24 + 17 * Math.min(1, Math.log(num(p.sa) / 1.5 + 1) / Math.log(mx / 1.5 + 1)), half = rr * .866, id = 'gxc' + no, ph = Math.max(0, Math.min(100, num(p.ph)));
+        return starOpen(p) + '<g' + pop(no++) + '><polygon points="' + hex(x, y, R - 2) + '" style="fill:var(--card)" stroke="' + c + '" stroke-width="1.5"/><clipPath id="' + id + '"><polygon points="' + hex(x, y, rr) + '"/></clipPath><polygon points="' + hex(x, y, rr) + '" style="fill:var(--line)"/><rect clip-path="url(#' + id + ')" x="' + (x - rr) + '" y="' + (y + half - 2 * half * ph / 100) + '" width="' + 2 * rr + '" height="' + 2 * half * ph / 100 + '" fill="' + col(p) + '"/><text x="' + x + '" y="' + (y + 4) + '" text-anchor="middle" font-size="12" font-weight="700">' + E(short(p)) + '</text></g></g>';
+      }).join('');
+      return '<figure><figcaption class="gx-pick" data-sec="' + E(s) + '" style="color:' + c + '">' + E(s) + ' (' + g.length + ')</figcaption><svg class="gx-svg" width="' + w + '" height="' + ht + '" viewBox="' + x0 + ' ' + y0 + ' ' + w + ' ' + ht + '">' + body + '</svg></figure>';
+    }).join('');
+    return '<div class="gx-comb">' + html + '</div>';
+  }
+
+  function orbit() {
+    var rg = range(), A = rg[0], B = rg[1], C = 500, c = cutDate(), today = new Date();
+    var L = LIST.filter(function (p) { return sdate(p) && edate(p); }), secs = secsOf(L), miss = LIST.length - L.length;
+    function R(t) { return 105 + (Math.min(Math.max(t, A), B) - A) / (B - A) * 350; }
+    function xy(an, r) { return [(C + r * Math.cos(an)).toFixed(1), (C + r * Math.sin(an)).toFixed(1)]; }
+    function line(an, r1, r2, cl, w, x) { var p = xy(an, r1), q = xy(an, r2); return '<line x1="' + p[0] + '" y1="' + p[1] + '" x2="' + q[0] + '" y2="' + q[1] + '" style="stroke:' + cl + '" stroke-width="' + w + '" stroke-linecap="round" ' + (x || '') + '/>'; }
+    var step = 2 * Math.PI / Math.max(1, L.length + secs.length * 1.5), a = -Math.PI / 2 + step * 1.5, h = '', y;
+    for (y = A.getFullYear(); y <= B.getFullYear(); y++) { var rr = R(new Date(y, 0, 1)); h += '<circle cx="500" cy="500" r="' + rr + '" fill="none" stroke="var(--line)"/><text x="500" y="' + (500 - rr + 4) + '" text-anchor="middle" font-size="10" style="fill:var(--mut)">' + y + '</text>'; }
+    secs.forEach(function (s) {
+      var g = L.filter(function (p) { return p.s === s; }).sort(function (x, z) { return sdate(x) - sdate(z); }), a0 = a, cl = sc(s);
+      g.forEach(function (p) {
+        var s0 = R(sdate(p)), e = R(Math.min(edate(p), c)), r = Math.min(10, 4 + Math.sqrt(num(p.sa)) / 8), at = xy(a, e), w = Math.min(8, step * 130);
+        e = Math.max(e, s0);
+        h += starOpen(p) + line(a, 82, s0, cl, .6, 'opacity=".3"') + line(a, s0, e, 'var(--line)', w) + (num(p.ph) > 0 ? line(a, s0, s0 + (e - s0) * Math.min(100, num(p.ph)) / 100, col(p), w) : '') + '<polygon points="' + hex(+at[0], +at[1], r) + '" fill="' + col(p) + '" stroke="var(--card)" stroke-width="1.5"/>' + line(a, 82, 470, 'transparent', step * 200) + '</g>';
+        a += step;
+      });
+      var from = xy(a0 - step / 2, 478), to = xy(a - step / 2, 478);
+      h += '<path class="gx-pick" data-sec="' + E(s) + '" d="M' + from + 'A478 478 0 ' + (a - a0 > Math.PI ? 1 : 0) + ' 1 ' + to + '" fill="none" stroke="' + cl + '" stroke-width="11"><title>' + E(s) + '</title></path>';
+      a += step * 1.5;
+    });
+    h += '<circle cx="500" cy="500" r="' + R(c < today ? c : today) + '" fill="none" stroke="#e76f51" stroke-width="1.8" stroke-dasharray="2 5" pointer-events="none"/><polygon points="' + hex(C, C, 80) + '" fill="#27406b"/><text x="500" y="500" text-anchor="middle" font-size="24" font-weight="700" style="fill:#fff">OMBADC</text><text x="500" y="523" text-anchor="middle" font-size="13" style="fill:#fff">' + L.length + ' projects</text>';
+    return '<div class="gx-key">' + secs.map(function (s) { return '<span><i style="background:' + sc(s) + '"></i>' + E(s) + '</span>'; }).join('') + '</div><svg class="gx-svg" style="max-width:900px" viewBox="10 10 980 980">' + h + '</svg><div class="gx-mu">Time runs outward from OMBADC, one ring per year. Dotted ring: ' + (c < today ? 'selected date' : 'today') + '.' + (miss ? ' ' + miss + ' without start or completion date not shown.' : '') + '</div>';
+  }
+
+  function money() {
+    var ids = {}, sec = {}; LIST.forEach(function (p) { ids[p.id] = 1; sec[p.id] = p.s; });
+    var rows = [], val = {}, dt2 = {}, st = {};
+    Object.keys(DF).forEach(function (id) { if (ids[id]) DF[id].forEach(function (x) { var d = canon(x['District']), v = num(x['Sanctioned']), s = sec[id]; if (!v || (DIST && !same(d, DIST))) return; val[s + '|' + d] = (val[s + '|' + d] || 0) + v; dt2[d] = (dt2[d] || 0) + v; st[s] = (st[s] || 0) + v; }); });
+    var S = secsOf(LIST).filter(function (s) { return st[s]; }), W = Object.keys(dt2).sort(function (a, b) { return dt2[b] - dt2[a]; }), tot = S.reduce(function (a, s) { return a + st[s]; }, 0);
+    if (!tot) return '<div class="gx-mu">No district-wise sanction figures for this selection.</div>';
+    var H = 460, k = H / tot, h = '', y1 = 24, y2 = 24, ty = {}, o = 20;
+    W.forEach(function (d) { var v = dt2[d] * k; ty[d] = y2; h += '<g class="gx-pick" data-dist="' + E(d) + '"><rect x="870" y="' + y2 + '" width="16" height="' + Math.max(2, v) + '" fill="#2a9d8f"/><text x="896" y="' + (y2 + Math.max(v / 2, 6) + 4) + '">' + E(d) + ' ₹' + n(dt2[d]) + '</text></g>'; y2 += Math.max(v, 16) + 10; });
+    function flow(x1, a, x2, b, w, cl) { var m = (x1 + x2) / 2; return '<path d="M' + x1 + ' ' + (a + w / 2) + 'C' + m + ' ' + (a + w / 2) + ' ' + m + ' ' + (b + w / 2) + ' ' + x2 + ' ' + (b + w / 2) + '" fill="none" stroke="' + cl + '" stroke-width="' + Math.max(w, .8) + '" opacity=".4"/>'; }
+    S.forEach(function (s) {
+      var cl = sc(s), v = st[s] * k, z = y1;
+      h += flow(44, o, 390, y1, v, cl);
+      W.forEach(function (d) { var w = (val[s + '|' + d] || 0) * k; if (w) { h += flow(406, z, 870, ty[d], w, cl); z += w; ty[d] += w; } });
+      h += '<g class="gx-pick" data-sec="' + E(s) + '"><rect x="390" y="' + y1 + '" width="16" height="' + Math.max(2, v) + '" fill="' + cl + '"/><text x="414" y="' + (y1 + Math.max(v / 2, 6) + 4) + '" font-weight="600">' + E(cut(s, 30)) + ' ₹' + n(st[s]) + '</text></g>';
+      o += v; y1 += Math.max(v, 16) + 14;
+    });
+    h = '<rect x="20" y="20" width="24" height="' + H + '" fill="#27406b"/><text x="20" y="13" font-weight="700">OMBADC</text>' + h;
+    var t = secsOf(LIST).map(function (s) { var g = LIST.filter(function (p) { return p.s === s; }), a = sum(g, 'sa'); return '<tr><td>' + E(s) + '</td><td>' + g.length + '</td><td>' + n(a, 2) + '</td><td>' + n(sum(g, 're'), 2) + '</td><td>' + n(sum(g, 'ex'), 2) + '</td><td>' + Math.round(pc(sum(g, 'ex'), a)) + '%</td></tr>'; }).join('');
+    return '<div class="gx-mu">Sanctioned amount (₹ Cr) by sector and district, from district-wise records.</div><div class="gx-scroll"><svg class="gx-svg" style="min-width:750px;font-size:12px" viewBox="0 0 1100 ' + (Math.max(y1, y2, H + 20) + 16) + '">' + h + '</svg><table><tr><th>Sector (project records)</th><th>Projects</th><th>Sanctioned</th><th>Released</th><th>Utilized</th><th>Utilized of sanctioned</th></tr>' + t + '</table></div>';
+  }
+
+  // ---------- page ----------
+  function paint() {
+    var host = document.getElementById('gx-view'); if (!host) return;
+    pick();
+    var sa = sum(LIST, 'sa');
+    $('#gx-kp').innerHTML = [['Projects', LIST.length, 'shown'], ['Sanctioned', '₹' + n(sa), 'Rupees crore'], ['Released', Math.round(pc(sum(LIST, 're'), sa)) + '%', 'of sanctioned'], ['Utilized', Math.round(pc(sum(LIST, 'ex'), sa)) + '%', 'of sanctioned'], ['Completed', LIST.filter(function (p) { return p.st === 'Completed'; }).length, 'projects']].map(function (k, i) { return '<div class="card k"><div class="l">' + k[0] + '</div><div class="v">' + k[1] + '</div><div class="s">' + k[2] + '</div><i style="background:' + PAL[i] + '"></i></div>'; }).join('');
+    $('#gx-yl').textContent = CUT >= 1000 ? 'All years' : 'Started by ' + dt(cutDate());
+    var tag = $('#gx-tag');
+    tag.innerHTML = [SEC, DIST].filter(Boolean).map(function (x) { return '<button type="button" class="gx-btn">' + E(x) + ' ×</button>'; }).join('');
+    tag.querySelectorAll('button').forEach(function (b) { b.onclick = function () { if (b.textContent.indexOf(SEC) === 0) SEC = null; else DIST = null; paint(); }; });
+    var narrow = $('#v').clientWidth < 700, asList = narrow && (VIEW === 'star' || VIEW === 'orbit'), hover = !asList && VIEW !== 'money';
+    var body;
+    if (!LIST.length) body = '<div class="gx-mu">No projects match. Clear the search, move the timeline forward or press Reset.</div>';
+    else if (asList) body = '<div class="gx-list">' + secsOf(LIST).map(function (s) { return '<h3 style="color:' + sc(s) + '">' + E(s) + '</h3>' + LIST.filter(function (p) { return p.s === s; }).map(function (p) { return '<button type="button" class="gx-item" data-id="' + E(p.id) + '"><i style="background:' + col(p) + '"></i><span>' + E(p.t) + '</span><b>' + Math.round(num(p.ph)) + '%</b></button>'; }).join(''); }).join('') + '</div>';
+    else body = VIEW === 'honey' ? honey() : VIEW === 'orbit' ? orbit() : VIEW === 'money' ? money() : star();
+    var key = VIEW === 'money' ? '' : '<div class="gx-key">' + uniq(LIST.map(function (p) { return p.st; })).map(function (s) { return '<span><i style="background:' + col({ st: s }) + '"></i>' + E(s) + '</span>'; }).join('') + (asList ? '' : '<span>' + (VIEW === 'star' ? 'Ring: physical progress. Size: sanctioned amount.' : VIEW === 'honey' ? 'Fill: physical progress. Larger inner hexagon: higher sanction.' : 'Coloured spoke: physical progress.') + '</span>') + '</div>';
+    var idle = '<b>Point at a project to read it, select it for the full record</b><span class="gx-mu">' + LIST.length + ' projects in this view.</span>';
+    host.innerHTML = (hover && LIST.length ? '<div class="gx-info" aria-live="polite">' + idle + '</div>' : '') + key + body;
+    var info = host.querySelector('.gx-info'), byId = {}; LIST.forEach(function (p) { byId[p.id] = p; });
+    function show(p) { info.innerHTML = '<span style="color:' + col(p) + ';font-weight:700;font-size:12.5px">' + E(short(p)) + ' · ' + E(p.st) + '</span><b>' + E(p.t) + '</b><span class="gx-mu">' + Math.round(num(p.ph)) + '% physical · ₹' + n(p.sa, 2) + ' Cr sanctioned · ' + dt(sdate(p)) + ' to ' + dt(edate(p)) + '</span>'; }
+    host.querySelectorAll('[data-id]').forEach(function (g) {
+      var id = g.getAttribute('data-id');
       g.addEventListener('click', function () { open(id); });
       g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(id); } });
-      if (info) { g.addEventListener('mouseenter', function () { show(p); }); g.addEventListener('focus', function () { show(p); }); }
+      if (info) { g.addEventListener('mouseenter', function () { show(byId[id]); }); g.addEventListener('focus', function () { show(byId[id]); }); }
     });
+    host.querySelectorAll('[data-sec],[data-dist]').forEach(function (g) { g.addEventListener('click', function () { var s = g.getAttribute('data-sec'), d = g.getAttribute('data-dist'); if (s) SEC = SEC === s ? null : s; else DIST = DIST === d ? null : d; INTRO = true; paint(); INTRO = false; }); });
+  }
+  function stop() { clearInterval(TIMER); TIMER = 0; var b = document.getElementById('gx-play'); if (b) b.textContent = '▶ Play timeline'; }
+  function play() {
+    if (TIMER) return stop();
+    if (CUT >= 1000) CUT = 0;
+    $('#gx-play').textContent = '❚❚ Pause';
+    TIMER = setInterval(function () { if (!document.getElementById('gx-yr')) return stop(); CUT = Math.min(1000, CUT + 20); $('#gx-yr').value = CUT; paint(); if (CUT >= 1000) stop(); }, 220);
+  }
+  function present(on) {
+    PRES = on; document.body.classList.toggle('gx-present', on);
+    var b = document.getElementById('gx-pres'); if (b) { b.textContent = on ? 'Exit presentation' : 'Presentation mode'; b.setAttribute('aria-pressed', on); }
+    if (on && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function () {});
+    else if (!on && document.fullscreenElement) document.exitFullscreen();
+  }
+  function shell() {
+    stop();
+    var v = $('#v');
+    v.innerHTML = '<div class="gx-wrap gx ' + (DAY ? 'day' : 'night') + '"><div class="gx-row" style="justify-content:space-between"><div><h2 style="font-size:19px;margin:0">Project Atlas</h2><div class="gx-mu">Every project from one source. Select any project to open its full record.</div></div><button type="button" class="gx-btn" id="gx-mode">' + modeLabel() + '</button></div>' +
+      '<div class="gx-kp" id="gx-kp"></div>' +
+      '<div class="gx-row">' + [['star', 'Constellation'], ['honey', 'Honeycomb'], ['orbit', 'Orbit'], ['money', 'Money']].map(function (x) { return '<button type="button" class="gx-btn" data-v="' + x[0] + '" aria-pressed="' + (VIEW === x[0]) + '">' + x[1] + '</button>'; }).join('') +
+      '<input class="gx-q" id="gx-q" type="search" placeholder="Search project, ID, department" aria-label="Search projects" value="' + E(Q) + '"><button type="button" class="gx-btn" id="gx-pres">Presentation mode</button><span id="gx-tag" class="gx-row"></span></div>' +
+      '<div class="gx-row gx-play"><button type="button" class="gx-btn" id="gx-play">▶ Play timeline</button><input type="range" id="gx-yr" min="0" max="1000" value="' + CUT + '" aria-label="Timeline date"><b id="gx-yl"></b></div>' +
+      '<div class="gx-card" id="gx-view"></div></div>';
+    $('#gx-mode').onclick = function () { setMode(); shell(); };
+    v.querySelectorAll('[data-v]').forEach(function (b) { b.onclick = function () { VIEW = b.getAttribute('data-v'); v.querySelectorAll('[data-v]').forEach(function (o) { o.setAttribute('aria-pressed', o === b); }); INTRO = true; paint(); INTRO = false; }; });
+    $('#gx-q').oninput = function () { Q = this.value; paint(); };
+    $('#gx-yr').oninput = function () { stop(); CUT = +this.value; paint(); };
+    $('#gx-play').onclick = play;
+    $('#gx-pres').onclick = function () { present(!PRES); };
+    present(PRES);
+    INTRO = true; paint(); INTRO = false;
   }
 
   // ---------- the full-page record ----------
-  function ring(v, label, c) { return '<div class="gx-card" style="text-align:center"><svg viewBox="0 0 120 120" style="max-width:140px;margin:auto"><circle cx="60" cy="60" r="50" fill="none" stroke="var(--ln)" stroke-width="11"/>' + (v > 0 ? '<circle cx="60" cy="60" r="50" fill="none" style="stroke:' + c + '" stroke-width="11" pathLength="100" stroke-dasharray="' + Math.min(v, 100) + ' 100" transform="rotate(-90 60 60)"/>' : '') + '<text x="60" y="68" text-anchor="middle" class="gx-serif" font-size="25">' + Math.round(v) + '%</text></svg><div class="gx-mu">' + label + '</div></div>'; }
+  function ring(v, label, c) { return '<div class="gx-card" style="text-align:center"><svg viewBox="0 0 120 120" style="max-width:140px;margin:auto"><circle cx="60" cy="60" r="50" fill="none" stroke="var(--ln)" stroke-width="11"/>' + (v > 0 ? '<circle cx="60" cy="60" r="50" fill="none" style="stroke:' + c + '" stroke-width="11" pathLength="100" stroke-dasharray="' + Math.min(v, 100) + ' 100" transform="rotate(-90 60 60)"/>' : '') + '<text x="60" y="68" text-anchor="middle" font-size="25">' + Math.round(v) + '%</text></svg><div class="gx-mu">' + label + '</div></div>'; }
   function bar(label, v, mx, text, c) { return '<div>' + label + ' <span class="gx-mu">' + text + '</span><div class="gx-bl"><i style="width:' + Math.min(100, pc(v, mx)) + '%;background:' + c + '"></i></div></div>'; }
   function timeline(p) {
     var s = sdate(p), sch = pd(raw(p)['Scheduled Completion']), e = edate(p), today = new Date();
@@ -106,11 +229,11 @@
     var t1 = Math.max(e, sch || e, today), X = function (t) { return 60 + (t - s) / Math.max(1, t1 - s) * 880; };
     function mark(t, label, y, c) { if (!t) return ''; var x = X(t), anchor = x > 820 ? 'end' : x < 180 ? 'start' : 'middle'; return '<line x1="' + x + '" x2="' + x + '" y1="70" y2="' + y + '" style="stroke:' + c + '"/><circle cx="' + x + '" cy="70" r="7" style="fill:' + c + '"/><text x="' + x + '" y="' + (y < 70 ? y - 6 : y + 14) + '" text-anchor="' + anchor + '">' + label + ': ' + dt(t) + '</text>'; }
     return '<div class="gx-scroll"><svg viewBox="0 0 1000 150" style="min-width:620px"><rect x="60" y="65" width="' + (X(e) - 60) + '" height="10" fill="var(--ln)"/><rect x="60" y="65" width="' + (X(e) - 60) * Math.min(100, num(p.ph)) / 100 + '" height="10" fill="' + col(p) + '"/>' +
-      mark(s, 'Start', 40, 'var(--tx)') + mark(sch, 'Scheduled', 100, '#d97757') + mark(e, 'Current', 24, '#788c5d') + mark(today, 'Today', 128, '#6a9bcc') + '</svg></div>';
+      mark(s, 'Start', 40, 'var(--ink)') + mark(sch, 'Scheduled', 100, '#e76f51') + mark(e, 'Current', 24, '#2a9d8f') + mark(today, 'Today', 128, '#5aa9e6') + '</svg></div>';
   }
   function funnel(p) {
     var v = [num(p.sa), num(p.re), num(p.ex)], base = Math.max(v[0], v[1], v[2], 1), W = v.map(function (x) { return Math.max(4, 300 * x / base); });
-    return '<svg viewBox="0 0 460 184">' + [['Sanctioned', 'var(--tx)'], ['Released', '#6a9bcc'], ['Utilized', '#788c5d']].map(function (a, i) {
+    return '<svg viewBox="0 0 460 184">' + [['Sanctioned', 'var(--ink)'], ['Released', '#5aa9e6'], ['Utilized', '#2a9d8f']].map(function (a, i) {
       var w = W[i], nx = W[Math.min(2, i + 1)], y = i * 62;
       return '<polygon points="' + (160 - w / 2) + ',' + y + ' ' + (160 + w / 2) + ',' + y + ' ' + (160 + nx / 2) + ',' + (y + 56) + ' ' + (160 - nx / 2) + ',' + (y + 56) + '" style="fill:' + a[1] + '"/><text x="325" y="' + (y + 24) + '">' + a[0] + '</text><text x="325" y="' + (y + 44) + '" font-weight="600">₹' + n(v[i], 2) + ' Cr</text>';
     }).join('') + '</svg>';
@@ -119,24 +242,24 @@
   function move(d) { var i = LIST.map(function (p) { return p.id; }).indexOf(CUR); if (i >= 0) open(LIST[(i + d + LIST.length) % LIST.length].id); }
   function open(id) {
     var p = LIST.filter(function (x) { return x.id === id; })[0]; if (!p) return;
-    close(); CUR = id;
+    stop(); close(); CUR = id;
     var s = sdate(p), e = edate(p), elapsed = s && e ? Math.max(0, Math.min(100, pc(new Date() - s, e - s))) : 0;
     var dm = {}; (DF[p.id] || []).forEach(function (x) { var d = canon(x['District']), o = dm[d] || (dm[d] = [0, 0, 0]); o[0] += num(x['Sanctioned']); o[1] += num(x['Released']); o[2] += num(x['Utilized']); });
     var ds = Object.keys(dm).sort(function (a, b) { return dm[b][0] - dm[a][0]; }), mx = Math.max.apply(null, ds.map(function (d) { return Math.max(dm[d][0], dm[d][1], dm[d][2]); }).concat([1]));
-    var dist = ds.map(function (d) { return '<div class="gx-lab"><b>' + E(d) + '</b></div>' + ['Sanctioned', 'Released', 'Utilized'].map(function (l, i) { return bar(l, dm[d][i], mx, '₹' + n(dm[d][i], 2), ['#d97757', '#6a9bcc', '#788c5d'][i]); }).join(''); }).join('');
+    var dist = ds.map(function (d) { return '<div class="gx-lab"><b>' + E(d) + '</b></div>' + ['Sanctioned', 'Released', 'Utilized'].map(function (l, i) { return bar(l, dm[d][i], mx, '₹' + n(dm[d][i], 2), [PAL[0], PAL[5], PAL[1]][i]); }).join(''); }).join('');
     var cv = {}; (CV[p.id] || []).forEach(function (x) { var k = x['Indicator'] + '|' + x['Unit'], o = cv[k] || (cv[k] = { n: x['Indicator'], u: x['Unit'], v: 0, d: {} }), d = canon(x['District']) || 'District not stated'; o.v += num(x['Value']); o.d[d] = (o.d[d] || 0) + num(x['Value']); });
-    var cov = Object.keys(cv).map(function (k) { var c = cv[k], keys = Object.keys(c.d), m = Math.max.apply(null, keys.map(function (d) { return c.d[d]; }).concat([1])); return '<div class="gx-lab"><b>' + E(c.n) + ': ' + n(c.v, 2) + (/^number$/i.test(c.u) ? '' : ' ' + E(c.u)) + '</b></div>' + keys.map(function (d) { return bar(E(d), c.d[d], m, n(c.d[d], 2), '#d97757'); }).join(''); }).join('');
+    var cov = Object.keys(cv).map(function (k) { var c = cv[k], keys = Object.keys(c.d), m = Math.max.apply(null, keys.map(function (d) { return c.d[d]; }).concat([1])); return '<div class="gx-lab"><b>' + E(c.n) + ': ' + n(c.v, 2) + (/^number$/i.test(c.u) ? '' : ' ' + E(c.u)) + '</b></div>' + keys.map(function (d) { return bar(E(d), c.d[d], m, n(c.d[d], 2), '#2a9d8f'); }).join(''); }).join('');
     var rec = document.createElement('div'); rec.id = 'gx-rec'; rec.className = 'gx ' + (DAY ? 'day' : 'night'); rec.setAttribute('role', 'dialog'); rec.setAttribute('aria-modal', 'true'); rec.setAttribute('aria-label', p.t);
     rec.innerHTML = '<div class="gx-bar">' + [['back', '← Back to all projects'], ['prev', '‹ Previous'], ['next', 'Next ›'], ['mode2', modeLabel()], ['print', 'Print or save PDF']].map(function (b) { return '<button type="button" class="gx-btn" id="gx-' + b[0] + '">' + b[1] + '</button>'; }).join('') + '</div>' +
       '<span style="color:' + col(p) + ';font-weight:600">' + E(p.id) + ' · ' + E(p.st) + '</span><h1>' + E(p.t) + '</h1><div class="gx-mu">' + E(p.s) + '. ' + E(p.dp || 'Department not stated') + '. Agency: ' + E(p.ag || 'Not stated') + '. Districts: ' + E(p.ds.join(', ') || '—') + '.</div>' +
-      '<div class="gx-grid gx-rings">' + ring(num(p.ph), 'Physical progress', col(p)) + ring(elapsed, 'Time elapsed', 'var(--tx)') + ring(pc(p.re, p.sa), 'Released of sanctioned', '#6a9bcc') + ring(pc(p.ex, p.sa), 'Utilized of sanctioned', '#788c5d') + '</div>' +
+      '<div class="gx-grid gx-rings">' + ring(num(p.ph), 'Physical progress', col(p)) + ring(elapsed, 'Time elapsed', 'var(--ink)') + ring(pc(p.re, p.sa), 'Released of sanctioned', '#5aa9e6') + ring(pc(p.ex, p.sa), 'Utilized of sanctioned', '#2a9d8f') + '</div>' +
       '<div class="gx-card" style="margin-top:16px"><h3>Timeline</h3>' + timeline(p) + '</div>' +
       '<div class="gx-grid"><div class="gx-card"><h3>Fund flow</h3>' + funnel(p) + '</div><div class="gx-card"><h3>Districts</h3>' + (dist || '<div class="gx-mu">Not recorded</div>') + '</div><div class="gx-card"><h3>Coverage</h3>' + (cov || '<div class="gx-mu">Not recorded</div>') + '</div></div>';
     document.body.appendChild(rec); document.body.style.overflow = 'hidden';
     $('#gx-back').onclick = function () { close(true); };
     $('#gx-prev').onclick = function () { move(-1); };
     $('#gx-next').onclick = function () { move(1); };
-    $('#gx-mode2').onclick = function () { setMode(); board(); open(id); };
+    $('#gx-mode2').onclick = function () { setMode(); shell(); open(id); };
     $('#gx-print').onclick = function () { window.print(); };
     $('#gx-back').focus();
   }
@@ -144,19 +267,23 @@
   function bind() {
     if (BOUND) return; BOUND = true;
     document.addEventListener('keydown', function (e) {
-      if (!CUR) return;
-      if (e.key === 'Escape') close(true); else if (e.key === 'ArrowRight') move(1); else if (e.key === 'ArrowLeft') move(-1);
+      if (CUR) { if (e.key === 'Escape') close(true); else if (e.key === 'ArrowRight') move(1); else if (e.key === 'ArrowLeft') move(-1); }
+      else if (e.key === 'Escape' && PRES) present(false);
     });
-    var rt, w = innerWidth; addEventListener('resize', function () { if (innerWidth === w) return; w = innerWidth; clearTimeout(rt); rt = setTimeout(function () { if ($('.gx-wrap')) board(); }, 250); });
+    document.addEventListener('fullscreenchange', function () { if (!document.fullscreenElement && PRES && !CUR) present(false); });
+    document.getElementById('tabs').addEventListener('click', function () { stop(); if (PRES) present(false); });
+    var rs = document.getElementById('rs'); if (rs) rs.addEventListener('click', function () { SEC = DIST = null; Q = ''; CUT = 1000; setTimeout(function () { if ($('.gx-wrap')) shell(); }, 0); });
+    var rt, w = innerWidth; addEventListener('resize', function () { if (innerWidth === w) return; w = innerWidth; clearTimeout(rt); rt = setTimeout(function () { if ($('.gx-wrap')) paint(); }, 250); });
   }
 
   V.gx = function (P) {
-    css(); bind(); close(); INTRO = true;
+    css(); bind(); close();
     RB = {}; DF = {}; CV = {};
     (DRAW.projects || []).forEach(function (r) { RB[r['Project ID']] = r; });
     (DRAW.districtFinancials || []).forEach(function (r) { (DF[r['Project ID']] = DF[r['Project ID']] || []).push(r); });
     (DRAW.coverage || []).forEach(function (r) { (CV[r['Project ID']] = CV[r['Project ID']] || []).push(r); });
-    LIST = P.slice().sort(function (a, b) { return D.sec.indexOf(a.s) - D.sec.indexOf(b.s) || num(b.sa) - num(a.sa); });
-    board();
+    ALL = P.slice().sort(function (a, b) { return D.sec.indexOf(a.s) - D.sec.indexOf(b.s) || num(b.sa) - num(a.sa); });
+    SEC = DIST = null;
+    shell();
   };
 })();
