@@ -21,7 +21,17 @@
     s.textContent += '.dx6{grid-column:span 6}.dx12{grid-column:span 12}@media(max-width:900px){.dx6,.dx12{grid-column:span 12}}.dfx{display:flex}.dfx>.card{flex:1;display:flex;flex-direction:column;min-width:0}.dfx .ch{flex:1 1 0;min-height:300px;height:auto;position:relative}.hmw{overflow:auto}.hmt{width:100%;min-width:680px;border-collapse:separate;border-spacing:3px;font-size:12px}' +
       '.hmt th{font-size:10px;font-weight:500;color:var(--mut);text-align:center;padding:4px 2px;vertical-align:bottom;line-height:1.2}.hmt th.tt{font-weight:600}' +
       '.hmt td{text-align:center;padding:9px 4px;border-radius:3px;color:var(--ink)}.hmt td.dn{text-align:left;color:var(--mut);padding-left:2px;white-space:nowrap}.hmt td.e{color:var(--mut);opacity:.55}.hmt .tt{font-weight:700;color:var(--ink)}';
+    // pop-up: deep teal green header, and one colour each for Sanctioned, Released and Utilized
+    s.textContent += '#mh{background:linear-gradient(120deg,#0d3b35,#12735f)}#mh small{color:#a9e3d3}#mh .mk>div.k1,#mh .mk>div.k2,#mh .mk>div.k3{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-top:3px solid #a9e3d3}.sf button.on{background:#12735f;border-color:#12735f;color:#fff}.pc{border-left-width:3px}' +
+      '.am{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}#mh .am{margin-top:10px}.am>div{border-radius:8px;padding:8px 12px;border-top:3px solid var(--c);background:rgba(128,140,170,.08)}#mh .am>div{background:#fff}.am span{display:block;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--c)}.am b{display:block;font-size:14px;color:var(--c);font-variant-numeric:tabular-nums}#mh .am b{font-size:20px}.pc .am{margin:0 0 9px}.pc .am>div{background:color-mix(in srgb,var(--c) 10%,transparent)}.pc .am b{color:var(--ink)}@media(max-width:700px){.am{gap:6px}#mh .am b{font-size:15px}.am>div{padding:6px 8px}#md{display:block;overflow:auto}#mbody{overflow:visible}#mh .mk{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#mh .mk>div{padding:7px 8px}#mh .mk span{font-size:8.5px;letter-spacing:0}.mb{gap:6px}}';
     document.head.appendChild(s);
+  }
+
+  // Sanctioned, Released, Utilized boxes (Rs Cr)
+  function amounts(a) {
+    return '<div class="am">' + [['Sanctioned', a.sa, '#6c5bd0'], ['Released', a.re, '#a86f00'], ['Utilized', a.ex, '#cc5236']].map(function (x) {
+      return '<div style="--c:' + x[2] + '"><span>' + x[0] + '</span><b>₹ ' + x[1].toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' Cr</b></div>';
+    }).join('') + '</div>';
   }
 
   function load() {
@@ -126,19 +136,16 @@
     SEL = n; document.querySelectorAll('#dm path').forEach(function (p) { p.classList.toggle('sel', p.getAttribute('data-hit') === n); });
     var L = inD(P, n), secs = uniq(L.map(function (p) { return p.s; })), f = 'All';
     // Financial figures come from the district financial rows (copied from the MIS District Financial module), never from project totals.
-    var inL = {}, DM = {}, dsa = 0, dex = 0;
+    var inL = {}, DM = {};
     L.forEach(function (p) { inL[p.id] = 1; });
     (RAW.districtFinancials || []).forEach(function (r) {
       var pid = r['Project ID']; if (!inL[pid] || !same(canon(r['District']), n)) return;
-      var a = +r['Sanctioned'] || 0, u = +r['Utilized'] || 0;
-      DM[pid] = DM[pid] || { sa: 0, ex: 0 }; DM[pid].sa += a; DM[pid].ex += u; dsa += a; dex += u;
+      DM[pid] = DM[pid] || { sa: 0, re: 0, ex: 0 }; DM[pid].sa += +r['Sanctioned'] || 0; DM[pid].re += +r['Released'] || 0; DM[pid].ex += +r['Utilized'] || 0;
     });
-    var ph = L.length ? sum(L, 'ph') / L.length : 0, fp = dsa > 0 ? dex / dsa * 100 : 0;
     var o = document.createElement('div'); o.id = 'ov2';
     function bar(v, c) { return '<div class="pbar"><u style="width:' + Math.min(100, v) + '%;background:' + c + '"></u></div>'; }
     o.innerHTML = '<div id="md"><div id="mh"><button class="x2" aria-label="Close">✕</button><h3>' + E(n) + '</h3><small>OMBADC District · Odisha</small>' +
-      '<div class="mk"><div class="k1"><b>' + L.length + '</b><span>Total projects undertaken</span></div><div class="k2"><b>' + ph.toFixed(1) + '%</b><span>Avg physical progress</span></div><div class="k3"><b>' + fp.toFixed(1) + '%</b><span>Financial progress</span></div></div>' +
-      '<div class="mb"><div>Physical progress <b>' + ph.toFixed(1) + '%</b>' + bar(ph, '#8ab17d') + '</div><div>Financial progress <b>' + fp.toFixed(1) + '%</b>' + bar(fp, '#e9b44c') + '</div></div></div>' +
+      '<div id="mt"></div></div>' +
       '<div id="mbody"><div class="sf" id="sf"></div><div id="pl"></div></div></div>';
     document.body.appendChild(o);
     function close() { o.remove(); SEL = ''; document.querySelectorAll('#dm path').forEach(function (p) { p.classList.remove('sel'); }); document.removeEventListener('keydown', esc); }
@@ -148,6 +155,12 @@
     function list() {
       $('#sf').innerHTML = ['All'].concat(secs).map(function (s) { return '<button class="' + (s === f ? 'on' : '') + '" data-s="' + E(s) + '">' + E(s) + '</button>'; }).join('');
       var l = L.filter(function (p) { return f === 'All' || p.s === f; });
+      // header figures follow the sector button chosen
+      var t = { sa: 0, re: 0, ex: 0 };
+      l.forEach(function (p) { var d = DM[p.id]; if (d) { t.sa += d.sa; t.re += d.re; t.ex += d.ex; } });
+      var ph = l.length ? sum(l, 'ph') / l.length : 0, fp = t.sa > 0 ? t.ex / t.sa * 100 : 0;
+      $('#mt').innerHTML = '<div class="mk"><div class="k1"><b>' + l.length + '</b><span>Total projects undertaken</span></div><div class="k2"><b>' + ph.toFixed(1) + '%</b><span>Avg physical progress</span></div><div class="k3"><b>' + fp.toFixed(1) + '%</b><span>Financial progress</span></div></div>' + amounts(t) +
+        '<div class="mb" style="margin-top:10px"><div>Physical progress <b>' + ph.toFixed(1) + '%</b>' + bar(ph, '#8ab17d') + '</div><div>Financial progress <b>' + fp.toFixed(1) + '%</b>' + bar(fp, '#e9b44c') + '</div></div>';
       $('#pl').innerHTML = l.map(function (p, i) {
         var r = RB[p.id] || {}, ba = r['Board Approval Date'] || '', st = r['Start Date'] || '', cc = r['Current Completion'] || '', col = PAL[(secs.indexOf(p.s) + 1) % PAL.length], dm = DM[p.id], hasF = !!(dm && dm.sa > 0), sp = hasF ? dm.ex / dm.sa * 100 : 0;
         var m = [];
@@ -156,7 +169,7 @@
         if (p.dp) m.push(['Line department', p.dp]);
         if (p.ag) m.push(['Executing agency', p.ag]);
         return '<div class="pc" style="border-left-color:' + col + '"><h4>#' + (i + 1) + ' · ' + E(p.t) + '</h4><span class="tg" style="background:' + col + '">' + E(p.s) + '</span><div class="pm">' +
-          m.map(function (x) { return '<div>' + E(x[0]) + '<b>' + E(x[1]) + '</b></div>'; }).join('') + '</div><div class="pp"><span>Physical <b>' + p.ph.toFixed(0) + '%</b>' + bar(p.ph, '#8ab17d') + '</span>' + (hasF ? '<span>Financial <b>' + sp.toFixed(0) + '%</b>' + bar(sp, '#e9b44c') + '</span>' : '') + '</div></div>';
+          m.map(function (x) { return '<div>' + E(x[0]) + '<b>' + E(x[1]) + '</b></div>'; }).join('') + '</div>' + (dm ? amounts(dm) : '') + '<div class="pp"><span>Physical <b>' + p.ph.toFixed(0) + '%</b>' + bar(p.ph, '#8ab17d') + '</span>' + (hasF ? '<span>Financial <b>' + sp.toFixed(0) + '%</b>' + bar(sp, '#e9b44c') + '</span>' : '') + '</div></div>';
       }).join('') || '<div class="sub2">No projects match the current filters.</div>';
     }
     $('#sf').onclick = function (e) { var b = e.target.closest('button'); if (b) { f = b.getAttribute('data-s'); list(); } };
