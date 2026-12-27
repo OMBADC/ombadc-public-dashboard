@@ -3,7 +3,7 @@
 // All figures come from window.DRAW. District amounts come only from the district financial rows. No overdue or delay wording.
 (function () {
   var ALL = [], LIST = [], CUR = null, RB = {}, DF = {}, CV = {}, BOUND = false, INTRO = true;
-  var VIEW = 'star', SEC = null, DIST = null, Q = '', CUT = 1000, TIMER = 0;
+  var VIEW = 'star', SEC = null, DEP = null, PRJ = null, DIST = null, Q = '', CUT = 1000, TIMER = 0;
   function num(x) { x = +x; return isFinite(x) ? x : 0; }
   function sum(l, k) { return l.reduce(function (a, p) { return a + num(p[k]); }, 0); }
   function n(x, d) { return num(x).toLocaleString('en-IN', { maximumFractionDigits: d || 0 }); }
@@ -29,24 +29,25 @@
       '.gx-mu{color:var(--mut);font-size:12.5px}.gx h1,.gx h2,.gx h3{font-family:inherit}',
       '.gx-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}',
       '.gx-btn,.gx-q{font:inherit;font-size:12.5px;font-weight:600;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:6px 14px}.gx-btn{cursor:pointer;white-space:nowrap}.gx-btn[aria-pressed="true"]{background:#27406b;border-color:#27406b;color:#fff}.gx-q{flex:1 1 200px;max-width:320px;font-weight:400}',
-      '#gx-tip{position:fixed;z-index:75;pointer-events:none;display:none;max-width:min(380px,90vw);background:#1c2f52;color:#fff;border-radius:10px;padding:10px 14px;box-shadow:0 10px 30px rgba(20,30,60,.35)}#gx-tip b{display:block;font-size:18px;line-height:1.35}#gx-tip span{font-size:12px;opacity:.85}',
+      '#gx-tip{position:fixed;z-index:75;pointer-events:none;display:none;max-width:min(270px,90vw);background:#1c2f52;color:#fff;border-radius:10px;padding:7px 10px;box-shadow:0 10px 30px rgba(20,30,60,.35)}#gx-tip b{display:block;font-size:12.5px;font-weight:600;line-height:1.4}#gx-tip span{font-size:10.5px;opacity:.85}',
       '.gx-kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}',
       '.gx-play input{flex:1;min-width:140px;accent-color:#2a9d8f}.gx-play b{font-size:12.5px;min-width:150px}',
       '.gx-card{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--card);box-shadow:var(--sh);min-width:0}.gx-card h3{margin:0 0 10px;font-size:15px}',
-      '.gx-info{min-height:80px;border-bottom:1px solid var(--line);padding-bottom:10px}.gx-info b{display:block;font-size:18px;margin:2px 0}',
+      '.gx-info{min-height:80px;border-bottom:1px solid var(--line);padding-bottom:10px}.gx-info b{display:block;font-size:13.5px;margin:2px 0}',
       '.gx-svg{display:block;width:100%;margin:0 auto;fill:var(--ink)}.gx-star{cursor:pointer;transition:opacity .15s}.gx-svg:has(.gx-star:hover) .gx-star:not(:hover){opacity:.18}.gx-star:hover{filter:brightness(1.15)}.gx-star:focus{outline:none}.gx-star:focus-visible{filter:drop-shadow(0 0 6px #2a9d8f)}.gx-pick{cursor:pointer}',
       '.gx-comb{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:26px;margin-top:14px}.gx-comb figure{margin:0;text-align:center}.gx-comb figcaption{cursor:pointer;font-weight:700;font-size:13.5px;max-width:240px;margin:0 auto 8px}.gx-comb svg{display:block;margin:auto;max-width:100%;height:auto}',
       '.gx-flow{stroke-dasharray:3 9;animation:gx-flow 1.6s linear infinite}@keyframes gx-flow{to{stroke-dashoffset:-24}}',
       '.gx-pop{transform-box:fill-box;transform-origin:center;animation:gx-pop .5s cubic-bezier(.2,1.6,.4,1) backwards}@keyframes gx-pop{from{transform:scale(0) rotate(-60deg);opacity:0}}',
       '.gx-key{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;font-size:12px;color:var(--mut);margin-top:8px}.gx-key i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}',
       '.gx-list h3{margin:18px 0 4px;font-size:15px}.gx-item{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:13px;padding:10px 0;cursor:pointer}.gx-item i{flex:none;width:11px;height:11px;border-radius:50%}.gx-item span{flex:1}',
+      '.gx-scroll .gx-heat th{background:#27406b;color:#fff}.gx-heat td{border:2px solid #fff!important}.gx-sel{font:inherit;font-size:12.5px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:6px 10px;max-width:250px;min-width:0;flex:1 1 160px}',
+      '.gx-hx{fill:var(--ink)}.gx-hx:has(.gx-star:hover) .gx-star:not(:hover){opacity:.18}',
       '.gx-scroll{overflow-x:auto}.gx-scroll table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:12px}.gx-scroll td,.gx-scroll th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right}.gx-scroll td:first-child,.gx-scroll th:first-child{text-align:left}',
       '#gx-rec{position:fixed;inset:0;z-index:80;overflow:auto;background:var(--bg);padding:20px max(4vw,calc(50% - 600px)) 40px;padding-top:max(20px,env(safe-area-inset-top))}',
       '#gx-rec h1{font-size:clamp(21px,2.6vw,30px);line-height:1.25;margin:6px 0}.gx-bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}',
       '.gx-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:14px;margin-top:14px}.gx-rings{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}',
       '#gx-rec .gx-card svg{display:block;width:100%;fill:var(--ink);font-size:12px}.gx-lab{margin-top:10px;font-size:12.5px}.gx-bl{height:6px;background:var(--line);margin:3px 0 8px;border-radius:3px}.gx-bl i{display:block;height:100%;border-radius:3px}',
-      '@media(prefers-reduced-motion:reduce){.gx-flow,.gx-pop{animation:none}}',
-      '@media print{body:has(#gx-rec)>*:not(#gx-rec){display:none!important}#gx-rec{position:static;padding:0}#gx-rec .gx-bar{display:none}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}'
+      '@media(prefers-reduced-motion:reduce){.gx-flow,.gx-pop{animation:none}}'
     ].join('');
     document.head.appendChild(s);
   }
@@ -63,8 +64,22 @@
     var q = Q.trim().toLowerCase(), c = cutDate();
     LIST = ALL.filter(function (p) {
       var s = sdate(p);
-      return (!SEC || p.s === SEC) && (!DIST || p.ds.some(function (d) { return same(d, DIST); })) && (CUT >= 1000 || (s && s <= c)) && (!q || (p.id + ' ' + p.t + ' ' + p.dp + ' ' + p.ag).toLowerCase().indexOf(q) >= 0);
+      return (!SEC || p.s === SEC) && (!DEP || p.dp === DEP) && (!PRJ || p.id === PRJ) && (!DIST || p.ds.some(function (d) { return same(d, DIST); })) && (CUT >= 1000 || (s && s <= c)) && (!q || (p.id + ' ' + p.t + ' ' + p.dp + ' ' + p.ag).toLowerCase().indexOf(q) >= 0);
     });
+  }
+
+  // sector, department and project lists narrow each other
+  function selects() {
+    function has(l, f, v) { return l.some(function (p) { return f(p) === v; }); }
+    function fill(id, all, list, cur) { $('#' + id).innerHTML = '<option value="">' + all + '</option>' + list.map(function (o) { return '<option value="' + E(o[0]) + '"' + (o[0] === cur ? ' selected' : '') + '>' + E(o[1]) + '</option>'; }).join(''); }
+    if (SEC && !has(ALL, function (p) { return p.s; }, SEC)) SEC = null;
+    var A = ALL.filter(function (p) { return !SEC || p.s === SEC; });
+    if (DEP && !has(A, function (p) { return p.dp; }, DEP)) DEP = null;
+    var B = A.filter(function (p) { return !DEP || p.dp === DEP; });
+    if (PRJ && !has(B, function (p) { return p.id; }, PRJ)) PRJ = null;
+    fill('gx-fs', 'All sectors', secsOf(ALL).map(function (s) { return [s, s]; }), SEC);
+    fill('gx-fd', 'All departments', uniq(A.map(function (p) { return p.dp; }).filter(Boolean)).sort().map(function (d) { return [d, d]; }), DEP);
+    fill('gx-fp', 'All projects', B.slice().sort(function (a, b) { return String(a.id).localeCompare(String(b.id)); }).map(function (p) { return [p.id, short(p) + ' · ' + cut(p.t, 70)]; }), PRJ);
   }
 
   // ---------- views ----------
@@ -106,7 +121,7 @@
         var x = at[j][0], y = at[j][1], rr = 24 + 17 * Math.min(1, Math.log(num(p.sa) / 1.5 + 1) / Math.log(mx / 1.5 + 1)), half = rr * .866, id = 'gxc' + no, ph = Math.max(0, Math.min(100, num(p.ph)));
         return starOpen(p) + '<g' + pop(no++) + '><polygon points="' + hex(x, y, R - 2) + '" style="fill:var(--card)" stroke="' + c + '" stroke-width="1.5"/><clipPath id="' + id + '"><polygon points="' + hex(x, y, rr) + '"/></clipPath><polygon points="' + hex(x, y, rr) + '" style="fill:var(--line)"/><rect clip-path="url(#' + id + ')" x="' + (x - rr) + '" y="' + (y + half - 2 * half * ph / 100) + '" width="' + 2 * rr + '" height="' + 2 * half * ph / 100 + '" fill="' + col(p) + '"/><text x="' + x + '" y="' + (y + 4) + '" text-anchor="middle" font-size="12" font-weight="700">' + E(short(p)) + '</text></g></g>';
       }).join('');
-      return '<figure><figcaption class="gx-pick" data-sec="' + E(s) + '" style="color:' + c + '">' + E(s) + ' (' + g.length + ')</figcaption><svg class="gx-svg" width="' + w + '" height="' + ht + '" viewBox="' + x0 + ' ' + y0 + ' ' + w + ' ' + ht + '">' + body + '</svg></figure>';
+      return '<figure><figcaption class="gx-pick" data-sec="' + E(s) + '" style="color:' + c + '">' + E(s) + ' (' + g.length + ')</figcaption><svg class="gx-hx" width="' + w + '" height="' + ht + '" viewBox="' + x0 + ' ' + y0 + ' ' + w + ' ' + ht + '">' + body + '</svg></figure>';
     }).join('');
     return '<div class="gx-comb">' + html + '</div>';
   }
@@ -153,8 +168,16 @@
       o += v; y1 += Math.max(v, 16) + 14;
     });
     h = '<rect x="20" y="20" width="24" height="' + H + '" fill="#27406b"/><text x="20" y="13" font-weight="700">OMBADC</text>' + h;
-    var t = secsOf(LIST).map(function (s) { var g = LIST.filter(function (p) { return p.s === s; }), a = sum(g, 'sa'); return '<tr><td>' + E(s) + '</td><td>' + g.length + '</td><td>' + n(a, 2) + '</td><td>' + n(sum(g, 're'), 2) + '</td><td>' + n(sum(g, 'ex'), 2) + '</td><td>' + Math.round(pc(sum(g, 'ex'), a)) + '%</td></tr>'; }).join('');
-    return '<div class="gx-mu">Sanctioned amount (₹ Cr) by sector and district, from district-wise records.</div><div class="gx-scroll"><svg class="gx-svg" style="min-width:750px;font-size:12px" viewBox="0 0 1100 ' + (Math.max(y1, y2, H + 20) + 16) + '">' + h + '</svg><table><tr><th>Sector (project records)</th><th>Projects</th><th>Sanctioned</th><th>Released</th><th>Utilized</th><th>Utilized of sanctioned</th></tr>' + t + '</table></div>';
+    var T = secsOf(LIST).map(function (s) { var g = LIST.filter(function (p) { return p.s === s; }), a = sum(g, 'sa'); return [s, g.length, a, sum(g, 're'), sum(g, 'ex'), pc(sum(g, 'ex'), a)]; });
+    var mx = [0, 1, 2, 3, 4, 5].map(function (i) { return Math.max.apply(null, T.map(function (r) { return i ? r[i] : 0; }).concat([1])); });
+    var t = T.map(function (r, j) {
+      var base = j % 2 ? '#f0f3f8' : '#ffffff';
+      return '<tr style="background:' + base + '"><td>' + E(r[0]) + '</td>' + [1, 2, 3, 4, 5].map(function (i) {
+        var al = .08 + .52 * Math.sqrt(r[i] / mx[i]);
+        return '<td style="background:rgba(42,157,143,' + al.toFixed(2) + ')">' + (i === 5 ? Math.round(r[i]) + '%' : n(r[i], 2)) + '</td>';
+      }).join('') + '</tr>';
+    }).join('');
+    return '<div class="gx-mu">Sanctioned amount (₹ Cr) by sector and district, from district-wise records.</div><div class="gx-scroll"><svg class="gx-svg" style="min-width:750px;font-size:12px" viewBox="0 0 1100 ' + (Math.max(y1, y2, H + 20) + 16) + '">' + h + '</svg><table class="gx-heat"><tr><th>Sector (project records)</th><th>Projects</th><th>Sanctioned</th><th>Released</th><th>Utilized</th><th>Utilized of sanctioned</th></tr>' + t + '</table><div class="gx-mu" style="margin-top:6px">Amounts in ₹ Cr. Darker shade means a higher value within that column.</div></div>';
   }
 
   // ---------- page ----------
@@ -172,13 +195,14 @@
 
   function paint() {
     var host = document.getElementById('gx-view'); if (!host) return;
+    selects();
     pick();
     var sa = sum(LIST, 'sa');
     $('#gx-kp').innerHTML = [['Projects', LIST.length, 'shown'], ['Sanctioned', '₹' + n(sa), 'Rupees crore'], ['Released', Math.round(pc(sum(LIST, 're'), sa)) + '%', 'of sanctioned'], ['Utilized', Math.round(pc(sum(LIST, 'ex'), sa)) + '%', 'of sanctioned'], ['Completed', LIST.filter(function (p) { return p.st === 'Completed'; }).length, 'projects']].map(function (k, i) { return '<div class="card k"><div class="l">' + k[0] + '</div><div class="v">' + k[1] + '</div><div class="s">' + k[2] + '</div><i style="background:' + PAL[i] + '"></i></div>'; }).join('');
     $('#gx-yl').textContent = CUT >= 1000 ? 'All years' : 'Started by ' + dt(cutDate());
     var tag = $('#gx-tag');
-    tag.innerHTML = [SEC, DIST].filter(Boolean).map(function (x) { return '<button type="button" class="gx-btn">' + E(x) + ' ×</button>'; }).join('');
-    tag.querySelectorAll('button').forEach(function (b) { b.onclick = function () { if (b.textContent.indexOf(SEC) === 0) SEC = null; else DIST = null; paint(); }; });
+    tag.innerHTML = [DIST].filter(Boolean).map(function (x) { return '<button type="button" class="gx-btn">' + E(x) + ' ×</button>'; }).join('');
+    tag.querySelectorAll('button').forEach(function (b) { b.onclick = function () { DIST = null; paint(); }; });
     var narrow = $('#v').clientWidth < 700, asList = narrow && (VIEW === 'star' || VIEW === 'orbit'), hover = !asList && VIEW !== 'money';
     var body;
     if (!LIST.length) body = '<div class="gx-mu">No projects match. Clear the search, move the timeline forward or press Reset.</div>';
@@ -218,9 +242,13 @@
       '<div class="gx-kp" id="gx-kp"></div>' +
       '<div class="gx-row">' + [['star', 'Constellation'], ['honey', 'Honeycomb'], ['orbit', 'Orbit'], ['money', 'Money']].map(function (x) { return '<button type="button" class="gx-btn" data-v="' + x[0] + '" aria-pressed="' + (VIEW === x[0]) + '">' + x[1] + '</button>'; }).join('') +
       '<input class="gx-q" id="gx-q" type="search" placeholder="Search project, ID, department" aria-label="Search projects" value="' + E(Q) + '"><span id="gx-tag" class="gx-row"></span></div>' +
+      '<div class="gx-row"><select class="gx-sel" id="gx-fs" aria-label="Sector"></select><select class="gx-sel" id="gx-fd" aria-label="Department"></select><select class="gx-sel" id="gx-fp" aria-label="Project"></select></div>' +
       '<div class="gx-row gx-play"><button type="button" class="gx-btn" id="gx-play">▶ Play timeline</button><input type="range" id="gx-yr" min="0" max="1000" value="' + CUT + '" aria-label="Timeline date"><b id="gx-yl"></b></div>' +
       '<div class="gx-card" id="gx-view"></div></div>';
     v.querySelectorAll('[data-v]').forEach(function (b) { b.onclick = function () { VIEW = b.getAttribute('data-v'); v.querySelectorAll('[data-v]').forEach(function (o) { o.setAttribute('aria-pressed', o === b); }); INTRO = true; paint(); INTRO = false; }; });
+    $('#gx-fs').onchange = function () { SEC = this.value || null; paint(); };
+    $('#gx-fd').onchange = function () { DEP = this.value || null; paint(); };
+    $('#gx-fp').onchange = function () { PRJ = this.value || null; paint(); };
     $('#gx-q').oninput = function () { Q = this.value; paint(); };
     $('#gx-yr').oninput = function () { stop(); CUT = +this.value; paint(); };
     $('#gx-play').onclick = play;
@@ -228,15 +256,46 @@
   }
 
   // ---------- the full-page record ----------
-  function ring(v, label, c) { return '<div class="gx-card" style="text-align:center"><svg viewBox="0 0 120 120" style="max-width:140px;margin:auto"><circle cx="60" cy="60" r="50" fill="none" stroke="var(--ln)" stroke-width="11"/>' + (v > 0 ? '<circle cx="60" cy="60" r="50" fill="none" style="stroke:' + c + '" stroke-width="11" pathLength="100" stroke-dasharray="' + Math.min(v, 100) + ' 100" transform="rotate(-90 60 60)"/>' : '') + '<text x="60" y="68" text-anchor="middle" font-size="25">' + Math.round(v) + '%</text></svg><div class="gx-mu">' + label + '</div></div>'; }
+  function ring(v, label, c) { return '<div class="gx-card" style="text-align:center"><svg viewBox="0 0 120 120" style="max-width:140px;margin:auto"><circle cx="60" cy="60" r="50" fill="none" style="stroke:#e4e8f0" stroke-width="11"/>' + (v > 0 ? '<circle cx="60" cy="60" r="50" fill="none" style="stroke:' + c + '" stroke-width="11" pathLength="100" stroke-dasharray="' + Math.min(v, 100) + ' 100" transform="rotate(-90 60 60)"/>' : '') + '<text x="60" y="68" text-anchor="middle" font-size="25">' + Math.round(v) + '%</text></svg><div class="gx-mu">' + label + '</div></div>'; }
   function bar(label, v, mx, text, c) { return '<div>' + label + ' <span class="gx-mu">' + text + '</span><div class="gx-bl"><i style="width:' + Math.min(100, pc(v, mx)) + '%;background:' + c + '"></i></div></div>'; }
+  // strip divided into financial-year quarters (Q1 = April to June); all dates sit below it
   function timeline(p) {
-    var s = sdate(p), sch = pd(raw(p)['Scheduled Completion']), e = edate(p), today = new Date();
+    var s = sdate(p), e = edate(p), today = new Date(), done = p.st === 'Completed';
     if (!s || !e) return '<div class="gx-mu">Start or completion date not recorded.</div>';
-    var t1 = Math.max(e, sch || e, today), X = function (t) { return 60 + (t - s) / Math.max(1, t1 - s) * 880; };
-    function mark(t, label, y, c) { if (!t) return ''; var x = X(t), anchor = x > 820 ? 'end' : x < 180 ? 'start' : 'middle'; return '<line x1="' + x + '" x2="' + x + '" y1="70" y2="' + y + '" style="stroke:' + c + '"/><circle cx="' + x + '" cy="70" r="7" style="fill:' + c + '"/><text x="' + x + '" y="' + (y < 70 ? y - 6 : y + 14) + '" text-anchor="' + anchor + '">' + label + ': ' + dt(t) + '</text>'; }
-    return '<div class="gx-scroll"><svg viewBox="0 0 1000 150" style="min-width:620px"><rect x="60" y="65" width="' + (X(e) - 60) + '" height="10" fill="var(--ln)"/><rect x="60" y="65" width="' + (X(e) - 60) * Math.min(100, num(p.ph)) / 100 + '" height="10" fill="' + col(p) + '"/>' +
-      mark(s, 'Start', 40, 'var(--ink)') + mark(sch, 'Scheduled', 100, '#e76f51') + mark(e, 'Current', 24, '#2a9d8f') + mark(today, 'Today', 128, '#5aa9e6') + '</svg></div>';
+    function qs(d) { return new Date(d.getFullYear(), Math.floor(d.getMonth() / 3) * 3, 1); }
+    function add(d, m) { return new Date(d.getFullYear(), d.getMonth() + m, 1); }
+    var last = done ? (e > s ? e : s) : new Date(Math.max(e, today)), A = qs(s), B = add(qs(last), 3);
+    var X = function (t) { return 20 + (t - A) / (B - A) * 960; };
+    var h = '', q, fy = null, fx = 0, years = [];
+    var xs = X(s), xe = X(Math.max(e, s)), ph = done ? 100 : Math.max(0, Math.min(100, num(p.ph)));
+    h += '<rect x="20" y="48" width="960" height="16" rx="8" style="fill:#e4e8f0"/><rect x="' + xs + '" y="48" width="' + (xe - xs) * ph / 100 + '" height="16" style="fill:' + col(p) + '"/>';
+    var count = 0; for (q = A; q < B; q = add(q, 3)) count++;
+    for (q = A; q < B; q = add(q, 3)) {
+      var x = X(q), w = X(add(q, 3)) - x, m = q.getMonth(), y = m >= 3 ? q.getFullYear() : q.getFullYear() - 1;
+      if (y !== fy) { fy = y; years.push({ y: y, a: x, b: x + w }); } else years[years.length - 1].b = x + w;
+      h += '<line x1="' + x + '" x2="' + x + '" y1="44" y2="68" style="stroke:#fff" stroke-width="2"/>';
+      if (count <= 40) h += '<text x="' + (x + w / 2) + '" y="38" text-anchor="middle" font-size="10.5" style="fill:#6b7794">Q' + (m >= 3 ? m / 3 : 4) + '</text>';
+    }
+    years.forEach(function (o) {
+      h += '<line x1="' + o.a + '" x2="' + o.a + '" y1="6" y2="68" style="stroke:#9aa6bd"/>';
+      if (o.b - o.a > 34) h += '<text x="' + (o.a + o.b) / 2 + '" y="18" text-anchor="middle" font-size="11.5" font-weight="600">' + (o.b - o.a > 70 ? 'FY ' : '') + o.y + '-' + String(o.y + 1).slice(2) + '</text>';
+    });
+    var marks = [[s, 'Start', '#27406b'], [e, done ? 'Completed' : 'Completion', '#2a9d8f']];
+    if (!done) marks.push([today, 'Today', '#5aa9e6']);
+    marks.sort(function (a, b) { return a[0] - b[0]; });
+    var used = [];
+    marks.forEach(function (mk) {
+      var x = X(mk[0]), text = mk[1] + ': ' + dt(mk[0]), w = text.length * 6.6, anchor = x + w / 2 > 990 ? 'end' : x - w / 2 < 10 ? 'start' : 'middle';
+      var l = anchor === 'end' ? x - w : anchor === 'start' ? x : x - w / 2, lv = 0;
+      while (used.some(function (u) { return u.lv === lv && l < u.r + 10 && l + w > u.l - 10; })) lv++;
+      used.push({ lv: lv, l: l, r: l + w });
+      var ty = 92 + lv * 20, tick = done && mk[1] === 'Completed';
+      h += '<line x1="' + x + '" x2="' + x + '" y1="64" y2="' + (ty - 13) + '" style="stroke:' + mk[2] + '"/><circle cx="' + x + '" cy="56" r="' + (tick ? 12 : 7) + '" style="fill:' + mk[2] + ';stroke:#fff" stroke-width="2"/>' +
+        (tick ? '<text x="' + x + '" y="61" text-anchor="middle" font-size="14" font-weight="700" style="fill:#fff">✓</text>' : '') +
+        '<text x="' + x + '" y="' + ty + '" text-anchor="' + anchor + '" font-size="12"' + (tick ? ' font-weight="700"' : '') + '>' + text + '</text>';
+    });
+    var bottom = 92 + Math.max.apply(null, used.map(function (u) { return u.lv; })) * 20 + 10;
+    return '<div class="gx-scroll"><svg viewBox="0 0 1000 ' + bottom + '" style="min-width:720px">' + h + '</svg></div>';
   }
   function funnel(p) {
     var v = [num(p.sa), num(p.re), num(p.ex)], base = Math.max(v[0], v[1], v[2], 1), W = v.map(function (x) { return Math.max(4, 300 * x / base); });
@@ -257,7 +316,7 @@
     var cv = {}; (CV[p.id] || []).forEach(function (x) { var k = x['Indicator'] + '|' + x['Unit'], o = cv[k] || (cv[k] = { n: x['Indicator'], u: x['Unit'], v: 0, d: {} }), d = canon(x['District']) || 'District not stated'; o.v += num(x['Value']); o.d[d] = (o.d[d] || 0) + num(x['Value']); });
     var cov = Object.keys(cv).map(function (k) { var c = cv[k], keys = Object.keys(c.d), m = Math.max.apply(null, keys.map(function (d) { return c.d[d]; }).concat([1])); return '<div class="gx-lab"><b>' + E(c.n) + ': ' + n(c.v, 2) + (/^number$/i.test(c.u) ? '' : ' ' + E(c.u)) + '</b></div>' + keys.map(function (d) { return bar(E(d), c.d[d], m, n(c.d[d], 2), '#2a9d8f'); }).join(''); }).join('');
     var rec = document.createElement('div'); rec.id = 'gx-rec'; rec.className = 'gx'; rec.setAttribute('role', 'dialog'); rec.setAttribute('aria-modal', 'true'); rec.setAttribute('aria-label', p.t);
-    rec.innerHTML = '<div class="gx-bar">' + [['back', '← Back to all projects'], ['prev', '‹ Previous'], ['next', 'Next ›'], ['print', 'Print or save PDF']].map(function (b) { return '<button type="button" class="gx-btn" id="gx-' + b[0] + '">' + b[1] + '</button>'; }).join('') + '</div>' +
+    rec.innerHTML = '<div class="gx-bar">' + [['back', '← Back to all projects'], ['prev', '‹ Previous'], ['next', 'Next ›']].map(function (b) { return '<button type="button" class="gx-btn" id="gx-' + b[0] + '">' + b[1] + '</button>'; }).join('') + '</div>' +
       '<span style="color:' + col(p) + ';font-weight:600">' + E(p.id) + ' · ' + E(p.st) + '</span><h1>' + E(p.t) + '</h1><div class="gx-mu">' + E(p.s) + '. ' + E(p.dp || 'Department not stated') + '. Agency: ' + E(p.ag || 'Not stated') + '. Districts: ' + E(p.ds.join(', ') || '—') + '.</div>' +
       '<div class="gx-grid gx-rings">' + ring(num(p.ph), 'Physical progress', col(p)) + ring(elapsed, 'Time elapsed', 'var(--ink)') + ring(pc(p.re, p.sa), 'Released of sanctioned', '#5aa9e6') + ring(pc(p.ex, p.sa), 'Utilized of sanctioned', '#2a9d8f') + '</div>' +
       '<div class="gx-card" style="margin-top:16px"><h3>Timeline</h3>' + timeline(p) + '</div>' +
@@ -266,7 +325,6 @@
     $('#gx-back').onclick = function () { close(true); };
     $('#gx-prev').onclick = function () { move(-1); };
     $('#gx-next').onclick = function () { move(1); };
-    $('#gx-print').onclick = function () { window.print(); };
     $('#gx-back').focus();
   }
 
@@ -276,7 +334,7 @@
       if (CUR) { if (e.key === 'Escape') close(true); else if (e.key === 'ArrowRight') move(1); else if (e.key === 'ArrowLeft') move(-1); }
     });
     document.getElementById('tabs').addEventListener('click', function () { stop(); hideTip(); });
-    var rs = document.getElementById('rs'); if (rs) rs.addEventListener('click', function () { SEC = DIST = null; Q = ''; CUT = 1000; setTimeout(function () { if ($('.gx-wrap')) shell(); }, 0); });
+    var rs = document.getElementById('rs'); if (rs) rs.addEventListener('click', function () { SEC = DEP = PRJ = DIST = null; Q = ''; CUT = 1000; setTimeout(function () { if ($('.gx-wrap')) shell(); }, 0); });
     var rt, w = innerWidth; addEventListener('resize', function () { if (innerWidth === w) return; w = innerWidth; clearTimeout(rt); rt = setTimeout(function () { if ($('.gx-wrap')) paint(); }, 250); });
   }
 
@@ -287,7 +345,7 @@
     (DRAW.districtFinancials || []).forEach(function (r) { (DF[r['Project ID']] = DF[r['Project ID']] || []).push(r); });
     (DRAW.coverage || []).forEach(function (r) { (CV[r['Project ID']] = CV[r['Project ID']] || []).push(r); });
     ALL = P.slice().sort(function (a, b) { return D.sec.indexOf(a.s) - D.sec.indexOf(b.s) || num(b.sa) - num(a.sa); });
-    SEC = DIST = null;
+    DIST = null;
     shell();
   };
 })();
