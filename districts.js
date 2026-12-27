@@ -24,6 +24,11 @@
     // pop-up: deep teal green header, and one colour each for Sanctioned, Released and Utilized
     s.textContent += '#mh{background:linear-gradient(120deg,#0d3b35,#12735f)}#mh small{color:#a9e3d3}#mh .mk>div.k1,#mh .mk>div.k2,#mh .mk>div.k3{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-top:3px solid #a9e3d3}.sf button.on{background:#12735f;border-color:#12735f;color:#fff}.pc{border-left-width:3px}' +
       '.am{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}#mh .am{margin-top:10px}.am>div{border-radius:8px;padding:8px 12px;border-top:3px solid var(--c);background:rgba(128,140,170,.08)}#mh .am>div{background:#fff}.am span{display:block;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--c)}.am b{display:block;font-size:14px;color:var(--c);font-variant-numeric:tabular-nums}#mh .am b{font-size:20px}.pc .am{margin:0 0 9px}.pc .am>div{background:color-mix(in srgb,var(--c) 10%,transparent)}.pc .am b{color:var(--ink)}@media(max-width:700px){.am{gap:6px}#mh .am b{font-size:15px}.am>div{padding:6px 8px}#md{display:block;overflow:auto}#mbody{overflow:visible}#mh .mk{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#mh .mk>div{padding:7px 8px}#mh .mk span{font-size:8.5px;letter-spacing:0}.mb{gap:6px}}';
+    s.textContent += '.dm{background:radial-gradient(ellipse at 50% 55%,rgba(42,157,143,.16),rgba(90,169,230,.05) 60%,transparent 80%),linear-gradient(rgba(39,64,107,.06) 1px,transparent 1px) 0 0/32px 32px,linear-gradient(90deg,rgba(39,64,107,.06) 1px,transparent 1px) 0 0/32px 32px;border:1px solid var(--line);border-radius:12px}.dm svg{max-height:680px;cursor:default}' +
+      '.dm path.base{fill:#e3e8f2;stroke:#fff;stroke-width:.9;vector-effect:non-scaling-stroke}.dm .d3{cursor:pointer}.dm path.wall{fill:#1b4f5e;stroke:#1b4f5e;stroke-width:.5;vector-effect:non-scaling-stroke}.dm path.top{stroke:#d9fff6;stroke-width:1.3;vector-effect:non-scaling-stroke}.dm .d3.hov path.top{filter:brightness(1.18)}.dm path.top.sel{fill:' + AMB + ' !important}' +
+      '.dm .lab{cursor:pointer;outline:none}.dm .box{fill:var(--card);stroke:var(--line)}.dm .lab.hov .box,.dm .lab:focus-visible .box{stroke:#2a9d8f;stroke-width:2.5}.dm .lead{fill:none;stroke:#2a9d8f;stroke-width:1.4;stroke-dasharray:2 6;stroke-linecap:round;animation:dflow 1.4s linear infinite}@keyframes dflow{to{stroke-dashoffset:-16}}.dm .dot{fill:#e9b44c;stroke:#fff;stroke-width:1.5}' +
+      '.dm text.ln{font:700 14px Inter,sans-serif;fill:var(--ink);stroke:none;text-anchor:start;pointer-events:none}.dm text.ls{font:500 11.5px Inter,sans-serif;fill:var(--mut);stroke:none;text-anchor:start;pointer-events:none}' +
+      '.dchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.dchips button{display:flex;gap:8px;align-items:baseline;font:inherit;font-size:12.5px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:6px 13px;cursor:pointer}.dchips button:hover{border-color:#2a9d8f}.dchips span{font-size:11px;color:var(--mut)}@media(prefers-reduced-motion:reduce){.dm .lead{animation:none}}';
     document.head.appendChild(s);
   }
 
@@ -46,42 +51,120 @@
 
   V.di = function (P) {
     css();
-    $('#v').innerHTML = '<div class="grid"><div class="card dx6"><div class="mh"><h2>Project districts — Odisha</h2><span class="hint">Click · Scroll to zoom · Drag to pan</span><button class="zb" id="zi" title="Zoom in">+</button><button class="zb" id="zr" title="Reset">⊙</button><button class="zb" id="zo" title="Zoom out">−</button></div>' +
-      '<div class="dm" id="dm">Loading map…</div><div class="lg"><span><i style="background:' + OM + '"></i>OMBADC districts</span><span><i style="background:#d3d9e5"></i>Other districts</span><span><i style="background:' + AMB + '"></i>Selected</span></div></div>' +
-      '<div class="dx6 dfx" id="dr1"></div><div class="card dx12" id="dh"></div><div class="dx6 dfx" id="dr2"></div><div class="dx6 dfx" id="dr3"></div></div>';
+    $('#v').innerHTML = '<div class="grid"><div class="card dx12"><div class="mh"><h2>Project districts — Odisha</h2><span class="hint">Click a district · + − or Ctrl + scroll to zoom</span><button class="zb" id="zi" title="Zoom in">+</button><button class="zb" id="zr" title="Reset">⊙</button><button class="zb" id="zo" title="Zoom out">−</button></div>' +
+      '<div class="dm" id="dm">Loading map…</div><div class="dchips" id="dchips"></div><div class="lg"><span>Raised areas are OMBADC districts. Taller and darker means more sanctioned amount.</span></div></div>' +
+      '<div class="dx12 dfx" id="dr1"></div><div class="card dx12" id="dh"></div><div class="dx6 dfx" id="dr2"></div><div class="dx6 dfx" id="dr3"></div></div>';
     load().then(function () { map(P); side(P); heat(P); }).catch(function () { $('#dm').textContent = 'Map unavailable. Please try again later.'; });
   };
 
+  // raised 3D map: project districts stand up from the Odisha map; taller means more sanctioned amount
   function map(P) {
     var box = $('#dm'); if (!box) return;
     box.innerHTML = SVG;
-    var svg = box.querySelector('svg'), g = svg.querySelector('#districts'), ns = 'http://www.w3.org/2000/svg';
-    var k = 1, tx = 0, ty = 0, drag = null, moved = false;
+    var NS = 'http://www.w3.org/2000/svg', TL = .8, svg = box.querySelector('svg'), g = svg.querySelector('#districts');
+    var narrow = box.clientWidth < 700, still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+    function el(tag, a, text) { var e = document.createElementNS(NS, tag); for (var k in a) e.setAttribute(k, a[k]); if (text !== undefined) e.textContent = text; return e; }
+    var rows = RAW.districtFinancials || [], ids = {}; P.forEach(function (p) { ids[p.id] = 1; });
+    var found = [], seen = {};
     g.querySelectorAll('path').forEach(function (p) {
       var nm = p.getAttribute('data-name'), hit = D.dist.filter(function (d) { return same(d, nm); })[0];
-      if (!hit) return;
-      p.classList.add('on'); p.setAttribute('data-hit', hit);
-      p.addEventListener('click', function () { if (!moved) openPop(hit, P); });
-      var b = p.getBBox(), n = inD(P, hit).length;
-      [[hit, -2, ''], [n + (n === 1 ? ' project' : ' projects'), 6, 'c']].forEach(function (l) {
-        var t = document.createElementNS(ns, 'text'); t.setAttribute('x', b.x + b.width / 2); t.setAttribute('y', b.y + b.height / 2 + l[1]);
-        if (l[2]) t.setAttribute('class', l[2]); t.textContent = l[0]; g.appendChild(t);
+      p.removeAttribute('style'); p.removeAttribute('fill'); p.setAttribute('class', 'base');
+      if (!hit || seen[hit]) return; seen[hit] = 1;
+      var cnt = inD(P, hit).length; if (!cnt) return;
+      var sa = rows.filter(function (r) { return ids[r['Project ID']] && same(canon(r['District']), hit); }).reduce(function (x, r) { return x + (+r['Sanctioned'] || 0); }, 0);
+      var bb = p.getBBox();
+      found.push({ n: hit, p: p, cnt: cnt, sa: sa, x: bb.x + bb.width / 2, y: bb.y + bb.height / 2, bottom: bb.y + bb.height });
+    });
+    var all = g.getBBox(), mx = Math.max.apply(null, found.map(function (f) { return f.sa; }).concat([1]));
+    var side = narrow ? 4 : 215, vx = all.x - side, vy = all.y * TL - 48, vw = all.width + side * 2, vh = all.height * TL + 62;
+    svg.setAttribute('viewBox', vx + ' ' + vy + ' ' + vw + ' ' + vh);
+    svg.setAttribute('preserveAspectRatio', 'xMidYMid meet'); svg.removeAttribute('width'); svg.removeAttribute('height');
+    var world = el('g', {}), tilt = el('g', { transform: 'scale(1,' + TL + ')' });
+    svg.appendChild(world); world.appendChild(tilt); tilt.appendChild(g);
+
+    // back districts are drawn first so the front ones stand over them
+    found.sort(function (a, b) { return a.bottom - b.bottom; }).forEach(function (f) {
+      var share = Math.sqrt(f.sa / mx), d = f.p.getAttribute('d'), tf = f.p.getAttribute('transform') || '';
+      f.h = 12 + 30 * share; f.lift = 0;
+      var grp = el('g', { 'class': 'd3' });
+      f.layers = [];
+      for (var i = 0; i < 12; i++) { var side3 = el('path', { d: d, transform: tf, 'class': 'wall' }); var w = el('g', {}); w.appendChild(side3); grp.appendChild(w); f.layers.push(w); }
+      var top = el('path', { d: d, transform: tf, 'class': 'top', 'data-hit': f.n });
+      top.style.fill = 'rgb(' + [42, 157, 143].map(function (c, i) { return Math.round(c + ([39, 64, 107][i] - c) * share); }).join(',') + ')';
+      f.top = el('g', {}); f.top.appendChild(top); grp.appendChild(f.top);
+      grp.appendChild(el('title', {}, f.n + ' · ' + f.cnt + ' projects · ₹' + F(f.sa) + ' Cr'));
+      f.grp = grp; tilt.appendChild(grp);
+      f.p.style.display = 'none';
+    });
+    function place(f, k) {
+      var h = (f.h + f.lift) * k / TL;
+      f.layers.forEach(function (w, i) { w.setAttribute('transform', 'translate(0,' + (-h * i / 12) + ')'); });
+      f.top.setAttribute('transform', 'translate(0,' + (-h) + ')');
+    }
+
+    // floating labels in two columns (wide screens); buttons under the map on every screen
+    if (!narrow) {
+      var labs = el('g', {}); world.appendChild(labs);
+      var order = found.slice().sort(function (a, b) { return a.x - b.x; }), half = Math.ceil(order.length / 2);
+      [order.slice(0, half), order.slice(half)].forEach(function (colm, ci) {
+        colm.sort(function (a, b) { return a.y - b.y; });
+        var lw = 176, lx = ci ? vx + vw - lw - 6 : vx + 6, last = vy + 6 - 56;
+        colm.forEach(function (f, j) {
+          var ly = Math.max(last + 56, Math.min(f.y * TL - 60, vy + vh - 56 * (colm.length - j))); last = ly;
+          var ax = ci ? lx : lx + lw, ay = ly + 23, tx = f.x, ty = f.y * TL - f.h;
+          var lab = el('g', { 'class': 'lab', tabindex: 0, role: 'button', 'aria-label': f.n });
+          lab.appendChild(el('path', { 'class': 'lead', d: 'M' + ax + ' ' + ay + 'Q' + (ax + tx) / 2 + ' ' + ay + ' ' + tx + ' ' + ty }));
+          lab.appendChild(el('circle', { cx: tx, cy: ty, r: 4, 'class': 'dot' }));
+          lab.appendChild(el('rect', { x: lx, y: ly, width: lw, height: 46, rx: 10, 'class': 'box' }));
+          lab.appendChild(el('text', { x: lx + 12, y: ly + 20, 'class': 'ln' }, f.n));
+          lab.appendChild(el('text', { x: lx + 12, y: ly + 36, 'class': 'ls' }, f.cnt + (f.cnt === 1 ? ' project' : ' projects') + ' · ₹' + F(f.sa) + ' Cr'));
+          labs.appendChild(lab); f.lab = lab;
+        });
+      });
+    }
+    var chips = $('#dchips');
+    chips.innerHTML = found.slice().sort(function (a, b) { return b.sa - a.sa; }).map(function (f) { return '<button type="button" data-n="' + E(f.n) + '"><b>' + E(f.n) + '</b><span>' + f.cnt + ' · ₹' + F(f.sa) + ' Cr</span></button>'; }).join('');
+
+    var moved = false;
+    function hover(f, on) { f.lift = on ? 9 : 0; place(f, 1); f.grp.classList.toggle('hov', on); if (f.lab) f.lab.classList.toggle('hov', on); }
+    found.forEach(function (f) {
+      var chip = [].filter.call(chips.children, function (c) { return c.getAttribute('data-n') === f.n; })[0];
+      [f.grp, f.lab, chip].filter(Boolean).forEach(function (t) {
+        t.addEventListener('mouseenter', function () { hover(f, true); });
+        t.addEventListener('mouseleave', function () { hover(f, false); });
+        t.addEventListener('click', function () { if (!moved) openPop(f.n, P); });
+        t.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && t.tagName !== 'BUTTON') { e.preventDefault(); openPop(f.n, P); } });
       });
     });
-    function ap() { g.setAttribute('transform', 'translate(' + tx + ',' + ty + ') scale(' + k + ')'); }
-    function clamp() { tx = Math.min(0, Math.max(700 * (1 - k), tx)); ty = Math.min(0, Math.max(600 * (1 - k), ty)); }
-    function zoom(f, cx, cy) { var nk = Math.min(8, Math.max(1, k * f)); tx = cx - (cx - tx) * (nk / k); ty = cy - (cy - ty) * (nk / k); k = nk; clamp(); ap(); }
-    svg.addEventListener('wheel', function (e) { e.preventDefault(); var r = svg.getBoundingClientRect(); zoom(e.deltaY < 0 ? 1.2 : 1 / 1.2, (e.clientX - r.left) / r.width * 700, (e.clientY - r.top) / r.height * 600); }, { passive: false });
-    svg.addEventListener('pointerdown', function (e) { drag = { x: e.clientX, y: e.clientY }; moved = false; });
-    window.addEventListener('pointermove', function (e) {
-      if (!drag) return; var r = svg.getBoundingClientRect(), dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-      if (Math.abs(dx) + Math.abs(dy) > 4) moved = true;
-      if (moved && k > 1) { tx += dx * 700 / r.width; ty += dy * 600 / r.height; clamp(); ap(); }
-      drag.x = e.clientX; drag.y = e.clientY;
-    });
-    window.addEventListener('pointerup', function () { drag = null; setTimeout(function () { moved = false; }, 0); });
-    $('#zi').onclick = function () { zoom(1.4, 350, 300); }; $('#zo').onclick = function () { zoom(1 / 1.4, 350, 300); };
-    $('#zr').onclick = function () { k = 1; tx = 0; ty = 0; ap(); };
+
+    // rise from the map once
+    if (still) found.forEach(function (f) { place(f, 1); });
+    else {
+      found.forEach(function (f) { place(f, 0); });
+      var t0 = null;
+      requestAnimationFrame(function step(t) {
+        if (!svg.isConnected) return;
+        if (t0 === null) t0 = t;
+        var all1 = true;
+        found.forEach(function (f, i) { var k = Math.max(0, Math.min(1, (t - t0 - i * 90) / 800)); if (k < 1) all1 = false; place(f, 1 - Math.pow(1 - k, 3)); });
+        if (!all1) requestAnimationFrame(step);
+      });
+    }
+
+    // zoom with buttons or Ctrl + scroll (plain scroll still moves the page); drag only when zoomed
+    var k = 1, px = 0, py = 0, drag = null;
+    function ap() { world.setAttribute('transform', 'translate(' + px + ',' + py + ') scale(' + k + ')'); box.style.touchAction = k > 1 ? 'none' : 'pan-y'; svg.style.cursor = k > 1 ? 'grab' : 'default'; }
+    function clamp() { px = Math.max(Math.min(px, vx * (1 - k)), (vx + vw) * (1 - k)); py = Math.max(Math.min(py, vy * (1 - k)), (vy + vh) * (1 - k)); }
+    function pt(e) { var m = svg.getScreenCTM().inverse(), q = svg.createSVGPoint(); q.x = e.clientX; q.y = e.clientY; return q.matrixTransform(m); }
+    function zoom(f, cx, cy) { var nk = Math.min(5, Math.max(1, k * f)); px = cx - (cx - px) * (nk / k); py = cy - (cy - py) * (nk / k); k = nk; clamp(); ap(); }
+    svg.addEventListener('wheel', function (e) { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); var q = pt(e); zoom(e.deltaY < 0 ? 1.2 : 1 / 1.2, q.x, q.y); }, { passive: false });
+    svg.addEventListener('pointerdown', function (e) { moved = false; if (k > 1) drag = pt(e); });
+    svg.addEventListener('pointermove', function (e) { if (!drag) return; var q = pt(e), dx = q.x - drag.x, dy = q.y - drag.y; if (Math.abs(dx) + Math.abs(dy) > 3) moved = true; if (moved) { px += dx; py += dy; clamp(); ap(); drag = q; } });
+    function up() { drag = null; setTimeout(function () { moved = false; }, 0); }
+    svg.addEventListener('pointerup', up); svg.addEventListener('pointerleave', up);
+    $('#zi').onclick = function () { zoom(1.35, vx + vw / 2, vy + vh * .35); }; $('#zo').onclick = function () { zoom(1 / 1.35, vx + vw / 2, vy + vh * .35); };
+    $('#zr').onclick = function () { k = 1; px = 0; py = 0; ap(); };
+    ap();
   }
 
   function side(P) {
