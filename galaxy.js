@@ -154,7 +154,7 @@
   function money() {
     var ids = {}, sec = {}; LIST.forEach(function (p) { ids[p.id] = 1; sec[p.id] = p.s; });
     var rows = [], val = {}, dt2 = {}, st = {};
-    Object.keys(DF).forEach(function (id) { if (ids[id]) DF[id].forEach(function (x) { var d = canon(x['District']), v = num(x['Sanctioned']), s = sec[id]; if (!v || (DIST && !same(d, DIST))) return; val[s + '|' + d] = (val[s + '|' + d] || 0) + v; dt2[d] = (dt2[d] || 0) + v; st[s] = (st[s] || 0) + v; }); });
+    Object.keys(DF).forEach(function (id) { if (ids[id]) DF[id].forEach(function (x) { var d = canon(x['District']), v = num(x['Sanctioned']), s = sec[id]; if (!v || (DIST && !same(d, DIST)) || (FL.d && !same(d, FL.d))) return; val[s + '|' + d] = (val[s + '|' + d] || 0) + v; dt2[d] = (dt2[d] || 0) + v; st[s] = (st[s] || 0) + v; }); });
     var S = secsOf(LIST).filter(function (s) { return st[s]; }), W = Object.keys(dt2).sort(function (a, b) { return dt2[b] - dt2[a]; }), tot = S.reduce(function (a, s) { return a + st[s]; }, 0);
     if (!tot) return '<div class="gx-mu">No district-wise sanction figures for this selection.</div>';
     var H = 460, k = H / tot, h = '', y1 = 24, y2 = 24, ty = {}, o = 20;
