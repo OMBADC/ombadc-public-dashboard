@@ -103,8 +103,17 @@ function render() {
   var P = FP();
   var S = sum(P, 'sa'), R = sum(P, 're'), U = sum(P, 'ex'), n = P.length;
   var avg = n ? sum(P, 'ph') / n : 0;
+  // with a district chosen, money is that district's share only, taken from the district financial rows
+  if (FL.d) {
+    var ids = {}; P.forEach(function (p) { ids[p.id] = 1; });
+    S = R = U = 0;
+    ((window.DRAW || {}).districtFinancials || []).forEach(function (r) {
+      if (!ids[r['Project ID']] || !same(canon(r['District']), FL.d)) return;
+      S += +r['Sanctioned'] || 0; R += +r['Released'] || 0; U += +r['Utilized'] || 0;
+    });
+  }
   var k = [['Projects', n, n ? P.filter(function (p) { return p.st === 'Completed'; }).length + ' completed' : 'no match'],
-    ['Sanctioned', cr(S), 'each project counted once'], ['Released', cr(R), pc(R, S).toFixed(1) + '% of sanctioned'],
+    ['Sanctioned', cr(S), FL.d ? 'share of ' + FL.d : 'each project counted once'], ['Released', cr(R), pc(R, S).toFixed(1) + '% of sanctioned'],
     ['Utilized', cr(U), pc(U, R).toFixed(1) + '% of released'], ['Avg physical progress', avg.toFixed(1) + '%', 'simple average of projects']];
   $('#kpis').innerHTML = k.map(function (x, i) { return '<div class="card k"><div class="l">' + E(x[0]) + '</div><div class="v">' + (typeof x[1] === 'number' ? x[1] : x[1]) + '</div><div class="s">' + E(x[2]) + '</div><i style="background:' + PAL[i % PAL.length] + '"></i></div>'; }).join('');
   var tab = (C.tabs || []).filter(function (t) { return t.id === cur; })[0] || { label: '' };
