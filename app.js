@@ -91,10 +91,26 @@ function fill(id, all, list) { $(id).innerHTML = '<option value="">' + all + '</
 function reset() { FL = { s: '', t: '', d: '' }; $('#fs').value = ''; $('#ft').value = ''; $('#fd').value = ''; render(); }
 function setF(k, v) { FL[k] = (FL[k] === v ? '' : v); $({ s: '#fs', t: '#ft', d: '#fd' }[k]).value = FL[k]; render(); }
 
-function FP() {
-  return D.P.filter(function (p) {
-    return (!FL.s || p.s === FL.s) && (!FL.t || p.st === FL.t) && (!FL.d || p.ds.some(function (x) { return same(x, FL.d); }));
+// with a district chosen, every tab gets that district's share of each project's money
+function share(list) {
+  var note = document.getElementById('dnote');
+  if (!note) { note = document.createElement('div'); note.id = 'dnote'; note.className = 'sub2'; $('#kpis').parentNode.insertBefore(note, $('#kpis')); }
+  note.textContent = FL.d ? 'Amounts show ' + FL.d + '’s share only.' : '';
+  note.style.display = FL.d ? '' : 'none';
+  if (!FL.d) return list;
+  var m = {};
+  ((window.DRAW || {}).districtFinancials || []).forEach(function (r) {
+    if (!same(canon(r['District']), FL.d)) return;
+    var o = m[r['Project ID']] || (m[r['Project ID']] = { sa: 0, re: 0, ex: 0 });
+    o.sa += +r['Sanctioned'] || 0; o.re += +r['Released'] || 0; o.ex += +r['Utilized'] || 0;
   });
+  return list.map(function (p) { return Object.assign({}, p, m[p.id] || { sa: 0, re: 0, ex: 0 }); });
+}
+
+function FP() {
+  return share(D.P.filter(function (p) {
+    return (!FL.s || p.s === FL.s) && (!FL.t || p.st === FL.t) && (!FL.d || p.ds.some(function (x) { return same(x, FL.d); }));
+  }));
 }
 
 function render() {
