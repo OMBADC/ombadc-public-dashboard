@@ -174,6 +174,7 @@
       (RAW.districtFinancials || []).forEach(function (r) {
         if (!ids[r['Project ID']]) return;
         var d = (typeof canon === 'function') ? canon(r['District']) : r['District'];
+        if (FL.d && !same(d, FL.d)) return;
         dm[d] = (dm[d] || 0) + num(r['Released']);
       });
       dRows = Object.keys(dm).filter(function (d) { return dm[d] > 0; }).sort(function (a, b) { return dm[b] - dm[a]; });
