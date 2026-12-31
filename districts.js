@@ -24,11 +24,7 @@
     // pop-up: deep teal green header, and one colour each for Sanctioned, Released and Utilized
     s.textContent += '#mh{background:linear-gradient(120deg,#0d3b35,#12735f)}#mh small{color:#a9e3d3}#mh .mk>div.k1,#mh .mk>div.k2,#mh .mk>div.k3{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-top:3px solid #a9e3d3}.sf button.on{background:#12735f;border-color:#12735f;color:#fff}.pc{border-left-width:3px}' +
       '.am{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}#mh .am{margin-top:10px}.am>div{border-radius:8px;padding:8px 12px;border-top:3px solid var(--c);background:rgba(128,140,170,.08)}#mh .am>div{background:#fff}.am span{display:block;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--c)}.am b{display:block;font-size:14px;color:var(--c);font-variant-numeric:tabular-nums}#mh .am b{font-size:20px}.pc .am{margin:0 0 9px}.pc .am>div{background:color-mix(in srgb,var(--c) 10%,transparent)}.pc .am b{color:var(--ink)}@media(max-width:700px){.am{gap:6px}#mh .am b{font-size:15px}.am>div{padding:6px 8px}#md{display:block;overflow:auto}#mbody{overflow:visible}#mh .mk{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#mh .mk>div{padding:7px 8px}#mh .mk span{font-size:8.5px;letter-spacing:0}.mb{gap:6px}}';
-    s.textContent += '.dm{position:relative;background:#01070b;border:1px solid #14414f;border-radius:14px;overflow:hidden;touch-action:pan-y;min-height:300px}.dm canvas{display:block;width:100%;cursor:grab;touch-action:pan-y}' +
-      '.hp{position:absolute;right:14px;top:14px;width:270px;max-height:calc(100% - 28px);overflow:auto;color:#eaffff;background:rgba(3,24,32,.88);border:1px solid rgba(120,235,255,.4);border-radius:12px;padding:14px;box-shadow:0 0 30px rgba(90,240,255,.18)}.hp[hidden]{display:none}.hp small{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#6fffd2}.hp h3{margin:2px 0 10px;font-size:20px}.hp p{margin:8px 0 0;font-size:11px;color:#7fbfca}' +
-      '.hk{display:grid;grid-template-columns:1fr 1fr;gap:6px}.hk div{background:rgba(120,235,255,.07);border:1px solid rgba(120,235,255,.2);border-radius:8px;padding:7px 8px}.hk span{display:block;font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:#7fbfca}.hk b{font-size:14px}.hx{position:absolute;right:8px;top:8px;background:none;border:0;color:#eaffff;font-size:20px;cursor:pointer}' +
-      '.ho{width:100%;margin-top:10px;font:inherit;font-weight:600;color:#012029;background:#8ff8ff;border:0;border-radius:8px;padding:8px;cursor:pointer}@media(max-width:700px){.hp{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:52%;padding:10px}.hk{grid-template-columns:repeat(3,1fr)}.hp p{display:none}}' +
-      '.zb.zt{width:auto;padding:0 12px;white-space:nowrap;font-size:12px}.dm.lt{background:#eaf2fd;border-color:#cddcf0}.lt .hp{color:#1c2740;background:rgba(255,255,255,.95);border-color:#bcd0ee;box-shadow:0 10px 30px rgba(28,39,64,.16)}.lt .hp small{color:#1e7a8c}.lt .hp p,.lt .hk span{color:#5d6f92}.lt .hk div{background:#f1f6fe;border-color:#d4e2f6}.lt .hx{color:#1c2740}.lt .ho{background:#27406b;color:#fff}';
+    s.textContent += ".dc,.dc-page{--bg:#eaf2fd;--card:#fff;--ink:#1c2740;--mut:#5d6f92;--line:#cddcf0;--soft:#eef4fd;--acc:#1f8a80;color:var(--ink)}.dc.dark,.dc-page.dark{--bg:#0b1426;--card:#14213d;--ink:#eef3ff;--mut:#9fb0d0;--line:#2c3d63;--soft:#1b2b4d;--acc:#5fd6c4}.dc{position:relative;height:calc(100vh - 20px);min-height:520px;background:var(--bg);border-radius:12px;overflow:hidden}.dc.full{position:fixed;inset:0;height:auto;z-index:30;border-radius:0}.dc canvas{display:block;width:100%;touch-action:none;cursor:grab}.pn,.snap{position:absolute;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:11.5px;overflow:auto}.lp{left:10px;top:10px;bottom:10px;width:262px}.rp{right:10px;top:10px;bottom:58px;width:286px}.dc.has .rp{bottom:268px}.dc.big .pn{display:none}.dc h4,.dc-page h4{margin:8px 0 4px;font-size:12px;border-bottom:1px solid var(--line);padding-bottom:3px}.dc h4 em,.dc-page h4 em{float:right;font-style:normal;color:var(--mut)}.st{display:grid;grid-template-columns:100px 1fr 26px;gap:6px;align-items:center;margin:2px 0;font-size:11px}.st b{text-align:right}.st.sn{grid-template-columns:1fr auto;color:var(--mut)}.st strong{color:var(--acc)}.br{display:block;height:5px;background:var(--soft);border-radius:3px;overflow:hidden;text-decoration:none;margin:2px 0}.br s{display:block;height:100%}.rgs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.rg{text-align:center;font-size:10px;color:var(--mut)}.rg i{display:grid;place-items:center;width:64px;height:64px;margin:0 auto 3px;border-radius:50%;font-style:normal}.rg i b{display:grid;place-items:center;width:50px;height:50px;border-radius:50%;background:var(--card);color:var(--ink);font-size:13px}.rg span,.rg em{display:block;font-style:normal}.rg em{color:var(--ink);font-weight:600}.dr{display:grid;grid-template-columns:1fr 44px 66px;gap:6px;align-items:center;width:100%;text-align:left;font:inherit;color:inherit;background:var(--soft);border:1px solid transparent;border-radius:7px;padding:4px 8px;margin:3px 0;cursor:pointer}.dr b{display:block;font-size:12px}.dr em{font-style:normal;text-align:right;color:var(--acc)}.dr.on{border-color:var(--acc)}.snap{right:10px;bottom:58px;width:286px;box-shadow:0 10px 30px rgba(0,0,0,.18);z-index:2}.snap[hidden]{display:none}.snap.bg{width:380px;font-size:14px}.hd{display:flex;gap:6px;align-items:start;cursor:move;touch-action:none;color:var(--mut)}.hd span{flex:1}.hd b{display:block;font-size:17px;color:var(--ink)}.kv{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:6px 0}.kv div{background:var(--soft);border-radius:7px;padding:4px 8px;color:var(--mut)}.kv b{display:block;color:var(--ink)}.dc button,.dc-page button,.dc-page input,.dc-page select{font-family:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:5px 10px;cursor:pointer}.dc .dr{background:var(--soft)}.snap button.go,.snap button[data-a=map]{width:100%;margin-top:5px}.snap button.go,.dc-page button.on{background:var(--acc);color:var(--card)}.ctl{position:absolute;right:10px;bottom:10px;display:flex;gap:6px}.dc-page{position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto;font-size:12px}.wr{max-width:1240px;margin:0 auto;padding:14px}.pnl{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px}.hero{display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between;align-items:center;margin:10px 0}.hero h2{margin:2px 0;font-size:34px}.hero .rgs{width:300px}.six{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0;color:var(--mut)}.six b{display:block;font-size:18px;color:var(--ink)}.six.four{grid-template-columns:repeat(4,minmax(0,1fr))}.four b{font-size:13px}@media(max-width:700px){.six.four{grid-template-columns:1fr 1fr}}.flt{display:flex;flex-wrap:wrap;gap:8px}.flt input{flex:1;min-width:220px}.chs{width:100%;display:flex;flex-wrap:wrap;gap:6px}.chs i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:10px}.dc-page button.pj{display:flex;flex-direction:column;gap:6px;text-align:left;padding:12px 14px}.pj h3{margin:0;font-size:14px}.pj span{color:var(--mut)}.tp{display:flex;justify-content:space-between;gap:10px}.md{display:grid;grid-template-columns:70px 1fr;gap:12px}.md strong{display:block;font-size:19px;color:var(--ink)}#dc-pop{z-index:60;background:rgba(10,20,40,.55);display:grid;place-items:center;padding:14px;overflow:hidden}.pop{width:min(820px,100%);max-height:calc(100vh - 28px);overflow-y:auto;overflow-x:hidden;box-sizing:border-box}.pop .x{float:right}.pop table{width:100%;border-collapse:collapse}.pop td,.pop th{text-align:right;padding:5px;border-bottom:1px solid var(--line)}.pop td:first-child,.pop th:first-child{text-align:left}.pop tr.on{color:var(--acc);font-weight:700}@media(max-width:899px){.dc,.dc.full{height:auto;overflow:auto}.pn,.snap,.ctl{position:static;width:auto;margin:8px}.ctl{flex-wrap:wrap}}";
     document.head.appendChild(s);
   }
 
@@ -51,13 +47,12 @@
 
   V.di = function (P) {
     css();
-    $('#v').innerHTML = '<div class="grid"><div class="card dx12"><div class="mh"><h2>Project districts — Odisha</h2><span class="hint">Click a district · scroll to zoom · drag to turn</span><button class="zb zt" id="zt">Dark map</button><button class="zb" id="zp" title="Pause movement">❚❚</button><button class="zb" id="zi" title="Zoom in">+</button><button class="zb" id="zr" title="Reset">⊙</button><button class="zb" id="zo" title="Zoom out">−</button></div>' +
-      '<div class="dm" id="dm">Loading map…</div><div class="lg"><span>Raised areas are OMBADC districts, all shown at the same height. Click one for its figures.</span></div></div>' +
-      '<div class="dx12 dfx" id="dr1"></div><div class="card dx12" id="dh"></div><div class="dx6 dfx" id="dr2"></div><div class="dx6 dfx" id="dr3"></div></div>';
+    ['dc-rep', 'dc-pop'].forEach(function (i) { var o = document.getElementById(i); if (o) o.remove(); });
+    $('#v').innerHTML = '<div class="grid"><div class="dx12" id="dm">Loading map…</div><div class="dx12 dfx" id="dr1"></div><div class="card dx12" id="dh"></div><div class="dx6 dfx" id="dr2"></div><div class="dx6 dfx" id="dr3"></div></div>';
     load().then(function () { map(P); side(P); heat(P); }).catch(function () { $('#dm').textContent = 'Map unavailable. Please try again later.'; });
   };
 
-  // ---------- holographic district map (canvas). Height and glow follow the district's sanctioned amount ----------
+  // ---------- district command view (flat map on canvas) ----------
   var GEO = null;
   function geometry() {
     if (GEO) return GEO;
@@ -78,287 +73,229 @@
     return GEO;
   }
 
-  var THEME = 'light'; try { THEME = localStorage.getItem('ombadc-map-theme') === 'dark' ? 'dark' : 'light'; } catch (e) {}
-  // colours of the two map themes ("r,g,b" strings)
-  var LOOK = {
-    light: { bg: ['#ffffff', '#eaf2fd', '#dde9f8'], add: 'source-over', land: '96,130,185', name: '#64769b', own: '30,122,140', hot: '39,64,107', pick: '210,140,20', ring: '80,120,180', arc: '230,160,50', radar: '46,140,200', dust: '90,130,190', box: 'rgba(255,255,255,.93)', ink: '#1c2740', mut: '#4d6a92', line: '40,110,150', scan: 'rgba(60,100,160,.035)', dot: '#e9a42c' },
-    dark: { bg: ['#0c2f3f', '#061a26', '#01070c'], add: 'lighter', land: '80,190,225', name: '#7fb9cc', own: '255,160,50', hot: '255,205,120', pick: '255,226,150', ring: '110,215,255', arc: '255,160,50', radar: '110,230,255', dust: '150,235,255', box: 'rgba(3,22,32,.86)', ink: '#eaffff', mut: '#ffc875', line: '255,175,80', scan: 'rgba(0,0,0,.16)', dot: '#fff3d8' }
-  };
+  var THEME = 'light'; try { THEME = localStorage.getItem('ombadc-cmd-theme') === 'dark' ? 'dark' : 'light'; } catch (e) {}
+  var FULL = true;
+  function cr2(v) { return '₹' + (+v || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' Cr'; }
+  function pct(a, b) { return b > 0 ? a / b * 100 : 0; }
+  function colOf(s) { return PAL[(Math.max(0, D.sec.indexOf(s)) + 1) % PAL.length]; }
+  function ring(v, c, label, sub) { return '<div class="rg"><i style="background:conic-gradient(' + c + ' ' + Math.min(100, v) * 3.6 + 'deg,var(--soft) 0)"><b>' + Math.round(v) + '%</b></i><span>' + label + '</span><em>' + sub + '</em></div>'; }
+  function bar(v, c) { return '<u class="br"><s style="width:' + Math.min(100, v) + '%;background:' + c + '"></s></u>'; }
+  function money(P, n) {
+    var ids = {}, m = {}; P.forEach(function (p) { ids[p.id] = 1; });
+    (RAW.districtFinancials || []).forEach(function (r) {
+      var id = r['Project ID']; if (!ids[id] || !same(canon(r['District']), n)) return;
+      var o = m[id] || (m[id] = { sa: 0, re: 0, ex: 0 }); o.sa += +r['Sanctioned'] || 0; o.re += +r['Released'] || 0; o.ex += +r['Utilized'] || 0;
+    });
+    return m;
+  }
+  function info(P, n) {
+    var L = inD(P, n), m = money(P, n), f = { n: n, list: L, m: m, cnt: L.length, sa: 0, re: 0, ex: 0, w: 0 };
+    L.forEach(function (p) { var d = m[p.id]; if (d) { f.sa += d.sa; f.re += d.re; f.ex += d.ex; f.w += d.sa * p.ph; } });
+    f.ph = f.sa > 0 ? f.w / f.sa : 0; return f;
+  }
+  function dials(f) { return '<div class="rgs">' + ring(pct(f.re, f.sa), '#3f74ad', 'Released', '₹' + F(f.re) + ' Cr') + ring(pct(f.ex, f.re), '#1f8a5a', 'Utilized, of released', '₹' + F(f.ex) + ' Cr') + ring(f.ph, '#1f8a80', 'Progress', 'weighted') + '</div>'; }
 
   function map(P) {
-    var box = $('#dm'); if (!box) return;
-    var geo = geometry(), rows = RAW.districtFinancials || [], ids = {}, byId = {};
-    P.forEach(function (p) { ids[p.id] = 1; byId[p.id] = p; });
-    var still = matchMedia('(prefers-reduced-motion:reduce)').matches;
-    box.innerHTML = '<canvas aria-label="Holographic map of Odisha project districts"></canvas><div class="hp" hidden></div>';
-    var cv = box.querySelector('canvas'), ctx = cv.getContext('2d'), panel = box.querySelector('.hp');
-
-    var found = [], isP = {}, seen = {};
+    var root = $('#dm'); if (!root) return;
+    var geo = geometry(), found = [], isP = {};
     geo.forEach(function (g) {
-      var hit = D.dist.filter(function (d) { return same(d, g.name); })[0];
-      if (!hit || seen[hit]) return; seen[hit] = 1;
-      var list = inD(P, hit); if (!list.length || (FL.d && !same(FL.d, hit))) return;
-      var mine = rows.filter(function (r) { return ids[r['Project ID']] && same(canon(r['District']), hit); });
-      function t(k) { return mine.reduce(function (a, r) { return a + (+r[k] || 0); }, 0); }
-      var per = {}; mine.forEach(function (r) { per[r['Project ID']] = (per[r['Project ID']] || 0) + (+r['Sanctioned'] || 0); });
-      var f = { n: hit, g: g, cnt: list.length, sa: t('Sanctioned'), re: t('Released'), ex: t('Utilized'), ph: sum(list, 'ph') / list.length, per: per, list: list, lift: 0 };
-      found.push(f); isP[g.name] = f;
+      var n = D.dist.filter(function (d) { return same(d, g.name); })[0];
+      if (!n || (FL.d && !same(FL.d, n)) || !inD(P, n).length) return;
+      var f = info(P, n); f.g = g; found.push(f); isP[g.name] = 1;
     });
-    found.forEach(function (f) { f.h = 36; });
-    geo.forEach(function (g) {
-      var q = g.pts.length ? g.pts : [[g.x, g.y]];
-      g.cx = q.reduce(function (a, p) { return a + p[0]; }, 0) / q.length; g.cy = q.reduce(function (a, p) { return a + p[1]; }, 0) / q.length;
-    });
-    var TH = LOOK[THEME], slots = [];
-    box.classList.toggle('lt', THEME === 'light');
-    var tb = $('#zt');
-    function themeLabel() { tb.textContent = THEME === 'light' ? '☾ Dark map' : '☀ Light map'; }
-    tb.onclick = function () { THEME = THEME === 'light' ? 'dark' : 'light'; TH = LOOK[THEME]; box.classList.toggle('lt', THEME === 'light'); try { localStorage.setItem('ombadc-map-theme', THEME); } catch (e) {} themeLabel(); if (paused) draw(); };
-    themeLabel();
+    found.sort(function (a, b) { return b.sa - a.sa; });
+    root.className = 'dc ' + THEME + (FULL ? ' full' : '');
+    root.innerHTML = '<canvas aria-label="Map of Odisha project districts"></canvas><div class="pn lp"></div><div class="pn rp"></div><div class="snap" hidden></div>' +
+      '<div class="ctl"><button id="zi">+</button><button id="zo">−</button><button id="zr">Reset</button><button id="th"></button><button id="fs"></button></div>';
+    var q = function (s) { return root.querySelector(s); }, cv = q('canvas'), c = cv.getContext('2d'), snap = q('.snap'), lp = q('.lp'), rp = q('.rp');
+    var W = 0, H = 0, cx = 0, cy = 0, base = 1, cam = { x: 372, y: 300, z: 1 }, to = { x: 372, y: 300, z: 1 }, pan = [0, 0], sel = null, big = false, orbs = [], labs = [], hov = null, pick = null, T = 0, drag = null, still = matchMedia('(prefers-reduced-motion:reduce)').matches, boxBig = false, boxAt = null;
 
-    // camera: eased towards its targets
-    var home = { x: 372, y: 300, z: 1 };
-    var cam = { x: home.x, y: home.y, z: 1, yaw: 0, pitch: 1.04 }, to = { x: home.x, y: home.y, z: 1, yaw: 0, pitch: 1.04 };
-    var W = 0, H = 0, dpr = 1, S = 1, sel = null, hov = null, paused = still, T = 0, born = null, mouse = null, drag = null, pinch = null;
-    var dust = [], labs = [], tops = [], orbs = [], orbHit = null, sinY, cosY, sinP, cosP;
+    function panels() {
+      var all = sel || (function () { var a = { n: 'Portfolio', list: P, sa: 0, re: 0, ex: 0, w: 0, cnt: P.length }; found.forEach(function (f) { a.sa += f.sa; a.re += f.re; a.ex += f.ex; a.w += f.w; }); a.ph = a.sa ? a.w / a.sa : 0; return a; })();
+      function row(t, n, max, col) { return '<div class="st"><span>' + E(t) + '</span>' + bar(pct(n, max), col) + '<b>' + n + '</b></div>'; }
+      lp.innerHTML = '<h4>' + E(all.n) + ' <em>' + all.cnt + ' projects</em></h4>' + dials(all) + '<div class="st sn"><span>Sanctioned</span><strong>₹' + F(all.sa) + ' Cr</strong></div><h4>Status</h4>' +
+        uniq(all.list.map(function (p) { return p.st; })).map(function (s) { return row(s, all.list.filter(function (p) { return p.st === s; }).length, all.cnt, 'var(--acc)'); }).join('') + '<h4>Sectors</h4>' +
+        uniq(all.list.map(function (p) { return p.s; })).sort().map(function (s) { return row(s, all.list.filter(function (p) { return p.s === s; }).length, all.cnt, colOf(s)); }).join('');
+      rp.innerHTML = '<h4>District grid <em>' + found.length + ' of 30</em></h4>' + found.map(function (f, i) { return '<button class="dr' + (sel === f ? ' on' : '') + '" data-i="' + i + '"><span><b>' + E(f.n) + '</b>' + f.cnt + ' projects</span>' + bar(pct(f.sa, found[0].sa), 'var(--acc)') + '<em>₹' + F(f.sa) + ' Cr</em></button>'; }).join('');
+      snap.hidden = !sel; root.classList.toggle('has', !!sel); if (!sel) return;
+      snap.classList.toggle('bg', boxBig);
+      snap.innerHTML = '<div class="hd"><span>District Snapshot<b>' + E(sel.n) + '</b></span><button data-a="size" title="Change box size">⤢</button><button data-a="x" title="Close">×</button></div><div class="kv">' +
+        [['Sanctioned', '₹' + F(sel.sa) + ' Cr'], ['Released', '₹' + F(sel.re) + ' Cr'], ['Utilized', '₹' + F(sel.ex) + ' Cr'], ['Spent of sanctioned', pct(sel.ex, sel.sa).toFixed(0) + '%']].map(function (k) { return '<div>' + k[0] + '<b>' + k[1] + '</b></div>'; }).join('') +
+        '</div><button class="go" data-a="rep">View District Report</button><button data-a="map">' + (big ? 'Show side panels' : 'Enlarge map') + '</button>';
+    }
+    function select(f) {
+      sel = f; pick = hov = null; pan = [0, 0];
+      if (!f) { to = { x: 372, y: 300, z: 1 }; }
+      else {
+        var half = Math.hypot(f.g.w, f.g.h) / 2 * .8, n = 0, left = f.cnt, r = 90;
+        while (left > 0) { left -= Math.floor(6.283 * r / 24); r += 24; n++; }
+        var room = Math.min(W - (big || W < 900 ? 0 : 560), H) / 2 - 24;
+        to = { x: f.g.x, y: f.g.y, z: Math.max(.8, Math.min(4, (room - n * 24) / (half * base))) };
+        f.half = half;
+      }
+      panels();
+    }
+    root.onclick = function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      var a = b.getAttribute('data-a');
+      if (b.hasAttribute('data-i')) select(found[+b.getAttribute('data-i')]);
+      else if (a === 'x') select(null);
+      else if (a === 'size') { boxBig = !boxBig; panels(); }
+      else if (a === 'rep') report(sel.n, P);
+      else if (a === 'map') { big = !big; root.classList.toggle('big', big); select(sel); }
+      else if (b.id === 'zi') to.z = Math.min(6, to.z * 1.25);
+      else if (b.id === 'zo') to.z = Math.max(.5, to.z / 1.25);
+      else if (b.id === 'zr') { big = false; boxAt = null; snap.style.cssText = ''; root.classList.remove('big'); select(null); }
+      else if (b.id === 'th') { THEME = THEME === 'light' ? 'dark' : 'light'; try { localStorage.setItem('ombadc-cmd-theme', THEME); } catch (x) {} root.classList.remove('light', 'dark'); root.classList.add(THEME); labels(); }
+      else if (b.id === 'fs') { FULL = !FULL; root.classList.toggle('full', FULL); document.body.style.overflow = FULL ? 'hidden' : ''; labels(); size(); }
+    };
+    function labels() { q('#th').textContent = THEME === 'light' ? 'Dark view' : 'Light view'; q('#fs').textContent = FULL ? '✕ Exit full screen' : 'Full screen'; }
+
+    // drag the District Snapshot box by its heading
+    snap.onpointerdown = function (e) {
+      if (!e.target.closest('.hd') || e.target.closest('button')) return;
+      var r = snap.getBoundingClientRect(), o = root.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
+      snap.setPointerCapture(e.pointerId);
+      snap.onpointermove = function (m) { snap.style.left = Math.max(0, Math.min(o.width - r.width, m.clientX - o.left - dx)) + 'px'; snap.style.top = Math.max(0, Math.min(o.height - 60, m.clientY - o.top - dy)) + 'px'; snap.style.right = snap.style.bottom = 'auto'; };
+      snap.onpointerup = snap.onpointercancel = function () { snap.onpointermove = null; };
+    };
+
+    function at(x, y) { var s = base * cam.z; return [cx + pan[0] + (x - cam.x) * s, cy + pan[1] + (y - cam.y) * s]; }
+    function xy(e) { var r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+    function inside(m, rings) { var on = false; rings.forEach(function (g) { var p = g.map(function (v) { return at(v[0], v[1]); }); for (var i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > m[1]) !== (p[j][1] > m[1]) && m[0] < (p[j][0] - p[i][0]) * (m[1] - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) on = !on; }); return on; }
+    function dotAt(m) { return orbs.filter(function (o) { return Math.hypot(o.x - m[0], o.y - m[1]) < 10; })[0]; }
+    cv.onpointerdown = function (e) { drag = { m: xy(e), p: pan.slice(), moved: false }; cv.setPointerCapture(e.pointerId); };
+    cv.onpointermove = function (e) {
+      var m = xy(e);
+      if (drag) { var dx = m[0] - drag.m[0], dy = m[1] - drag.m[1]; if (Math.abs(dx) + Math.abs(dy) > 5) drag.moved = true; if (drag.moved) pan = [drag.p[0] + dx, drag.p[1] + dy]; return; }
+      var d = dotAt(m); hov = d ? d.p.id : null; cv.style.cursor = d ? 'pointer' : 'grab';
+    };
+    cv.onpointerup = function (e) {
+      var moved = drag && drag.moved; drag = null; if (moved) return;
+      var m = xy(e), d = dotAt(m); if (d) { pick = d.p.id; return; }
+      var l = labs.filter(function (o) { return m[0] >= o.x && m[0] <= o.x + o.w && m[1] >= o.y && m[1] <= o.y + 40; })[0];
+      var f = l ? l.f : found.filter(function (o) { return inside(m, o.g.rings); })[0];
+      if (f) select(f); else if (pick) pick = null; else if (sel) select(null);
+    };
+    cv.onpointerleave = function () { hov = null; };
+    cv.addEventListener('wheel', function (e) { e.preventDefault(); to.z = Math.max(.5, Math.min(6, to.z * (e.deltaY < 0 ? 1.12 : .89))); }, { passive: false });
 
     function size() {
-      W = box.clientWidth; H = W < 700 ? 420 : 680; dpr = Math.min(2, devicePixelRatio || 1);
-      cv.width = W * dpr; cv.height = H * dpr; cv.style.height = H + 'px';
-      S = Math.min(W / (W < 700 ? 640 : 880), H / 685);
-      dust = []; for (var i = 0; i < Math.round(W * H / 5200); i++) dust.push([Math.random() * W, Math.random() * H, Math.random() * 1.3 + .3, Math.random() * 6.3]);
-      layout();
+      W = root.clientWidth; var small = W < 900; H = small ? 440 : root.clientHeight;
+      var d = Math.min(2, devicePixelRatio || 1); cv.width = W * d; cv.height = H * d; cv.style.height = H + 'px'; c.setTransform(d, 0, 0, d, 0, 0);
+      cx = W / 2; cy = H / 2 + (small ? 0 : 20); base = Math.min(H / 660, (small ? W : W - 560) / 620);
     }
-    // wide screens: eight places spread around the map; each district gets the nearest free set, so lines stay short and uncrossed
-    function layout() {
-      slots = []; if (W < 700 || !found.length) return;
-      var lw = W < 960 ? 150 : 180;
-      var places = [[14, H * .16], [14, H * .42], [W * .24 - lw / 2, 14], [W * .5 - lw / 2, 14], [W * .76 - lw / 2, 14], [W - lw - 14, H * .16], [W - lw - 14, H * .42], [W - lw - 14, H * .68]];
-      sinY = 0; cosY = 1; sinP = Math.sin(1.04); cosP = Math.cos(1.04);
-      var keep = { x: cam.x, y: cam.y, z: cam.z }, was = sel; cam.x = home.x; cam.y = home.y; cam.z = 1; sel = null;
-      var at = found.map(function (f) { return P3(f.g.cx, f.g.cy, f.h); });
-      cam.x = keep.x; cam.y = keep.y; cam.z = keep.z; sel = was;
-      var cost = at.map(function (a) { return places.map(function (p) { return Math.hypot(p[0] + lw / 2 - a[0], p[1] + 23 - a[1]); }); });
-      var best = 1e12, pickd = null, used = [], cur = [];
-      (function go(i, sum0) {
-        if (sum0 >= best) return;
-        if (i === at.length) { best = sum0; pickd = cur.slice(); return; }
-        for (var j = 0; j < places.length; j++) if (!used[j]) { used[j] = 1; cur[i] = j; go(i + 1, sum0 + cost[i][j]); used[j] = 0; }
-      })(0, 0);
-      (pickd || []).forEach(function (j, i) { slots.push({ f: found[i], x: places[j][0], y: places[j][1], w: lw }); });
-    }
-    function P3(x, y, z) {
-      var dx = x - cam.x, dy = y - cam.y, rx = dx * cosY - dy * sinY, ry = dx * sinY + dy * cosY, depth = ry * cosP + z * sinP, k = 1500 / (1500 - depth), s = S * cam.z * k;
-      return [W * (sel && W >= 700 ? .42 : .5) + rx * s, H * (sel && W < 700 ? .34 : .55) + (ry * sinP - z * cosP) * s, depth, s];
-    }
-    function path(rings, z) { ctx.beginPath(); rings.forEach(function (r) { r.forEach(function (q, i) { var a = P3(q[0], q[1], z); if (i) ctx.lineTo(a[0], a[1]); else ctx.moveTo(a[0], a[1]); }); ctx.closePath(); }); }
-    function ring(x, y, z, r, from, to2) { ctx.beginPath(); for (var i = 0; i <= 90; i++) { var a = from + (to2 - from) * i / 90, q = P3(x + Math.cos(a) * r, y + Math.sin(a) * r, z); if (i) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); } ctx.stroke(); }
-    function inPoly(x, y, rings) { var c = false; rings.forEach(function (r) { for (var i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i][1] > y) !== (r[j][1] > y) && x < (r[j][0] - r[i][0]) * (y - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; }); return c; }
-
+    function circle(x, y, r, a, b) { c.beginPath(); c.arc(x, y, r, a || 0, b == null ? 6.2832 : b); c.stroke(); }
     function draw() {
-      sinY = Math.sin(cam.yaw); cosY = Math.cos(cam.yaw); sinP = Math.sin(cam.pitch); cosP = Math.cos(cam.pitch);
-      var rise = still ? 1 : Math.min(1, (T - born) / 2200);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
-      var bg = ctx.createRadialGradient(W / 2, H * .55, 10, W / 2, H * .52, Math.max(W, H) * .75);
-      bg.addColorStop(0, TH.bg[0]); bg.addColorStop(.5, TH.bg[1]); bg.addColorStop(1, TH.bg[2]); ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-      ctx.globalCompositeOperation = TH.add;
-      dust.forEach(function (d) { ctx.fillStyle = 'rgba(' + TH.dust + ',' + (.12 + .3 * Math.abs(Math.sin(T / 900 + d[3]))) + ')'; ctx.fillRect(d[0], (d[1] - T * .004 * d[2] % H + H) % H, d[2], d[2]); });
-
-      // radar rings, bearings and the turning sweep
-      var RX = 372, RY = 300, sw = still ? -2.2 : (T / 1900) % 6.2832;
-      for (var w = 0; w < 26; w++) {
-        var a1 = sw - (w + 1) * .035, a2 = sw - w * .035, o = P3(RX, RY, -4), p1 = P3(RX + Math.cos(a1) * 345, RY + Math.sin(a1) * 345, -4), p2 = P3(RX + Math.cos(a2) * 345, RY + Math.sin(a2) * 345, -4);
-        ctx.fillStyle = 'rgba(' + TH.radar + ',' + (.13 * (1 - w / 26)) + ')'; ctx.beginPath(); ctx.moveTo(o[0], o[1]); ctx.lineTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.fill();
-      }
-      ctx.lineWidth = 1;
-      [120, 230].forEach(function (rr) { ctx.strokeStyle = 'rgba(' + TH.ring + ',.14)'; ring(RX, RY, -6, rr, 0, 6.2832); });
-      ctx.strokeStyle = 'rgba(' + TH.ring + ',.4)'; ring(RX, RY, -6, 345, 0, 6.2832);
-      ctx.setLineDash([3, 6]); ctx.strokeStyle = 'rgba(' + TH.ring + ',.28)'; ring(RX, RY, -6, 372, 0, 6.2832); ctx.setLineDash([]);
-      ctx.beginPath(); for (var t = 0; t < 120; t++) { var an = t * .05236, q1 = P3(RX + Math.cos(an) * 345, RY + Math.sin(an) * 345, -6), q2 = P3(RX + Math.cos(an) * (t % 10 ? 353 : 364), RY + Math.sin(an) * (t % 10 ? 353 : 364), -6); ctx.moveTo(q1[0], q1[1]); ctx.lineTo(q2[0], q2[1]); } ctx.stroke();
-      ctx.lineWidth = 4;
-      [[400, .12, 0, .8], [400, .12, 3.14, .8], [425, -.08, 1.6, 1.1]].forEach(function (c, i) { var a = (still ? 0 : T / 1000 * c[1]) + c[2]; ctx.strokeStyle = 'rgba(' + (i < 2 ? TH.arc : TH.ring) + ',.6)'; ring(RX, RY, -6, c[0], a, a + c[3]); });
-      ctx.lineWidth = 1;
-      ctx.font = '500 9px Inter,sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(' + TH.ring + ',.8)';
-      for (var deg = 0; deg < 360; deg += 30) { var br = (deg - 90) * .017453, tp = P3(RX + Math.cos(br) * 385, RY + Math.sin(br) * 385, -6); ctx.fillText(('00' + deg).slice(-3), tp[0], tp[1] + 3); }
-
-      // every other district: dotted surface, lit as the sweep passes
+      var dark = THEME === 'dark', ink = dark ? '#eef3ff' : '#1c2740', blue = dark ? '90,169,230' : '63,116,173', teal = dark ? '95,214,196' : '31,138,128', box = dark ? '#111c34' : '#ffffff';
+      c.clearRect(0, 0, W, H);
+      var R = Math.min(H * .46, W * .3), sw = still ? -.8 : T / 1900;
+      c.lineWidth = 1; c.strokeStyle = 'rgba(' + blue + ',.3)'; circle(cx, cy, R); c.setLineDash([3, 7]); circle(cx, cy, R * 1.08); c.setLineDash([]);
+      for (var t = 0; t < 72; t++) { var a = t * .08727, k = t % 6 ? 1.02 : 1.04; c.beginPath(); c.moveTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R); c.lineTo(cx + Math.cos(a) * R * k, cy + Math.sin(a) * R * k); c.stroke(); }
+      c.lineWidth = 4; c.strokeStyle = 'rgba(' + teal + ',.6)'; circle(cx, cy, R * .94, T / 9000, T / 9000 + 1.1); circle(cx, cy, R * .94, T / 9000 + 3.1, T / 9000 + 4);
+      for (var w = 0; w < 20; w++) { c.fillStyle = 'rgba(' + blue + ',' + .1 * (1 - w / 20) + ')'; c.beginPath(); c.moveTo(cx, cy); c.arc(cx, cy, R, sw - (w + 1) * .035, sw - w * .035); c.fill(); }
       geo.forEach(function (g) {
-        if (isP[g.name] && found.indexOf(isP[g.name]) >= 0) return;
-        g.pts.forEach(function (q) {
-          var d = (sw - Math.atan2(q[1] - RY, q[0] - RX) + 12.5664) % 6.2832, lit = !still && d < .35, a = P3(q[0], q[1], 0);
-          ctx.fillStyle = 'rgba(' + TH.land + ',' + (lit ? .95 : sel ? .22 : .42) + ')'; ctx.fillRect(a[0], a[1], lit ? 2 : 1.3, lit ? 2 : 1.3);
-        });
-        ctx.strokeStyle = 'rgba(' + TH.land + ',.45)'; ctx.lineWidth = .8; path(g.rings, 0); ctx.stroke();
+        var own = isP[g.name], on = sel && sel.g === g, col = own ? teal : blue;
+        c.beginPath(); g.rings.forEach(function (r) { r.forEach(function (v, i) { var p = at(v[0], v[1]); if (i) c.lineTo(p[0], p[1]); else c.moveTo(p[0], p[1]); }); c.closePath(); });
+        if (own) { c.fillStyle = 'rgba(' + col + ',' + (on ? .4 : .12) + ')'; c.fill('evenodd'); }
+        c.strokeStyle = 'rgba(' + col + ',' + (own ? .9 : .4) + ')'; c.lineWidth = on ? 2.2 : own ? 1.4 : .8; c.stroke();
+        c.fillStyle = 'rgba(' + col + ',' + (sel && !on ? .2 : .45) + ')'; g.pts.forEach(function (v) { var p = at(v[0], v[1]); c.fillRect(p[0], p[1], 1.4, 1.4); });
+        if (!own && W >= 900) { var m = at(g.x, g.y); c.font = '500 9.5px Inter,sans-serif'; c.textAlign = 'center'; c.fillStyle = dark ? '#a8c4e8' : '#4d6a92'; c.fillText(g.name.toUpperCase(), m[0], m[1]); }
       });
-
-      // project districts as glowing volumes, far ones first
-      tops = [];
-      var order = found.map(function (f) { return { f: f, d: P3(f.g.x, f.g.y, 0)[2] }; }).sort(function (a, b) { return a.d - b.d; });
-      order.forEach(function (o, idx) {
-        var f = o.f, k = Math.max(0, Math.min(1, rise * 1.7 - idx * .09)); k = 1 - Math.pow(1 - k, 3);
-        f.lift += ((hov === f || sel === f ? 14 : 0) - f.lift) * (still ? 1 : .15);
-        var h = (f.h + f.lift) * k, on = sel === f, c = on ? TH.pick : hov === f ? TH.hot : TH.own, al = sel && !on ? .3 : 1;
-        ctx.lineWidth = .8;
-        ctx.strokeStyle = 'rgba(' + c + ',' + .22 * al + ')'; ctx.beginPath();
-        f.g.rings.forEach(function (rg) { for (var i = 0; i < rg.length; i += 3) { var a = P3(rg[i][0], rg[i][1], 0), b = P3(rg[i][0], rg[i][1], h); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); } }); ctx.stroke();
-        for (var lv = 0; lv < 4; lv++) { ctx.strokeStyle = 'rgba(' + c + ',' + (.1 + lv * .04) * al + ')'; path(f.g.rings, h * lv / 4); ctx.stroke(); }
-        path(f.g.rings, h); if (TH.add === 'source-over') { ctx.fillStyle = 'rgba(255,255,255,' + .82 * al + ')'; ctx.fill('evenodd'); } ctx.fillStyle = 'rgba(' + c + ',' + (on ? .24 : .13) * al + ')'; ctx.fill('evenodd');
-        ctx.strokeStyle = 'rgba(' + c + ',' + .18 * al + ')'; ctx.lineWidth = 7; ctx.stroke();
-        ctx.strokeStyle = 'rgba(' + c + ',' + .95 * al + ')'; ctx.lineWidth = on ? 2 : 1.3; ctx.stroke();
-        f.g.pts.forEach(function (q, i) {
-          var glint = !still && (sw - Math.atan2(q[1] - RY, q[0] - RX) + 12.5664) % 6.2832 < .35, a = P3(q[0], q[1], h);
-          ctx.fillStyle = glint ? (TH.add === 'lighter' ? 'rgba(255,255,255,.95)' : 'rgba(' + TH.hot + ',.95)') : 'rgba(' + c + ',' + .55 * al + ')'; ctx.fillRect(a[0], a[1], glint ? 2.2 : 1.3, glint ? 2.2 : 1.3);
-          if (i % 7 === 0) { var u = still ? .5 : (T / 2600 + i * .137) % 1, b = P3(q[0], q[1], h + u * 46); ctx.fillStyle = 'rgba(' + c + ',' + Math.sin(u * 3.14) * .8 * al + ')'; ctx.fillRect(b[0], b[1], 1.6, 1.6); }
+      // district name boxes, two columns beside the map; hidden while a district is open
+      labs = [];
+      if (!sel && W >= 900) {
+        var lx = big ? 40 : 292, rx = W - (big ? 40 : 316) - 158;
+        var order = found.map(function (f) { return { f: f, p: at(f.g.x, f.g.y) }; }).sort(function (a, b) { return a.p[0] - b.p[0]; }), half = Math.ceil(order.length / 2);
+        [order.slice(0, half), order.slice(half)].forEach(function (side, s) {
+          side.sort(function (a, b) { return a.p[1] - b.p[1]; }).forEach(function (o, i) {
+            var x = s ? rx : lx, y = H * (i + 1) / (side.length + 1) - 20;
+            c.strokeStyle = 'rgba(' + teal + ',.6)'; c.lineWidth = 1; c.setLineDash([2, 4]); c.beginPath(); c.moveTo(s ? x : x + 158, y + 20); c.lineTo(o.p[0], o.p[1]); c.stroke(); c.setLineDash([]);
+            c.fillStyle = box; c.fillRect(x, y, 158, 40); c.strokeStyle = 'rgba(' + teal + ',.7)'; c.strokeRect(x, y, 158, 40);
+            c.textAlign = 'center'; c.fillStyle = ink; c.font = '700 12px Inter,sans-serif'; c.fillText(o.f.n.toUpperCase(), x + 79, y + 17);
+            c.fillStyle = 'rgb(' + teal + ')'; c.font = '600 10.5px Inter,sans-serif'; c.fillText(o.f.cnt + ' projects · ₹' + F(o.f.sa) + ' Cr', x + 79, y + 32);
+            labs.push({ f: o.f, x: x, y: y, w: 158 });
+          });
         });
-        var poly = f.g.rings.map(function (rg) { return rg.map(function (q) { return P3(q[0], q[1], h); }); });
-        tops.push({ f: f, poly: poly, c: P3(f.g.x, f.g.y, h) });
-      });
-
-      // the chosen district: orbiting shells and one orb for each project
+      }
+      // one dot per project on evenly spaced circular orbits
       orbs = [];
       if (sel) {
-        var cx = sel.g.x, cy = sel.g.y, z = sel.h + 14, rad = Math.max(sel.g.w, sel.g.h) * .55 + 8;
-        for (var s = 0; s < 3; s++) { ctx.strokeStyle = 'rgba(' + TH.arc + ',' + (.55 - s * .1) + ')'; ctx.lineWidth = 1; var a0 = T / (900 + s * 500) * (s % 2 ? -1 : 1); ring(cx, cy, z + s * 18, rad * (1 + s * .18), a0, a0 + 4.6); }
-        var list = sel.list.slice().sort(function (a, b) { return (sel.per[b.id] || 0) - (sel.per[a.id] || 0); }), top = Math.max(sel.per[list[0].id] || 0, 1);
-        list.forEach(function (p, i) {
-          var an = i * 2.3999 + T / 5200, rr = rad * (.22 + .9 * Math.sqrt((i + .5) / list.length)), ox = cx + Math.cos(an) * rr, oy = cy + Math.sin(an) * rr, oz = sel.h + 30 + 34 * Math.sin(i * 1.7) * .5 + 18 + 3 * Math.sin(T / 600 + i);
-          var a = P3(ox, oy, oz), g0 = P3(ox, oy, sel.h), r0 = (2.6 + 5 * Math.sqrt((sel.per[p.id] || 0) / top)) * Math.min(1.8, Math.sqrt(a[3]));
-          var col = PAL[(Math.max(0, D.sec.indexOf(p.s)) + 1) % PAL.length];
-          ctx.strokeStyle = 'rgba(' + TH.radar + ',.3)'; ctx.lineWidth = .7; ctx.beginPath(); ctx.moveTo(g0[0], g0[1]); ctx.lineTo(a[0], a[1]); ctx.stroke();
-          var glow = ctx.createRadialGradient(a[0], a[1], 0, a[0], a[1], r0 * 3.2); glow.addColorStop(0, col); glow.addColorStop(1, 'rgba(0,0,0,0)');
-          ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(a[0], a[1], r0 * 3.2, 0, 7); ctx.fill();
-          ctx.fillStyle = TH.add === 'lighter' ? '#eaffff' : col; ctx.beginPath(); ctx.arc(a[0], a[1], r0 * .55, 0, 7); ctx.fill();
-          ctx.strokeStyle = col; ctx.beginPath(); ctx.arc(a[0], a[1], r0, 0, 7); ctx.stroke();
-          orbs.push({ p: p, x: a[0], y: a[1], r: r0 + 4, sa: sel.per[p.id] || 0 });
-        });
-      }
-
-      // names of the other districts, and on small screens of the OMBADC districts too
-      ctx.globalCompositeOperation = 'source-over'; labs = [];
-      var taken = [], small = W < 700;
-      function free(r) { return !taken.some(function (t) { return r[0] < t[2] && r[2] > t[0] && r[1] < t[3] && r[3] > t[1]; }); }
-      function name(text, x, y, font, colour, must, halo) {
-        ctx.font = font; ctx.textAlign = 'center';
-        var w = ctx.measureText(text).width / 2 + 1, ok = null;
-        [0, -9, 9, -17, 17].some(function (dy) { var r = [x - w, y + dy - 8, x + w, y + dy + 3]; if (free(r)) { ok = dy; taken.push(r); return true; } return false; });
-        if (ok === null) { if (!must) return; ok = 0; }
-        if (halo) { ctx.lineWidth = 3; ctx.strokeStyle = halo; ctx.strokeText(text, x, y + ok); }
-        ctx.fillStyle = colour; ctx.fillText(text, x, y + ok);
-      }
-      if (small && !sel) tops.forEach(function (o) { var a = o.c; name(o.f.n, a[0], a[1] + 3, '700 9.5px Inter,sans-serif', TH.ink, true, TH.box); labs.push({ f: o.f, x: a[0] - 32, y: a[1] - 9, w: 64, h: 18 }); });
-      geo.forEach(function (g) {
-        if (isP[g.name] && found.indexOf(isP[g.name]) >= 0) return;
-        var a = P3(g.cx, g.cy, 0);
-        name(g.name, a[0], a[1] + 3, '500 ' + (small ? 7.5 : 10) + 'px Inter,sans-serif', TH.name, !small, THEME === 'light' ? 'rgba(255,255,255,.85)' : 'rgba(2,14,22,.85)');
-      });
-
-      // one box for each OMBADC district, spread around the map and joined by a line
-      if (!small && !sel) slots.forEach(function (sl) {
-        var o = tops.filter(function (t) { return t.f === sl.f; })[0]; if (!o) return;
-        var x = sl.x, y = sl.y, lw = sl.w, hot = hov === sl.f;
-        var ax = o.c[0] < x ? x : o.c[0] > x + lw ? x + lw : x + lw / 2, ay = ax === x + lw / 2 ? y + 46 : y + 23;
-        ctx.strokeStyle = 'rgba(' + TH.line + ',' + (hot ? 1 : .7) + ')'; ctx.lineWidth = hot ? 2 : 1.2;
-        ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(o.c[0], o.c[1]); ctx.stroke();
-        var u = still ? 1 : (T / 2200 + x / 997) % 1;
-        ctx.fillStyle = TH.dot; ctx.beginPath(); ctx.arc(ax + (o.c[0] - ax) * u, ay + (o.c[1] - ay) * u, 2.4, 0, 7); ctx.fill();
-        ctx.beginPath(); ctx.arc(o.c[0], o.c[1], 3.4, 0, 7); ctx.fill();
-        ctx.fillStyle = TH.box; ctx.fillRect(x, y, lw, 46);
-        ctx.strokeStyle = 'rgba(' + TH.line + ',' + (hot ? 1 : .55) + ')'; ctx.lineWidth = hot ? 2 : 1; ctx.strokeRect(x + .5, y + .5, lw - 1, 45);
-        ctx.textAlign = 'left'; ctx.fillStyle = TH.ink; ctx.font = '700 12.5px Inter,sans-serif'; ctx.fillText(sl.f.n.toUpperCase(), x + 11, y + 19);
-        ctx.fillStyle = TH.mut; ctx.font = '600 11px Inter,sans-serif'; ctx.fillText(sl.f.cnt + (sl.f.cnt === 1 ? ' project' : ' projects') + ' · ₹' + F(sl.f.sa) + ' Cr', x + 11, y + 36);
-        labs.push({ f: sl.f, x: x, y: y, w: lw, h: 46 });
-      });
-
-      // fine scan lines
-      ctx.fillStyle = TH.scan; for (var yy = 0; yy < H; yy += 3) ctx.fillRect(0, yy, W, 1);
-
-      // name of the orb under the pointer
-      if (orbHit) {
-        var o2 = orbs.filter(function (o) { return o.p.id === orbHit; })[0];
-        if (o2) {
-          ctx.font = '600 12px Inter,sans-serif';
-          var name = o2.p.t.length > 62 ? o2.p.t.slice(0, 61) + '…' : o2.p.t, tw = Math.min(W - 16, Math.max(ctx.measureText(name).width, 120) + 22);
-          var tx = Math.max(8, Math.min(W - tw - 8, o2.x + 14)), ty = Math.max(8, o2.y - 52);
-          ctx.fillStyle = TH.box; ctx.fillRect(tx, ty, tw, 40); ctx.strokeStyle = 'rgba(' + TH.line + ',1)'; ctx.lineWidth = 1; ctx.strokeRect(tx + .5, ty + .5, tw - 1, 39);
-          ctx.textAlign = 'left'; ctx.fillStyle = TH.ink; ctx.fillText(name, tx + 11, ty + 17); ctx.font = '500 11px Inter,sans-serif'; ctx.fillStyle = TH.mut; ctx.fillText('₹' + o2.sa.toFixed(2) + ' Cr in ' + sel.n, tx + 11, ty + 32);
+        var o = at(sel.g.x, sel.g.y), r = sel.half * base * cam.z + 22, i = 0, ringNo = 0, tag = null;
+        while (i < sel.list.length) {
+          var n = Math.min(sel.list.length - i, Math.floor(6.283 * r / 24));
+          c.strokeStyle = 'rgba(' + teal + ',.35)'; c.lineWidth = 1; circle(o[0], o[1], r);
+          for (var j = 0; j < n; j++, i++) {
+            var p = sel.list[i], an = j / n * 6.2832 + T / (14000 + ringNo * 5000) * (ringNo % 2 ? -1 : 1), x = o[0] + Math.cos(an) * r, y = o[1] + Math.sin(an) * r, on2 = p.id === hov || p.id === pick;
+            c.fillStyle = colOf(p.s); c.beginPath(); c.arc(x, y, on2 ? 9 : 6.5, 0, 7); c.fill(); c.strokeStyle = box; c.lineWidth = 2; c.stroke();
+            orbs.push({ p: p, x: x, y: y }); if (on2 && (!tag || p.id === hov)) tag = orbs[orbs.length - 1];
+          }
+          r += 24; ringNo++;
+        }
+        if (tag) {
+          c.font = '600 12px Inter,sans-serif'; var name = tag.p.t.length > 70 ? tag.p.t.slice(0, 69) + '…' : tag.p.t, tw = c.measureText(name).width + 22, tx = Math.max(6, Math.min(W - tw - 6, tag.x - tw / 2)), ty = Math.max(6, tag.y - 44);
+          c.fillStyle = box; c.fillRect(tx, ty, tw, 30); c.strokeStyle = colOf(tag.p.s); c.strokeRect(tx, ty, tw, 30); c.fillStyle = ink; c.textAlign = 'left'; c.fillText(name, tx + 11, ty + 19);
         }
       }
     }
-
-    function select(f) {
-      sel = f; orbHit = null; hov = null;
-      if (!f) { to.x = home.x; to.y = home.y; to.z = 1; panel.hidden = true; }
-      else {
-        to.x = f.g.x; to.y = f.g.y; to.z = Math.max(1.7, Math.min(3, 250 / Math.max(f.g.w, f.g.h)));
-        panel.innerHTML = '<button type="button" class="hx" aria-label="Back to the full map">×</button><small>District</small><h3>' + E(f.n) + '</h3><div class="hk">' +
-          [['Projects', f.cnt], ['Physical progress', f.ph.toFixed(1) + '%'], ['Sanctioned', '₹' + F(f.sa) + ' Cr'], ['Released', '₹' + F(f.re) + ' Cr'], ['Utilized', '₹' + F(f.ex) + ' Cr'], ['Financial progress', (f.sa > 0 ? f.ex / f.sa * 100 : 0).toFixed(1) + '%']].map(function (k) { return '<div><span>' + k[0] + '</span><b>' + k[1] + '</b></div>'; }).join('') +
-          '</div><button type="button" class="ho">Open full details ▸</button><p>Each orb is a project. Point at one for its name.</p>';
-        panel.hidden = false;
-        panel.querySelector('.hx').onclick = function () { select(null); };
-        panel.querySelector('.ho').onclick = function () { openPop(f.n, P); };
-      }
-      if (paused) snap();
-    }
-    function step() { cam.x += (to.x - cam.x) * .08; cam.y += (to.y - cam.y) * .08; cam.z += (to.z - cam.z) * .08; cam.yaw += (to.yaw + (sel || drag ? 0 : Math.sin(T / 5200) * .035) - cam.yaw) * .08; cam.pitch += (to.pitch - cam.pitch) * .08; }
-    function snap() { cam.x = to.x; cam.y = to.y; cam.z = to.z; cam.yaw = to.yaw; cam.pitch = to.pitch; draw(); }
-
-    // pointer, wheel and buttons
-    function pos(e) { var r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
-    function hitAt(m) {
-      var i, o;
-      for (i = 0; i < orbs.length; i++) if (Math.hypot(orbs[i].x - m[0], orbs[i].y - m[1]) <= orbs[i].r) return { orb: orbs[i] };
-      for (i = 0; i < labs.length; i++) { o = labs[i]; if (m[0] >= o.x && m[0] <= o.x + o.w && m[1] >= o.y && m[1] <= o.y + o.h) return { f: o.f }; }
-      for (i = tops.length - 1; i >= 0; i--) if (inPoly(m[0], m[1], tops[i].poly)) return { f: tops[i].f };
-      return null;
-    }
-    var pointers = {};
-    cv.addEventListener('pointerdown', function (e) {
-      pointers[e.pointerId] = pos(e); var k = Object.keys(pointers);
-      if (k.length === 2) pinch = { d: Math.hypot(pointers[k[0]][0] - pointers[k[1]][0], pointers[k[0]][1] - pointers[k[1]][1]), z: to.z };
-      drag = { m: pos(e), yaw: to.yaw, pitch: to.pitch, moved: false }; if (cv.setPointerCapture) cv.setPointerCapture(e.pointerId);
-    });
-    cv.addEventListener('pointermove', function (e) {
-      mouse = pos(e); if (pointers[e.pointerId]) pointers[e.pointerId] = mouse;
-      var k = Object.keys(pointers);
-      if (pinch && k.length === 2) { to.z = Math.max(.7, Math.min(4.5, pinch.z * Math.hypot(pointers[k[0]][0] - pointers[k[1]][0], pointers[k[0]][1] - pointers[k[1]][1]) / pinch.d)); if (drag) drag.moved = true; if (paused) snap(); return; }
-      if (drag) {
-        var dx = mouse[0] - drag.m[0], dy = mouse[1] - drag.m[1];
-        if (Math.abs(dx) + Math.abs(dy) > 5) drag.moved = true;
-        if (drag.moved) { to.yaw = drag.yaw + dx * .006; if (e.pointerType !== 'touch') to.pitch = Math.max(.35, Math.min(1.45, drag.pitch + dy * .005)); if (paused) snap(); return; }
-      }
-      var h = hitAt(mouse); orbHit = h && h.orb ? h.orb.p.id : null; hov = h && h.f ? h.f : null; cv.style.cursor = h ? 'pointer' : 'grab'; if (paused) draw();
-    });
-    function end(e) { delete pointers[e.pointerId]; if (Object.keys(pointers).length < 2) pinch = null; }
-    cv.addEventListener('pointerup', function (e) {
-      var was = drag && drag.moved; drag = null; end(e); if (was) return;
-      var h = hitAt(pos(e));
-      if (h && h.orb) openPop(sel.n, P); else if (h && h.f) select(h.f); else if (sel) select(null);
-    });
-    cv.addEventListener('pointercancel', function (e) { drag = null; end(e); });
-    cv.addEventListener('pointerleave', function () { hov = null; orbHit = null; });
-    // the wheel zooms the map; once fully zoomed out, scrolling down moves the page again
-    cv.addEventListener('wheel', function (e) {
-      if (e.deltaY > 0 && to.z <= .71) return;
-      e.preventDefault(); to.z = Math.max(.7, Math.min(4.5, to.z * (e.deltaY < 0 ? 1.13 : 1 / 1.13))); if (paused) snap();
-    }, { passive: false });
-    $('#zi').onclick = function () { to.z = Math.min(4.5, to.z * 1.3); if (paused) snap(); };
-    $('#zo').onclick = function () { to.z = Math.max(.7, to.z / 1.3); if (paused) snap(); };
-    $('#zr').onclick = function () { to.yaw = 0; to.pitch = 1.04; select(null); if (paused) snap(); };
-    var pb = $('#zp');
-    function label() { pb.textContent = paused ? '▶' : '❚❚'; pb.title = paused ? 'Play movement' : 'Pause movement'; }
-    pb.onclick = function () { paused = !paused; label(); }; label();
-    size(); born = performance.now(); T = born; if (still) draw();
-    var seenNow = true, last = performance.now(), width = box.clientWidth;
-    if (window.IntersectionObserver) new IntersectionObserver(function (en) { seenNow = en[0].isIntersecting; }).observe(cv);
+    labels(); document.body.style.overflow = FULL ? 'hidden' : ''; size(); panels();
+    var last = performance.now(), ow = 0, oh = 0;
     (function loop(now) {
       if (!cv.isConnected) return;
       requestAnimationFrame(loop);
-      var dt = now ? Math.min(60, Math.max(0, now - last)) : 16; last = now || last;
-      if (box.clientWidth !== width && box.clientWidth) { width = box.clientWidth; size(); if (paused) draw(); }
-      if (!seenNow) return;
-      if (paused) { if (!still && T - born < 2200) { T += dt; draw(); } return; }
-      T += dt; step(); draw();
+      var dt = Math.min(60, Math.max(0, (now || last) - last)); last = now || last;
+      if (root.clientWidth !== ow || (W >= 900 && root.clientHeight !== oh)) { size(); ow = root.clientWidth; oh = root.clientHeight; }
+      if (!still && !hov) T += dt;
+      cam.x += (to.x - cam.x) * .1; cam.y += (to.y - cam.y) * .1; cam.z += (to.z - cam.z) * .1; draw();
     })();
+  }
+
+  // ---------- district report page and project pop-up ----------
+  function layer(id, html) {
+    var o = document.getElementById(id); if (o) o.remove();
+    o = document.createElement('div'); o.id = id; o.className = 'dc-page ' + THEME; o.innerHTML = html; document.body.appendChild(o); return o;
+  }
+  function report(n, P) {
+    var f = info(P, n), all = D.dist.map(function (d) { return info(P, d); }).sort(function (a, b) { return b.sa - a.sa; });
+    var total = all.reduce(function (a, x) { return a + x.sa; }, 0), rank = all.map(function (x) { return x.n; }).indexOf(n) + 1;
+    var done = f.list.filter(function (p) { return p.st === 'Completed'; }).length, secs = uniq(f.list.map(function (p) { return p.s; })).sort(), sts = uniq(f.list.map(function (p) { return p.st; })).sort();
+    var st = '', sec = '', find = '', sort = 'sa';
+    function sa(p) { return (f.m[p.id] || {}).sa || 0; }
+    var o = layer('dc-rep', '<div class="wr"><button class="bk">← Back to map</button><div class="pnl hero"><div><small>District · rank ' + rank + ' of ' + all.filter(function (x) { return x.cnt; }).length + '</small><h2>' + E(n) + '</h2><p>' + f.cnt + ' projects · ' + secs.length + ' sectors · ' + pct(f.sa, total).toFixed(0) + '% of the district-wise sanctioned total</p><p>₹' + F(f.sa) + ' Cr sanctioned, of which ' + pct(f.ex, f.sa).toFixed(0) + '% is utilized. ' + done + ' of ' + f.cnt + ' projects are completed.</p></div>' + dials(f) + '</div>' +
+      '<div class="six">' + [['Sanctioned', F(f.sa) + ' Cr'], ['Released', F(f.re) + ' Cr'], ['Utilized', F(f.ex) + ' Cr'], ['Projects', f.cnt], ['Completed', done + ' of ' + f.cnt], ['Largest project', F(Math.max.apply(null, f.list.map(sa).concat(0))) + ' Cr']].map(function (k) { return '<div class="pnl">' + k[0] + '<b>' + k[1] + '</b></div>'; }).join('') + '</div>' +
+      '<div class="pnl flt"><input type="search" placeholder="Search project, ID, agency, department" aria-label="Search projects"><span class="sts"></span><select aria-label="Sort"><option value="sa">Sort: Sanctioned</option><option value="ph">Sort: Physical progress</option><option value="t">Sort: Name</option></select><div class="chs"></div></div><p class="cnt"></p><div class="cards"></div></div>');
+    function list() {
+      o.querySelector('.sts').innerHTML = [''].concat(sts).map(function (s) { return '<button data-st="' + E(s) + '" class="' + (s === st ? 'on' : '') + '">' + E(s || 'All') + ' ' + f.list.filter(function (p) { return !s || p.st === s; }).length + '</button>'; }).join('');
+      o.querySelector('.chs').innerHTML = secs.map(function (s) { return '<button data-sec="' + E(s) + '" class="' + (s === sec ? 'on' : '') + '"><i style="background:' + colOf(s) + '"></i>' + E(s) + '</button>'; }).join('');
+      var l = f.list.filter(function (p) { return (!st || p.st === st) && (!sec || p.s === sec) && (p.t + ' ' + p.id + ' ' + p.ag + ' ' + p.dp).toLowerCase().indexOf(find) >= 0; })
+        .sort(function (a, b) { return sort === 't' ? a.t.localeCompare(b.t) : sort === 'ph' ? b.ph - a.ph : sa(b) - sa(a); });
+      o.querySelector('.cnt').textContent = 'Showing ' + l.length + ' of ' + f.cnt + ' projects in ' + n;
+      o.querySelector('.cards').innerHTML = l.map(function (p) {
+        var m = f.m[p.id], r = RB[p.id] || {}, c = colOf(p.s), others = p.ds.length - 1;
+        return '<button class="pnl pj" data-id="' + E(p.id) + '" style="border-left:4px solid ' + c + '"><span class="tp"><code>' + E(p.id) + '</code><em>' + E(p.st) + '</em></span><h3>' + E(p.t) + '</h3><span>' + E(p.s + (p.dp ? ' · ' + p.dp : '')) + '</span><span class="md">' + ring(p.ph, c, 'Physical', '') + '<span>Sanctioned in ' + E(n) + '<strong>' + (m ? cr2(m.sa) : 'Not available') + '</strong>' + (m ? 'Released ' + cr2(m.re) + bar(pct(m.re, m.sa), c) + 'Utilized ' + cr2(m.ex) + bar(pct(m.ex, m.sa), c) : '') + '</span></span><span class="tp"><span>' + E((r['Start Date'] || '—') + ' → ' + (r['Current Completion'] || '—')) + '</span><span>' + E(p.ag) + '</span></span>' +
+          (others > 0 ? '<span>Project total ₹' + F(+r['Sanctioned'] || 0) + ' Cr · shared with ' + others + (others > 1 ? ' other districts' : ' other district') + '</span>' : '') + '</button>';
+      }).join('') || '<p>No projects match.</p>';
+    }
+    o.querySelector('input').oninput = function () { find = this.value.toLowerCase(); list(); };
+    o.querySelector('select').onchange = function () { sort = this.value; list(); };
+    o.onclick = function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.classList.contains('bk')) return o.remove();
+      if (b.hasAttribute('data-st')) st = b.getAttribute('data-st');
+      else if (b.hasAttribute('data-sec')) sec = sec === b.getAttribute('data-sec') ? '' : b.getAttribute('data-sec');
+      else if (b.hasAttribute('data-id')) return project(f.list.filter(function (p) { return String(p.id) === b.getAttribute('data-id'); })[0], n);
+      list();
+    };
+    list();
+  }
+  function project(p, n) {
+    var r = RB[p.id] || {}, c = colOf(p.s), sa = +r['Sanctioned'] || 0, ex = +r['Utilized'] || 0;
+    function prog(t, v) { return '<h4>' + t + ' <em>' + v.toFixed(0) + '%</em></h4>' + bar(v, c); }
+    var rows = (RAW.districtFinancials || []).filter(function (x) { return x['Project ID'] === p.id; });
+    var o = layer('dc-pop', '<div class="pnl pop"><button class="x">× Close</button><p><code>' + E(p.id) + '</code> ' + E(p.st) + '</p><h2>' + E(p.t) + '</h2><p>' + E(p.s) + '</p>' + prog('Physical progress', p.ph) + prog('Financial progress', pct(ex, sa)) +
+      '<div class="six four">' + [['Department', p.dp], ['Implementing agency', p.ag], ['Start', r['Start Date']], ['Current completion', r['Current Completion']], ['Sanctioned (total)', cr2(sa)], ['Released (total)', cr2(r['Released'])], ['Utilized (total)', cr2(ex)]].map(function (k) { return '<div class="pnl">' + k[0] + '<b>' + E(k[1] || '—') + '</b></div>'; }).join('') + '</div>' +
+      '<h4>District-wise money</h4><table><tr><th>District</th><th>Sanctioned</th><th>Released</th><th>Utilized</th></tr>' + rows.map(function (x) { return '<tr class="' + (same(canon(x['District']), n) ? 'on' : '') + '"><td>' + E(canon(x['District'])) + '</td><td>' + cr2(x['Sanctioned']) + '</td><td>' + cr2(x['Released']) + '</td><td>' + cr2(x['Utilized']) + '</td></tr>'; }).join('') + '</table></div>');
+    o.onclick = function (e) { if (e.target === o || e.target.closest('.x')) o.remove(); };
   }
 
   function side(P) {
@@ -410,47 +347,4 @@
     h.innerHTML = top + '<div class="hmw"><table class="hmt"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>';
   }
 
-  function openPop(n, P) {
-    SEL = n; document.querySelectorAll('#dm path').forEach(function (p) { p.classList.toggle('sel', p.getAttribute('data-hit') === n); });
-    var L = inD(P, n), secs = uniq(L.map(function (p) { return p.s; })), f = 'All';
-    // Financial figures come from the district financial rows (copied from the MIS District Financial module), never from project totals.
-    var inL = {}, DM = {};
-    L.forEach(function (p) { inL[p.id] = 1; });
-    (RAW.districtFinancials || []).forEach(function (r) {
-      var pid = r['Project ID']; if (!inL[pid] || !same(canon(r['District']), n)) return;
-      DM[pid] = DM[pid] || { sa: 0, re: 0, ex: 0 }; DM[pid].sa += +r['Sanctioned'] || 0; DM[pid].re += +r['Released'] || 0; DM[pid].ex += +r['Utilized'] || 0;
-    });
-    var o = document.createElement('div'); o.id = 'ov2';
-    function bar(v, c) { return '<div class="pbar"><u style="width:' + Math.min(100, v) + '%;background:' + c + '"></u></div>'; }
-    o.innerHTML = '<div id="md"><div id="mh"><button class="x2" aria-label="Close">✕</button><h3>' + E(n) + '</h3><small>OMBADC District · Odisha</small>' +
-      '<div id="mt"></div></div>' +
-      '<div id="mbody"><div class="sf" id="sf"></div><div id="pl"></div></div></div>';
-    document.body.appendChild(o);
-    function close() { o.remove(); SEL = ''; document.querySelectorAll('#dm path').forEach(function (p) { p.classList.remove('sel'); }); document.removeEventListener('keydown', esc); }
-    function esc(e) { if (e.key === 'Escape') close(); }
-    document.addEventListener('keydown', esc);
-    o.onclick = function (e) { if (e.target === o) close(); }; o.querySelector('.x2').onclick = close;
-    function list() {
-      $('#sf').innerHTML = ['All'].concat(secs).map(function (s) { return '<button class="' + (s === f ? 'on' : '') + '" data-s="' + E(s) + '">' + E(s) + '</button>'; }).join('');
-      var l = L.filter(function (p) { return f === 'All' || p.s === f; });
-      // header figures follow the sector button chosen
-      var t = { sa: 0, re: 0, ex: 0 };
-      l.forEach(function (p) { var d = DM[p.id]; if (d) { t.sa += d.sa; t.re += d.re; t.ex += d.ex; } });
-      var ph = l.length ? sum(l, 'ph') / l.length : 0, fp = t.sa > 0 ? t.ex / t.sa * 100 : 0;
-      $('#mt').innerHTML = '<div class="mk"><div class="k1"><b>' + l.length + '</b><span>Total projects undertaken</span></div><div class="k2"><b>' + ph.toFixed(1) + '%</b><span>Avg physical progress</span></div><div class="k3"><b>' + fp.toFixed(1) + '%</b><span>Financial progress</span></div></div>' + amounts(t) +
-        '<div class="mb" style="margin-top:10px"><div>Physical progress <b>' + ph.toFixed(1) + '%</b>' + bar(ph, '#8ab17d') + '</div><div>Financial progress <b>' + fp.toFixed(1) + '%</b>' + bar(fp, '#e9b44c') + '</div></div>';
-      $('#pl').innerHTML = l.map(function (p, i) {
-        var r = RB[p.id] || {}, ba = r['Board Approval Date'] || '', st = r['Start Date'] || '', cc = r['Current Completion'] || '', col = PAL[(secs.indexOf(p.s) + 1) % PAL.length], dm = DM[p.id], hasF = !!(dm && dm.sa > 0), sp = hasF ? dm.ex / dm.sa * 100 : 0;
-        var m = [];
-        if (ba) m.push(['Board approval', ba]);
-        if (st || cc) m.push(['Execution period', (st || '—') + ' to ' + (cc || '—')]);
-        if (p.dp) m.push(['Line department', p.dp]);
-        if (p.ag) m.push(['Executing agency', p.ag]);
-        return '<div class="pc" style="border-left-color:' + col + '"><h4>#' + (i + 1) + ' · ' + E(p.t) + '</h4><span class="tg" style="background:' + col + '">' + E(p.s) + '</span><div class="pm">' +
-          m.map(function (x) { return '<div>' + E(x[0]) + '<b>' + E(x[1]) + '</b></div>'; }).join('') + '</div>' + (dm ? amounts(dm) : '') + '<div class="pp"><span>Physical <b>' + p.ph.toFixed(0) + '%</b>' + bar(p.ph, '#8ab17d') + '</span>' + (hasF ? '<span>Financial <b>' + sp.toFixed(0) + '%</b>' + bar(sp, '#e9b44c') + '</span>' : '') + '</div></div>';
-      }).join('') || '<div class="sub2">No projects match the current filters.</div>';
-    }
-    $('#sf').onclick = function (e) { var b = e.target.closest('button'); if (b) { f = b.getAttribute('data-s'); list(); } };
-    list();
-  }
 })();
