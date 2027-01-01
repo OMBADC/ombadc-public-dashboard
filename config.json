@@ -13,7 +13,7 @@
     { "id": "ov", "label": "Overview" },
     { "id": "fi", "label": "Finance" },
     { "id": "di", "label": "Districts" },
-    { "id": "ex", "label": "Explorer" },
+    { "id": "ex", "label": "Sectors" },
     { "id": "dp", "label": "Departments" },
     { "id": "rc", "label": "Reach" },
     { "id": "tl", "label": "Timeline" },
