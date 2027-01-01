@@ -31,7 +31,7 @@
       '#ar-tip{position:fixed;z-index:50;pointer-events:none;background:#1c2f52;color:#fff;font-size:12px;padding:7px 10px;border-radius:7px;max-width:320px;opacity:0}',
       '.ar-vw{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}.ar-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.ar-tabs [aria-pressed="true"]{background:#27406b;border-color:#27406b;color:#fff}',
       '.ar-rg{display:flex;flex-wrap:wrap;gap:20px 36px;align-items:center;justify-content:center}.ar-rl{display:flex;gap:10px;margin:10px 0}.ar-rl i{width:14px;height:14px;border-radius:50%;margin-top:3px}'
-    ].join('');
+    ].join('') + ".ar-max{position:fixed;inset:0;z-index:40;margin:0;border-radius:0;padding:8px 12px;overflow:hidden}.ar-max .ar-top h2{margin:0;font-size:15px}.ar-max .ar-top .sub2{display:none}.ar-max .ar-lg{margin:6px 0 4px;font-size:11px;gap:4px 12px}.ar-max>.sub2{display:none}.ar-max .ar-sc{overflow:hidden}.ar-max #ar-view:not(:empty){position:absolute;right:12px;top:52px;bottom:12px;width:min(780px,94%);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0 14px 14px;box-shadow:0 12px 34px rgba(0,0,0,.25)}.ar-max #ar-fp:not(:empty){position:absolute;left:12px;bottom:12px;width:min(520px,90%);max-height:40%;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0 12px 10px}";
     document.head.appendChild(s);
   }
 
@@ -161,12 +161,19 @@
   }
   function bind() {
     if (BOUND) return; BOUND = true;
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('#ar-view') && SELID) closeView(); });
+    document.addEventListener('keydown', function (e) { if (e.key !== 'Escape' || !$('#ar-view')) return; if (SELID) closeView(); else if (FS) full(false); });
+    document.addEventListener('fullscreenchange', function () { if (!document.fullscreenElement && FS && $('#ar-host')) full(false); });
+    addEventListener('resize', function () { if (FS && $('#ar-host')) draw(false); });
+    $('#tabs').addEventListener('click', function () { document.body.style.overflow = ''; });
     $('#tabs').addEventListener('click', hideTip);
     var rt, w = innerWidth; addEventListener('resize', function () { if (innerWidth === w) return; w = innerWidth; clearTimeout(rt); rt = setTimeout(function () { if ($('#ar-host')) draw(false); }, 250); });
   }
 
   // ---------- the arches ----------
+  var FS = false;
+  function full(on) {
+    FS = on; document.body.style.overflow = on ? 'hidden' : ''; draw(false);
+  }
   function draw(animate) {
     var v = $('#v'), rows = [], miss = 0;
     hideTip();
@@ -178,10 +185,17 @@
     var lg = '<span><i style="width:18px;height:6px;border-radius:3px;background:' + NAVY + ';opacity:.25"></i>planned span</span><span><i style="width:18px;height:6px;border-radius:3px;background:' + NAVY + '"></i>physical progress</span><span><i style="width:9px;height:9px;border-radius:50%;background:' + NAVY + '"></i>start</span><span><i style="width:11px;height:11px;border-radius:50%;background:' + DONE + '"></i>✓ completed</span><span><i style="width:11px;height:11px;border-radius:50%;border:2px solid ' + ONG + '"></i>not yet completed, completion date</span>' +
       uniq(rows.map(function (r) { return r.p.s; })).map(function (s) { return '<span><i style="width:10px;height:10px;border-radius:3px;background:' + col({ s: s }) + '"></i>' + E(s) + '</span>'; }).join('');
     var nd = rows.filter(function (r) { return r.done; }).length;
-    v.innerHTML = '<div class="grid"><div class="card c12"><div class="ar-top"><div><h2>Project arcs: start to completion across the years</h2><div class="sub2">Arches above the year line are completed projects (' + nd + '), arches below are not yet completed (' + (rows.length - nd) + '). A higher arch means a longer project, a thicker line a bigger sanctioned amount. Click a dot or arch to open that project below, or a year to highlight it.</div></div><button class="ar-btn" id="ar-re">↺ Replay</button></div>' +
+    v.innerHTML = '<div class="grid"><div class="card c12' + (FS ? ' ar-max' : '') + '"><div class="ar-top"><div><h2>Project arcs: start to completion across the years</h2><div class="sub2">Arches above the year line are completed projects (' + nd + '), arches below are not yet completed (' + (rows.length - nd) + '). A higher arch means a longer project, a thicker line a bigger sanctioned amount. Click a dot or arch to open that project below, or a year to highlight it.</div></div><button class="ar-btn" id="ar-re">↺ Replay</button></div>' +
       '<div class="ar-lg">' + lg + '</div><div class="ar-sc"><div id="ar-host"></div></div><div id="ar-view"></div><div id="ar-fp"></div>' +
       (miss ? '<div class="sub2" style="margin:10px 0 0">' + miss + (miss === 1 ? ' project' : ' projects') + ' without a start or completion date ' + (miss === 1 ? 'is' : 'are') + ' not shown.</div>' : '') + '</div></div>';
     $('#ar-re').onclick = function () { draw(true); };
+    var fb = document.createElement('button'); fb.type = 'button'; fb.className = 'ar-btn ar-full'; fb.textContent = FS ? '✕ Exit full screen' : '⛶ Full screen';
+    $('#ar-re').parentNode.insertBefore(fb, $('#ar-re'));
+    fb.onclick = function () {
+      full(!FS);
+      var d = document, el2 = d.documentElement;
+      try { var q = FS ? el2.requestFullscreen && el2.requestFullscreen() : d.fullscreenElement && d.exitFullscreen(); if (q && q.catch) q.catch(function () { }); } catch (e) { }
+    };
     var host = $('#ar-host');
     ROWS = rows; SVG = null;
     if (!rows.length) { host.innerHTML = '<div class="sub2">' + (LP.length ? 'No project dates to show.' : 'No projects match the current filters.') + '</div>'; return; }
@@ -192,6 +206,7 @@
     if (YEAR !== null && (YEAR < Y0 || YEAR >= Y1)) YEAR = null;
     var W = Math.max(host.parentElement.clientWidth, (Y1 - Y0) * 90, 900), H = Math.round(Math.max(680, Math.min(820, W * .62))), ml = 20, mr = 20, top = 78, bot = 24;
     var ay = top + (H - top - bot) / 2, yTop = top + 6, yBot = H - bot, t0 = new Date(Y0, 0, 1), t1 = new Date(Y1, 0, 1);
+    if (FS) { W = host.parentElement.clientWidth; H = Math.max(420, innerHeight - host.parentElement.getBoundingClientRect().top - 10); ay = top + (H - top - bot) / 2; yBot = H - bot; }
     function x(d) { return ml + (d - t0) / (t1 - t0) * (W - ml - mr); }
     var svg = el('svg', { width: W, height: H, role: 'img', 'aria-label': 'Arc timeline of projects by year' });
     var mut = 'fill:var(--mut)', ink = 'fill:var(--ink)';
@@ -286,6 +301,7 @@
   }
 
   V.ar = function (P) {
+    FS = false; document.body.style.overflow = '';
     css(); bind(); LP = P;
     RB = {}; DF = {};
     (DRAW.projects || []).forEach(function (r) { RB[r['Project ID']] = r; });
