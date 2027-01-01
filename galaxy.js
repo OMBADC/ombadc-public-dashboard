@@ -49,6 +49,7 @@
       '#gx-rec .gx-card svg{display:block;width:100%;fill:var(--ink);font-size:12px}.gx-lab{margin-top:10px;font-size:12.5px}.gx-bl{height:6px;background:var(--line);margin:3px 0 8px;border-radius:3px}.gx-bl i{display:block;height:100%;border-radius:3px}',
       '@media(prefers-reduced-motion:reduce){.gx-flow,.gx-pop{animation:none}}'
     ].join('') + ".gx-wrap.gx-max{position:fixed;inset:0;z-index:60;background:var(--bg);padding:10px 14px;gap:8px;overflow:auto}.gx-max>.gx-row:first-child,.gx-max>.gx-kp{display:none}.gx-max>#gx-view{flex:1;min-height:0;overflow:auto;padding:8px 14px}.gx-max .gx-info{min-height:0;height:52px;overflow:hidden;padding-bottom:4px}.gx-max .gx-key{margin-top:4px}.gx-max .gx-comb{gap:14px;margin-top:8px}";
+    s.textContent += ".gx-wrap.gx-max{padding:6px 10px;gap:4px;overflow:hidden}.gx-max>.gx-row:nth-child(4),.gx-max>.gx-play,.gx-max #gx-q,.gx-max #gx-tag,.gx-max .gx-info{display:none}.gx-max>.gx-row:nth-child(3){justify-content:center}.gx-max #gx-full{order:9}.gx-max>#gx-view{position:relative;padding:4px;border:0;box-shadow:none;background:none;overflow:hidden}.gx-max #gx-view>.gx-key,.gx-max .gx-fit>.gx-key{position:absolute;z-index:2;flex-direction:column;align-items:flex-start;gap:5px;max-width:200px;margin:0;text-align:left;font-size:11.5px}.gx-max #gx-view>.gx-key{left:10px;bottom:10px}.gx-max .gx-fit>.gx-key{left:10px;top:6px}.gx-max .gx-fit>.gx-svg+.gx-mu{position:absolute;right:10px;bottom:10px;max-width:190px;font-size:11px}.gx-max .gx-comb{margin-top:0}@media(min-width:900px){.gx-max .gx-scroll{display:grid;grid-template-columns:3fr 2fr;gap:16px;align-items:center;overflow:visible}.gx-max .gx-scroll>.gx-svg{min-width:0!important}}";
     document.head.appendChild(s);
   }
 
@@ -199,13 +200,13 @@
     var host = document.getElementById('gx-view'), w = document.querySelector('.gx-wrap'); if (!host || !w) return;
     var box = host.querySelector('.gx-fit'); if (!box) return;
     var svg = box.querySelector(':scope > .gx-svg');
-    box.style.zoom = ''; if (svg && VIEW !== 'money') svg.style.cssText = '';
+    box.style.zoom = ''; if (svg && (VIEW === 'star' || VIEW === 'orbit')) { svg.style.height = ''; svg.style.maxWidth = VIEW === 'star' ? '940px' : '900px'; }
     if (!FS || box.querySelector('.gx-list')) return;
     var avail = host.getBoundingClientRect().bottom - box.getBoundingClientRect().top - 12;
     if (svg && (VIEW === 'star' || VIEW === 'orbit')) {
       var other = box.getBoundingClientRect().height - svg.getBoundingClientRect().height;
       svg.style.maxWidth = 'none'; svg.style.height = Math.max(220, avail - other) + 'px';
-    } else for (var z = 1; z > .3 && box.getBoundingClientRect().height > avail; z -= .04) box.style.zoom = z;
+    } else { var z = VIEW === 'honey' ? 2 : 1.3; box.style.zoom = z; for (; z > .3 && box.getBoundingClientRect().height > avail; z -= .04) box.style.zoom = z; }
   }
   function full(on) {
     FS = on; var w = document.querySelector('.gx-wrap'), b = document.getElementById('gx-full');
@@ -275,7 +276,11 @@
     $('#gx-q').oninput = function () { Q = this.value; paint(); };
     $('#gx-yr').oninput = function () { stop(); CUT = +this.value; paint(); };
     $('#gx-play').onclick = play;
-    $('#gx-full').onclick = function () { full(!FS); };
+    $('#gx-full').onclick = function () {
+      full(!FS);
+      var d = document, el = d.documentElement;
+      try { var q = FS ? el.requestFullscreen && el.requestFullscreen() : d.fullscreenElement && d.exitFullscreen(); if (q && q.catch) q.catch(function () { }); } catch (e) { }
+    };
     full(FS);
     INTRO = true; paint(); INTRO = false;
   }
@@ -361,6 +366,8 @@
     });
     document.getElementById('tabs').addEventListener('click', function () { stop(); hideTip(); });
     addEventListener('resize', function () { if (FS && $('.gx-wrap')) fit(); });
+    document.addEventListener('fullscreenchange', function () { if (!document.fullscreenElement && FS && $('.gx-wrap')) full(false); });
+    document.getElementById('tabs').addEventListener('click', function () { document.body.style.overflow = ''; });
     var rs = document.getElementById('rs'); if (rs) rs.addEventListener('click', function () { SEC = DEP = PRJ = DIST = null; Q = ''; CUT = 1000; setTimeout(function () { if ($('.gx-wrap')) shell(); }, 0); });
     var rt, w = innerWidth; addEventListener('resize', function () { if (innerWidth === w) return; w = innerWidth; clearTimeout(rt); rt = setTimeout(function () { if ($('.gx-wrap')) paint(); }, 250); });
   }
