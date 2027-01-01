@@ -48,7 +48,7 @@
       '.gx-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:14px;margin-top:14px}.gx-rings{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}',
       '#gx-rec .gx-card svg{display:block;width:100%;fill:var(--ink);font-size:12px}.gx-lab{margin-top:10px;font-size:12.5px}.gx-bl{height:6px;background:var(--line);margin:3px 0 8px;border-radius:3px}.gx-bl i{display:block;height:100%;border-radius:3px}',
       '@media(prefers-reduced-motion:reduce){.gx-flow,.gx-pop{animation:none}}'
-    ].join('');
+    ].join('') + ".gx-wrap.gx-max{position:fixed;inset:0;z-index:60;background:var(--bg);padding:10px 14px;gap:8px;overflow:auto}.gx-max>.gx-row:first-child,.gx-max>.gx-kp{display:none}.gx-max>#gx-view{flex:1;min-height:0;overflow:auto;padding:8px 14px}.gx-max .gx-info{min-height:0;height:52px;overflow:hidden;padding-bottom:4px}.gx-max .gx-key{margin-top:4px}.gx-max .gx-comb{gap:14px;margin-top:8px}";
     document.head.appendChild(s);
   }
 
@@ -193,6 +193,28 @@
     t.style.top = Math.max(8, y + 16 + h > innerHeight ? y - h - 16 : y + 16) + 'px';
   }
 
+  var FS = false;
+  // full screen: one graphic at a time, sized to the space left on the screen
+  function fit() {
+    var host = document.getElementById('gx-view'), w = document.querySelector('.gx-wrap'); if (!host || !w) return;
+    var box = host.querySelector('.gx-fit'); if (!box) return;
+    var svg = box.querySelector(':scope > .gx-svg');
+    box.style.zoom = ''; if (svg && VIEW !== 'money') svg.style.cssText = '';
+    if (!FS || box.querySelector('.gx-list')) return;
+    var avail = host.getBoundingClientRect().bottom - box.getBoundingClientRect().top - 12;
+    if (svg && (VIEW === 'star' || VIEW === 'orbit')) {
+      var other = box.getBoundingClientRect().height - svg.getBoundingClientRect().height;
+      svg.style.maxWidth = 'none'; svg.style.height = Math.max(220, avail - other) + 'px';
+    } else for (var z = 1; z > .3 && box.getBoundingClientRect().height > avail; z -= .04) box.style.zoom = z;
+  }
+  function full(on) {
+    FS = on; var w = document.querySelector('.gx-wrap'), b = document.getElementById('gx-full');
+    if (w) w.classList.toggle('gx-max', on);
+    if (b) b.textContent = on ? '✕ Exit full screen' : '⛶ Full screen';
+    document.body.style.overflow = on ? 'hidden' : '';
+    hideTip(); fit();
+  }
+
   function paint() {
     var host = document.getElementById('gx-view'); if (!host) return;
     selects();
@@ -211,7 +233,8 @@
     var key = VIEW === 'money' ? '' : '<div class="gx-key">' + uniq(LIST.map(function (p) { return p.st; })).map(function (s) { return '<span><i style="background:' + col({ st: s }) + '"></i>' + E(s) + '</span>'; }).join('') + (asList ? '' : '<span>' + (VIEW === 'star' ? 'Ring: physical progress. Size: sanctioned amount.' : VIEW === 'honey' ? 'Fill: physical progress. Larger inner hexagon: higher sanction.' : 'Coloured spoke: physical progress.') + '</span>') + '</div>';
     var idle = '<b>Point at a project to read it, select it for the full record</b><span class="gx-mu">' + LIST.length + ' projects in this view.</span>';
     hideTip();
-    host.innerHTML = (hover && LIST.length ? '<div class="gx-info" aria-live="polite">' + idle + '</div>' : '') + key + body;
+    host.innerHTML = (hover && LIST.length ? '<div class="gx-info" aria-live="polite">' + idle + '</div>' : '') + key + '<div class="gx-fit">' + body + '</div>';
+    fit();
     var info = host.querySelector('.gx-info'), byId = {}; LIST.forEach(function (p) { byId[p.id] = p; });
     function show(p) { info.innerHTML = '<span style="color:' + col(p) + ';font-weight:700;font-size:12.5px">' + E(short(p)) + ' · ' + E(p.st) + '</span><b>' + E(p.t) + '</b><span class="gx-mu">' + Math.round(num(p.ph)) + '% physical · ₹' + n(p.sa, 2) + ' Cr sanctioned · ' + dt(sdate(p)) + ' to ' + dt(edate(p)) + '</span>'; }
     host.querySelectorAll('[data-id]').forEach(function (g) {
@@ -241,7 +264,7 @@
     v.innerHTML = '<div class="gx-wrap gx"><div class="gx-row" style="justify-content:space-between"><div><h2 style="font-size:19px;margin:0">Project Atlas</h2><div class="gx-mu">Every project from one source. Select any project to open its full record.</div></div></div>' +
       '<div class="gx-kp" id="gx-kp"></div>' +
       '<div class="gx-row">' + [['star', 'Constellation'], ['honey', 'Honeycomb'], ['orbit', 'Orbit'], ['money', 'Money']].map(function (x) { return '<button type="button" class="gx-btn" data-v="' + x[0] + '" aria-pressed="' + (VIEW === x[0]) + '">' + x[1] + '</button>'; }).join('') +
-      '<input class="gx-q" id="gx-q" type="search" placeholder="Search project, ID, department" aria-label="Search projects" value="' + E(Q) + '"><span id="gx-tag" class="gx-row"></span></div>' +
+      '<button type="button" class="gx-btn" id="gx-full">⛶ Full screen</button><input class="gx-q" id="gx-q" type="search" placeholder="Search project, ID, department" aria-label="Search projects" value="' + E(Q) + '"><span id="gx-tag" class="gx-row"></span></div>' +
       '<div class="gx-row"><select class="gx-sel" id="gx-fs" aria-label="Sector"></select><select class="gx-sel" id="gx-fd" aria-label="Department"></select><select class="gx-sel" id="gx-fp" aria-label="Project"></select></div>' +
       '<div class="gx-row gx-play"><button type="button" class="gx-btn" id="gx-play">▶ Play timeline</button><input type="range" id="gx-yr" min="0" max="1000" value="' + CUT + '" aria-label="Timeline date"><b id="gx-yl"></b></div>' +
       '<div class="gx-card" id="gx-view"></div></div>';
@@ -252,6 +275,8 @@
     $('#gx-q').oninput = function () { Q = this.value; paint(); };
     $('#gx-yr').oninput = function () { stop(); CUT = +this.value; paint(); };
     $('#gx-play').onclick = play;
+    $('#gx-full').onclick = function () { full(!FS); };
+    full(FS);
     INTRO = true; paint(); INTRO = false;
   }
 
@@ -304,7 +329,7 @@
       return '<polygon points="' + (160 - w / 2) + ',' + y + ' ' + (160 + w / 2) + ',' + y + ' ' + (160 + nx / 2) + ',' + (y + 56) + ' ' + (160 - nx / 2) + ',' + (y + 56) + '" style="fill:' + a[1] + '"/><text x="325" y="' + (y + 24) + '">' + a[0] + '</text><text x="325" y="' + (y + 44) + '" font-weight="600">₹' + n(v[i], 2) + ' Cr</text>';
     }).join('') + '</svg>';
   }
-  function close(focus) { var el = document.getElementById('gx-rec'), id = CUR; if (el) el.remove(); document.body.style.overflow = ''; CUR = null; if (focus) { var b = $('#v [data-id="' + id + '"]'); if (b) b.focus(); } }
+  function close(focus) { var el = document.getElementById('gx-rec'), id = CUR; if (el) el.remove(); document.body.style.overflow = FS ? 'hidden' : ''; CUR = null; if (focus) { var b = $('#v [data-id="' + id + '"]'); if (b) b.focus(); } }
   function move(d) { var i = LIST.map(function (p) { return p.id; }).indexOf(CUR); if (i >= 0) open(LIST[(i + d + LIST.length) % LIST.length].id); }
   function open(id) {
     var p = LIST.filter(function (x) { return x.id === id; })[0]; if (!p) return;
@@ -332,14 +357,16 @@
     if (BOUND) return; BOUND = true;
     document.addEventListener('keydown', function (e) {
       if (CUR) { if (e.key === 'Escape') close(true); else if (e.key === 'ArrowRight') move(1); else if (e.key === 'ArrowLeft') move(-1); }
+      else if (e.key === 'Escape' && FS && $('.gx-wrap')) full(false);
     });
     document.getElementById('tabs').addEventListener('click', function () { stop(); hideTip(); });
+    addEventListener('resize', function () { if (FS && $('.gx-wrap')) fit(); });
     var rs = document.getElementById('rs'); if (rs) rs.addEventListener('click', function () { SEC = DEP = PRJ = DIST = null; Q = ''; CUT = 1000; setTimeout(function () { if ($('.gx-wrap')) shell(); }, 0); });
     var rt, w = innerWidth; addEventListener('resize', function () { if (innerWidth === w) return; w = innerWidth; clearTimeout(rt); rt = setTimeout(function () { if ($('.gx-wrap')) paint(); }, 250); });
   }
 
   V.gx = function (P) {
-    css(); bind(); close();
+    FS = false; css(); bind(); close();
     RB = {}; DF = {}; CV = {};
     (DRAW.projects || []).forEach(function (r) { RB[r['Project ID']] = r; });
     (DRAW.districtFinancials || []).forEach(function (r) { (DF[r['Project ID']] = DF[r['Project ID']] || []).push(r); });
