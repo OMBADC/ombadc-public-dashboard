@@ -19,6 +19,7 @@
   function sec(p) { return p.s || 'Other'; }
   function dep(p) { return p.dp || DEPT0; }
   function stc(s) { return COL[s] || '#8a94a8'; }
+  function scol(k) { var i = (typeof D !== 'undefined' && D.sec) ? D.sec.indexOf(k) : -1; return pal(Math.max(0, i) + 1); }
   function pal(i) { return (typeof PAL !== 'undefined' && PAL.length) ? PAL[i % PAL.length] : NAVY; }
   function grp(list, fn) {
     var o = {}, ord = [];
@@ -84,7 +85,7 @@
       '.xp-pg{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}',
       '.xp-em{padding:28px;text-align:center;color:var(--mut);font-size:13px}',
       '@media(max-width:760px){.xp-br{grid-template-columns:1fr;gap:4px}.xp-bv{text-align:left}}'
-    ].join('');
+    ].join('') + ".xp-k{border-top:5px solid var(--c);background:linear-gradient(180deg,color-mix(in srgb,var(--c) 18%,var(--card)),var(--card) 90px)}.xp-k .xp-g div{background:color-mix(in srgb,var(--c) 9%,var(--card));border-color:color-mix(in srgb,var(--c) 30%,var(--card))}.xp-top div{--t:#27406b;border-top:4px solid var(--t);background:color-mix(in srgb,var(--t) 11%,var(--card))}.xp-top div:nth-child(2){--t:#3b82d6}.xp-top div:nth-child(3){--t:#1f9d5b}.xp-top div:nth-child(4){--t:#8a93a6}.xp-top div:nth-child(5){--t:#e8891c}.xp-top div:nth-child(6){--t:#7c6bd6}.xp-hero{background:linear-gradient(120deg,color-mix(in srgb,var(--c) 45%,#10182b),color-mix(in srgb,var(--c) 70%,#10182b))}.xp-hero small,.xp-hero .xp-ht span{color:#fff;opacity:.85}.xp-ht div{--t:#7fb8ff;background:color-mix(in srgb,var(--t) 24%,transparent);border-top:3px solid var(--t)}.xp-ht div:nth-child(2){--t:#ffd166}.xp-ht div:nth-child(3){--t:#6ee7b7}.xp-ht div:nth-child(4){--t:#f9a8d4}.xp-ht div:nth-child(5){--t:#fdba74}.xp-ht div:nth-child(6){--t:#c4b5fd}.xp-ht div:nth-child(7){--t:#67e8f9}";
     document.head.appendChild(s);
   }
 
@@ -131,20 +132,20 @@
   // ---------- cards ----------
   function kcard(color, title, sub, st, attr) {
     var badges = Object.keys(st.c).map(function (s) { return pill(st.c[s] + ' ' + E(s), stc(s)); }).join('');
-    return '<div class="xp-k" style="border-top-color:' + color + '" ' + attr + ' tabindex="0" role="button">' +
+    return '<div class="xp-k" style="--c:' + color + '" ' + attr + ' tabindex="0" role="button">' +
       '<h3>' + E(title) + '</h3><div class="xp-sub" style="margin:2px 0 0">' + sub + '</div><div class="xp-bd">' + badges + '</div>' +
       '<div class="xp-g">' + tile('Projects', st.n) + tile('Sanctioned', rs(st.sa)) + tile('Released', rs(st.re)) + tile('Utilized', rs(st.ex)) + tile('Spend rate', p1(st.sp)) + tile('Absorption rate', p1(st.ab)) + '</div>' +
-      '<div class="xp-pr"><span>Average physical progress</span><b>' + p1(st.ph) + '</b></div>' + bar(st.ph, '#8ab17d') + '</div>';
+      '<div class="xp-pr"><span>Average physical progress</span><b>' + p1(st.ph) + '</b></div>' + bar(st.ph, color) + '</div>';
   }
   function hero(kicker, title, tags, st) {
-    return '<div class="xp-hero"><small>' + E(kicker) + '</small><h2>' + E(title) + '</h2>' + (tags ? '<div class="xp-tags">' + tags + '</div>' : '') +
+    return '<div class="xp-hero" style="--c:' + scol(NAV.s) + '"><small>' + E(kicker) + '</small><h2>' + E(title) + '</h2>' + (tags ? '<div class="xp-tags">' + tags + '</div>' : '') +
       '<div class="xp-ht">' + (st.n !== undefined ? '<div><span>Projects</span><b>' + st.n + '</b></div>' : '') +
       '<div><span>Sanctioned</span><b>' + rs(st.sa) + '</b></div><div><span>Released</span><b>' + rs(st.re) + '</b></div><div><span>Utilized</span><b>' + rs(st.ex) + '</b></div>' +
       '<div><span>Spend rate</span><b>' + p1(st.sp) + '</b></div><div><span>Absorption rate</span><b>' + p1(st.ab) + '</b></div>' +
       (st.n !== undefined ? '<div><span>Average physical progress</span><b>' + p1(st.ph) + '</b></div>' : '') + '</div></div>';
   }
   function missing(msg, level) {
-    return navrow(['Explorer']) + '<div class="xp-c xp-em">' + E(msg) + '</div>';
+    return navrow(['Sectors']) + '<div class="xp-c xp-em">' + E(msg) + '</div>';
   }
 
   // ---------- level 1: sectors ----------
@@ -163,11 +164,11 @@
     var leg = sg.map(function (x) { return '<span><i style="background:' + stc(x.k) + '"></i>' + E(x.k) + ': <b>' + x.l.length + '</b></span>'; }).join('');
     var cards = g.map(function (x, i) {
       var ds = grp(x.l, dep).length;
-      return kcard(pal(i), x.k, ds + (ds === 1 ? ' department' : ' departments') + ' · ' + stats(x.l).nd + ' districts', stats(x.l), 'data-s="' + i + '"');
+      return kcard(scol(x.k), x.k, ds + (ds === 1 ? ' department' : ' departments') + ' · ' + stats(x.l).nd + ' districts', stats(x.l), 'data-s="' + i + '"');
     }).join('');
     var comp = st.c.Completed || 0, ong = st.c.Ongoing || 0;
     return '<div class="xp-c"><h2>Programme at a glance</h2><div class="xp-sub">Click a sector to see its departments, then a department to see its projects</div>' +
-      '<div class="xp-st">' + tile('Total projects', st.n) + tile('Ongoing', ong) + tile('Completed', comp) + tile('Spend rate', p1(st.sp)) + tile('Absorption rate', p1(st.ab)) + '</div></div>' +
+      '<div class="xp-st xp-top">' + tile('Total projects', st.n) + tile('Ongoing', ong) + tile('Completed', comp) + tile('Not Started', st.c['Not Started'] || 0) + tile('Spend rate', p1(st.sp)) + tile('Absorption rate', p1(st.ab)) + '</div></div>' +
       '<div class="xp-c"><h2>Sanctioned vs utilized, by sector</h2><div class="xp-sub">Light bar is sanctioned, dark bar is utilized (₹ Cr). Click a sector to open it.</div>' + bars + '</div>' +
       '<div class="xp-c"><h2>Ongoing vs completed</h2><div class="xp-sub">' + P.length + ' projects</div><div class="xp-sb">' + seg + '</div><div class="xp-lg">' + leg + '</div></div>' +
       '<div class="xp-grid">' + cards + '</div>';
@@ -182,7 +183,7 @@
       var st = stats(x.l);
       return kcard(pal(i + 1), x.k, st.nd + (st.nd === 1 ? ' district' : ' districts'), st, 'data-d="' + i + '"');
     }).join('');
-    return navrow(['Explorer', NAV.s]) + hero('Sector', NAV.s, '', stats(l)) +
+    return navrow(['Sectors', NAV.s]) + hero('Sector', NAV.s, '', stats(l)) +
       '<div class="xp-c"><h2>Departments</h2><div class="xp-sub" style="margin:0">Click a department to see its projects</div></div>' +
       '<div class="xp-grid">' + cards + '</div>';
   }
@@ -228,7 +229,7 @@
     var head = COLS.map(function (c, i) {
       return '<th class="' + (c.t === 'n' ? 'n' : '') + '" data-o="' + i + '">' + E(c.l) + (SORT.i === i ? (SORT.d > 0 ? ' ▲' : ' ▼') : '') + '</th>';
     }).join('');
-    return navrow(['Explorer', NAV.s, NAV.d]) + hero(NAV.s, NAV.d, '', stats(l)) +
+    return navrow(['Sectors', NAV.s, NAV.d]) + hero(NAV.s, NAV.d, '', stats(l)) +
       '<div class="xp-c"><h2>Projects</h2><div class="xp-sub">Click a project to open it. Click a column heading to sort.</div>' +
       '<div class="xp-tb"><input id="xp-q" type="search" placeholder="Search by project, agency, district or status" value="' + E(Q) + '"><span class="xp-cnt" id="xp-n"></span></div>' +
       '<div class="xp-tw"><table><thead><tr>' + head + '</tr></thead><tbody id="xp-b">' + tbody(l) + '</tbody></table></div></div>';
@@ -237,7 +238,7 @@
   // ---------- level 4: one project ----------
   function lv4(P) {
     var p = P.filter(function (x) { return String(x.id) === String(NAV.p); })[0];
-    if (!p) return navrow(['Explorer', NAV.s, NAV.d]) + '<div class="xp-c xp-em">This project is not in the current filter. Use Reset in the header, or go back.</div>';
+    if (!p) return navrow(['Sectors', NAV.s, NAV.d]) + '<div class="xp-c xp-em">This project is not in the current filter. Use Reset in the header, or go back.</div>';
     var r = RB[p.id] || {}, sp = pct(num(p.ex), num(p.sa)), ab = pct(num(p.ex), num(p.re));
     var ba = r['Board Approval Date'] || '', st = r['Start Date'] || '', cc = r['Current Completion'] || '';
     var d = [];
@@ -256,8 +257,8 @@
         '</tbody></table></div></div>';
     }
     var tags = pill(E(p.s || ''), pal(SECS.indexOf(p.s) + 1)) + pill(E(p.st || ''), stc(p.st));
-    return navrow(['Explorer', NAV.s, NAV.d, p.t || 'Project']) +
-      '<div class="xp-hero"><small>' + E(NAV.d) + '</small><h2>' + E(p.t || '') + '</h2><div class="xp-tags">' + tags + '</div>' +
+    return navrow(['Sectors', NAV.s, NAV.d, p.t || 'Project']) +
+      '<div class="xp-hero" style="--c:' + scol(NAV.s) + '"><small>' + E(NAV.d) + '</small><h2>' + E(p.t || '') + '</h2><div class="xp-tags">' + tags + '</div>' +
       '<div class="xp-ht"><div><span>Sanctioned</span><b>' + rs(p.sa) + '</b></div><div><span>Released</span><b>' + rs(p.re) + '</b></div><div><span>Utilized</span><b>' + rs(p.ex) + '</b></div></div></div>' +
       (d.length ? '<div class="xp-c"><h2>Project details</h2><div class="xp-sub"></div><div class="xp-dt">' + d.map(function (x) { return '<div><span>' + x[0] + '</span><b>' + x[1] + '</b></div>'; }).join('') + '</div></div>' : '') +
       '<div class="xp-c"><h2>Progress</h2><div class="xp-sub">Spend rate is utilized ÷ sanctioned. Absorption rate is utilized ÷ released.</div><div class="xp-pg">' +
