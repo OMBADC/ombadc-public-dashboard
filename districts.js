@@ -25,6 +25,7 @@
     s.textContent += '#mh{background:linear-gradient(120deg,#0d3b35,#12735f)}#mh small{color:#a9e3d3}#mh .mk>div.k1,#mh .mk>div.k2,#mh .mk>div.k3{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-top:3px solid #a9e3d3}.sf button.on{background:#12735f;border-color:#12735f;color:#fff}.pc{border-left-width:3px}' +
       '.am{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}#mh .am{margin-top:10px}.am>div{border-radius:8px;padding:8px 12px;border-top:3px solid var(--c);background:rgba(128,140,170,.08)}#mh .am>div{background:#fff}.am span{display:block;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--c)}.am b{display:block;font-size:14px;color:var(--c);font-variant-numeric:tabular-nums}#mh .am b{font-size:20px}.pc .am{margin:0 0 9px}.pc .am>div{background:color-mix(in srgb,var(--c) 10%,transparent)}.pc .am b{color:var(--ink)}@media(max-width:700px){.am{gap:6px}#mh .am b{font-size:15px}.am>div{padding:6px 8px}#md{display:block;overflow:auto}#mbody{overflow:visible}#mh .mk{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#mh .mk>div{padding:7px 8px}#mh .mk span{font-size:8.5px;letter-spacing:0}.mb{gap:6px}}';
     s.textContent += ".dc,.dc-page{--bg:#eaf2fd;--card:#fff;--ink:#1c2740;--mut:#5d6f92;--line:#cddcf0;--soft:#eef4fd;--acc:#1f8a80;color:var(--ink)}.dc.dark,.dc-page.dark{--bg:#0b1426;--card:#14213d;--ink:#eef3ff;--mut:#9fb0d0;--line:#2c3d63;--soft:#1b2b4d;--acc:#5fd6c4}.dc{position:relative;height:calc(100vh - 20px);min-height:520px;background:var(--bg);border-radius:12px;overflow:hidden}.dc.full{position:fixed;inset:0;height:auto;z-index:30;border-radius:0}.dc canvas{display:block;width:100%;touch-action:none;cursor:grab}.pn,.snap{position:absolute;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:11.5px;overflow:auto}.lp{left:10px;top:10px;bottom:10px;width:262px}.rp{right:10px;top:10px;bottom:58px;width:286px}.dc.has .rp{bottom:268px}.dc.big .pn{display:none}.dc h4,.dc-page h4{margin:8px 0 4px;font-size:12px;border-bottom:1px solid var(--line);padding-bottom:3px}.dc h4 em,.dc-page h4 em{float:right;font-style:normal;color:var(--mut)}.st{display:grid;grid-template-columns:100px 1fr 26px;gap:6px;align-items:center;margin:2px 0;font-size:11px}.st b{text-align:right}.st.sn{grid-template-columns:1fr auto;color:var(--mut)}.st strong{color:var(--acc)}.br{display:block;height:5px;background:var(--soft);border-radius:3px;overflow:hidden;text-decoration:none;margin:2px 0}.br s{display:block;height:100%}.rgs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.rg{text-align:center;font-size:10px;color:var(--mut)}.rg i{display:grid;place-items:center;width:64px;height:64px;margin:0 auto 3px;border-radius:50%;font-style:normal}.rg i b{display:grid;place-items:center;width:50px;height:50px;border-radius:50%;background:var(--card);color:var(--ink);font-size:13px}.rg span,.rg em{display:block;font-style:normal}.rg em{color:var(--ink);font-weight:600}.dr{display:grid;grid-template-columns:1fr 44px 66px;gap:6px;align-items:center;width:100%;text-align:left;font:inherit;color:inherit;background:var(--soft);border:1px solid transparent;border-radius:7px;padding:4px 8px;margin:3px 0;cursor:pointer}.dr b{display:block;font-size:12px}.dr em{font-style:normal;text-align:right;color:var(--acc)}.dr.on{border-color:var(--acc)}.snap{right:10px;bottom:58px;width:286px;box-shadow:0 10px 30px rgba(0,0,0,.18);z-index:2}.snap[hidden]{display:none}.snap.bg{width:380px;font-size:14px}.hd{display:flex;gap:6px;align-items:start;cursor:move;touch-action:none;color:var(--mut)}.hd span{flex:1}.hd b{display:block;font-size:17px;color:var(--ink)}.kv{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:6px 0}.kv div{background:var(--soft);border-radius:7px;padding:4px 8px;color:var(--mut)}.kv b{display:block;color:var(--ink)}.dc button,.dc-page button,.dc-page input,.dc-page select{font-family:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:5px 10px;cursor:pointer}.dc .dr{background:var(--soft)}.snap button.go,.snap button[data-a=map]{width:100%;margin-top:5px}.snap button.go,.dc-page button.on{background:var(--acc);color:var(--card)}.ctl{position:absolute;right:10px;bottom:10px;display:flex;gap:6px}.dc-page{position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto;font-size:12px}.wr{max-width:1240px;margin:0 auto;padding:14px}.pnl{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px}.hero{display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between;align-items:center;margin:10px 0}.hero h2{margin:2px 0;font-size:34px}.hero .rgs{width:300px}.six{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0;color:var(--mut)}.six b{display:block;font-size:18px;color:var(--ink)}.six.four{grid-template-columns:repeat(4,minmax(0,1fr))}.four b{font-size:13px}@media(max-width:700px){.six.four{grid-template-columns:1fr 1fr}}.flt{display:flex;flex-wrap:wrap;gap:8px}.flt input{flex:1;min-width:220px}.chs{width:100%;display:flex;flex-wrap:wrap;gap:6px}.chs i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:10px}.dc-page button.pj{display:flex;flex-direction:column;gap:6px;text-align:left;padding:12px 14px}.pj h3{margin:0;font-size:14px}.pj span{color:var(--mut)}.tp{display:flex;justify-content:space-between;gap:10px}.md{display:grid;grid-template-columns:70px 1fr;gap:12px}.md strong{display:block;font-size:19px;color:var(--ink)}#dc-pop{z-index:60;background:rgba(10,20,40,.55);display:grid;place-items:center;padding:14px;overflow:hidden}.pop{width:min(820px,100%);max-height:calc(100vh - 28px);overflow-y:auto;overflow-x:hidden;box-sizing:border-box}.pop .x{float:right}.pop table{width:100%;border-collapse:collapse}.pop td,.pop th{text-align:right;padding:5px;border-bottom:1px solid var(--line)}.pop td:first-child,.pop th:first-child{text-align:left}.pop tr.on{color:var(--acc);font-weight:700}@media(max-width:899px){.dc,.dc.full{height:auto;overflow:auto}.pn,.snap,.ctl{position:static;width:auto;margin:8px}.ctl{flex-wrap:wrap}}";
+    s.textContent += ".dc canvas{cursor:default}.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.tiles div{background:var(--soft);border-top:3px solid var(--c);border-radius:7px;text-align:center;padding:4px 2px;font-size:10px}.tiles b{display:block;font-size:17px;color:var(--c)}.sc{display:grid;grid-template-columns:1fr auto;gap:0 6px;margin:4px 0;font-size:11px}.sc span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sc .br{grid-column:1/-1}.tint .pnl{border-top:4px solid var(--t);background:color-mix(in srgb,var(--t) 13%,var(--card))}.tint .pnl:nth-child(1){--t:#1f8a80}.tint .pnl:nth-child(2){--t:#3b82d6}.tint .pnl:nth-child(3){--t:#7c6bd6}.tint .pnl:nth-child(4){--t:#c25a9a}.tint .pnl:nth-child(5){--t:#d1873a}.tint .pnl:nth-child(6){--t:#6f9f4f}.tint .pnl:nth-child(7){--t:#2aa0b8}.dc-page button.pj{border-left:4px solid var(--c);position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s}.dc-page button.pj:hover,.dc-page button.pj:focus-visible{transform:translateY(-6px) scale(1.012);box-shadow:0 12px 28px color-mix(in srgb,var(--c) 45%,transparent);border-color:var(--c)}.pj::after{content:\"\";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.65),transparent);pointer-events:none;opacity:0}.pj:hover::after{animation:pjf .7s ease}@keyframes pjf{from{left:-60%;opacity:1}to{left:130%;opacity:1}}.pj code{background:color-mix(in srgb,var(--c) 15%,transparent);color:var(--c);padding:2px 8px;border-radius:5px;font-weight:700}.pj em{font-style:normal;font-weight:700;text-transform:uppercase}.pj .sq{display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--c);margin-right:6px}.pj .md{align-items:center}.pj .ln{display:grid;grid-template-columns:58px 1fr 62px;gap:8px;align-items:center}.ln b{text-align:right;color:var(--ink)}.pj .dt{border-top:1px dashed var(--line);padding-top:7px}@media(prefers-reduced-motion:reduce){.dc-page button.pj{transition:none}.dc-page button.pj:hover{transform:none}.pj:hover::after{animation:none}}.dc.dark,.dc-page.dark{--bg:#0d0703;--card:#1c1009;--ink:#fff1e0;--mut:#d9a67a;--line:#8a4a1c;--soft:#2c190c;--acc:#ff9f2e}.dc.dark,.dc-page.dark{background:radial-gradient(circle at 50% 45%,#2b1405,#0d0703 70%)}.dc.dark .pn,.dc.dark .snap{background:rgba(28,16,9,.86);box-shadow:0 0 14px rgba(255,122,24,.3)}.dc-page.dark .pnl{box-shadow:0 0 10px rgba(255,122,24,.22)}.dark .pj::after{background:linear-gradient(100deg,transparent,rgba(255,170,60,.35),transparent)}";
     document.head.appendChild(s);
   }
 
@@ -46,7 +47,7 @@
   function inD(P, n) { return P.filter(function (p) { return p.ds.some(function (d) { return same(d, n); }); }); }
 
   V.di = function (P) {
-    css();
+    css(); FULL = false; document.body.style.overflow = '';
     ['dc-rep', 'dc-pop'].forEach(function (i) { var o = document.getElementById(i); if (o) o.remove(); });
     $('#v').innerHTML = '<div class="grid"><div class="dx12" id="dm">Loading map…</div><div class="dx12 dfx" id="dr1"></div><div class="card dx12" id="dh"></div><div class="dx6 dfx" id="dr2"></div><div class="dx6 dfx" id="dr3"></div></div>';
     load().then(function () { map(P); side(P); heat(P); }).catch(function () { $('#dm').textContent = 'Map unavailable. Please try again later.'; });
@@ -74,7 +75,7 @@
   }
 
   var THEME = 'light'; try { THEME = localStorage.getItem('ombadc-cmd-theme') === 'dark' ? 'dark' : 'light'; } catch (e) {}
-  var FULL = true;
+  var FULL = false;
   function cr2(v) { return '₹' + (+v || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' Cr'; }
   function pct(a, b) { return b > 0 ? a / b * 100 : 0; }
   function colOf(s) { return PAL[(Math.max(0, D.sec.indexOf(s)) + 1) % PAL.length]; }
@@ -104,7 +105,7 @@
       var f = info(P, n); f.g = g; found.push(f); isP[g.name] = 1;
     });
     found.sort(function (a, b) { return b.sa - a.sa; });
-    root.className = 'dc ' + THEME + (FULL ? ' full' : '');
+    root.className = 'dx12 dc ' + THEME + (FULL ? ' full' : '');
     root.innerHTML = '<canvas aria-label="Map of Odisha project districts"></canvas><div class="pn lp"></div><div class="pn rp"></div><div class="snap" hidden></div>' +
       '<div class="ctl"><button id="zi">+</button><button id="zo">−</button><button id="zr">Reset</button><button id="th"></button><button id="fs"></button></div>';
     var q = function (s) { return root.querySelector(s); }, cv = q('canvas'), c = cv.getContext('2d'), snap = q('.snap'), lp = q('.lp'), rp = q('.rp');
@@ -112,11 +113,13 @@
 
     function panels() {
       var all = sel || (function () { var a = { n: 'Portfolio', list: P, sa: 0, re: 0, ex: 0, w: 0, cnt: P.length }; found.forEach(function (f) { a.sa += f.sa; a.re += f.re; a.ex += f.ex; a.w += f.w; }); a.ph = a.sa ? a.w / a.sa : 0; return a; })();
-      function row(t, n, max, col) { return '<div class="st"><span>' + E(t) + '</span>' + bar(pct(n, max), col) + '<b>' + n + '</b></div>'; }
-      lp.innerHTML = '<h4>' + E(all.n) + ' <em>' + all.cnt + ' projects</em></h4>' + dials(all) + '<div class="st sn"><span>Sanctioned</span><strong>₹' + F(all.sa) + ' Cr</strong></div><h4>Status</h4>' +
-        uniq(all.list.map(function (p) { return p.st; })).map(function (s) { return row(s, all.list.filter(function (p) { return p.st === s; }).length, all.cnt, 'var(--acc)'); }).join('') + '<h4>Sectors</h4>' +
-        uniq(all.list.map(function (p) { return p.s; })).sort().map(function (s) { return row(s, all.list.filter(function (p) { return p.s === s; }).length, all.cnt, colOf(s)); }).join('');
-      rp.innerHTML = '<h4>District grid <em>' + found.length + ' of 30</em></h4>' + found.map(function (f, i) { return '<button class="dr' + (sel === f ? ' on' : '') + '" data-i="' + i + '"><span><b>' + E(f.n) + '</b>' + f.cnt + ' projects</span>' + bar(pct(f.sa, found[0].sa), 'var(--acc)') + '<em>₹' + F(f.sa) + ' Cr</em></button>'; }).join('');
+      function num(k, v) { return all.list.filter(function (p) { return p[k] === v; }).length; }
+      var secs = uniq(all.list.map(function (p) { return p.s; })).sort(function (a, b) { return num('s', b) - num('s', a); });
+      function short(t) { return /^Environment/.test(t) ? 'Environment & Pollution Control' : /^Water Conservation/.test(t) ? 'Water Conservation & SMC' : t; }
+      lp.innerHTML = '<h4>' + E(all.n) + ' <em>' + all.cnt + ' projects</em></h4>' + dials(all) + '<div class="st sn"><span>Sanctioned</span><strong>₹' + F(all.sa) + ' Cr</strong></div><h4>Status</h4><div class="tiles">' +
+        [['Ongoing', '#3b82d6'], ['Completed', '#1f9d5b'], ['Not Started', '#8a93a6']].map(function (x) { return '<div style="--c:' + x[1] + '"><b>' + num('st', x[0]) + '</b>' + x[0] + '</div>'; }).join('') + '</div><h4>Sectors</h4>' +
+        secs.map(function (t) { return '<div class="sc" title="' + E(t) + '"><span>' + E(short(t)) + '</span><b>' + num('s', t) + '</b>' + bar(pct(num('s', t), all.cnt), colOf(t)) + '</div>'; }).join('');
+      rp.innerHTML = '<h4>OMBADC Districts</h4>' + found.map(function (f, i) { return '<button class="dr' + (sel === f ? ' on' : '') + '" data-i="' + i + '"><span><b>' + E(f.n) + '</b>' + f.cnt + ' projects</span>' + bar(pct(f.sa, found[0].sa), 'var(--acc)') + '<em>₹' + F(f.sa) + ' Cr</em></button>'; }).join('');
       snap.hidden = !sel; root.classList.toggle('has', !!sel); if (!sel) return;
       snap.classList.toggle('bg', boxBig);
       snap.innerHTML = '<div class="hd"><span>District Snapshot<b>' + E(sel.n) + '</b></span><button data-a="size" title="Change box size">⤢</button><button data-a="x" title="Close">×</button></div><div class="kv">' +
@@ -167,11 +170,11 @@
     cv.onpointerdown = function (e) { drag = { m: xy(e), p: pan.slice(), moved: false }; cv.setPointerCapture(e.pointerId); };
     cv.onpointermove = function (e) {
       var m = xy(e);
-      if (drag) { var dx = m[0] - drag.m[0], dy = m[1] - drag.m[1]; if (Math.abs(dx) + Math.abs(dy) > 5) drag.moved = true; if (drag.moved) pan = [drag.p[0] + dx, drag.p[1] + dy]; return; }
-      var d = dotAt(m); hov = d ? d.p.id : null; cv.style.cursor = d ? 'pointer' : 'grab';
+      if (drag) { var dx = m[0] - drag.m[0], dy = m[1] - drag.m[1]; if (Math.abs(dx) + Math.abs(dy) > 5) drag.moved = true; if (drag.moved) { pan = [drag.p[0] + dx, drag.p[1] + dy]; cv.style.cursor = 'grabbing'; } return; }
+      var d = dotAt(m); hov = d ? d.p.id : null; cv.style.cursor = d || labs.some(function (o) { return m[0] >= o.x && m[0] <= o.x + o.w && m[1] >= o.y && m[1] <= o.y + 40; }) || found.some(function (o) { return inside(m, o.g.rings); }) ? 'pointer' : 'default';
     };
     cv.onpointerup = function (e) {
-      var moved = drag && drag.moved; drag = null; if (moved) return;
+      var moved = drag && drag.moved; drag = null; cv.style.cursor = 'default'; if (moved) return;
       var m = xy(e), d = dotAt(m); if (d) { pick = d.p.id; return; }
       var l = labs.filter(function (o) { return m[0] >= o.x && m[0] <= o.x + o.w && m[1] >= o.y && m[1] <= o.y + 40; })[0];
       var f = l ? l.f : found.filter(function (o) { return inside(m, o.g.rings); })[0];
@@ -187,7 +190,7 @@
     }
     function circle(x, y, r, a, b) { c.beginPath(); c.arc(x, y, r, a || 0, b == null ? 6.2832 : b); c.stroke(); }
     function draw() {
-      var dark = THEME === 'dark', ink = dark ? '#eef3ff' : '#1c2740', blue = dark ? '90,169,230' : '63,116,173', teal = dark ? '95,214,196' : '31,138,128', box = dark ? '#111c34' : '#ffffff';
+      var dark = THEME === 'dark', ink = dark ? '#fff1e0' : '#1c2740', blue = dark ? '214,104,34' : '63,116,173', teal = dark ? '255,165,40' : '31,138,128', box = dark ? '#1c1009' : '#ffffff';
       c.clearRect(0, 0, W, H);
       var R = Math.min(H * .46, W * .3), sw = still ? -.8 : T / 1900;
       c.lineWidth = 1; c.strokeStyle = 'rgba(' + blue + ',.3)'; circle(cx, cy, R); c.setLineDash([3, 7]); circle(cx, cy, R * 1.08); c.setLineDash([]);
@@ -197,10 +200,10 @@
       geo.forEach(function (g) {
         var own = isP[g.name], on = sel && sel.g === g, col = own ? teal : blue;
         c.beginPath(); g.rings.forEach(function (r) { r.forEach(function (v, i) { var p = at(v[0], v[1]); if (i) c.lineTo(p[0], p[1]); else c.moveTo(p[0], p[1]); }); c.closePath(); });
-        if (own) { c.fillStyle = 'rgba(' + col + ',' + (on ? .4 : .12) + ')'; c.fill('evenodd'); }
-        c.strokeStyle = 'rgba(' + col + ',' + (own ? .9 : .4) + ')'; c.lineWidth = on ? 2.2 : own ? 1.4 : .8; c.stroke();
+        if (own) { c.fillStyle = 'rgba(' + col + ',' + (on ? (dark ? .38 + .14 * Math.sin(T / 300) : .4) : .12) + ')'; c.fill('evenodd'); }
+        c.strokeStyle = 'rgba(' + col + ',' + (own ? .9 : .4) + ')'; c.lineWidth = on ? 2.2 : own ? 1.4 : .8; c.shadowColor = '#ff7a18'; c.shadowBlur = dark && own ? (on ? 20 : 8) : 0; c.stroke(); c.shadowBlur = 0;
         c.fillStyle = 'rgba(' + col + ',' + (sel && !on ? .2 : .45) + ')'; g.pts.forEach(function (v) { var p = at(v[0], v[1]); c.fillRect(p[0], p[1], 1.4, 1.4); });
-        if (!own && W >= 900) { var m = at(g.x, g.y); c.font = '500 9.5px Inter,sans-serif'; c.textAlign = 'center'; c.fillStyle = dark ? '#a8c4e8' : '#4d6a92'; c.fillText(g.name.toUpperCase(), m[0], m[1]); }
+        if (!own && W >= 900) { var m = at(g.x, g.y); c.font = '500 9.5px Inter,sans-serif'; c.textAlign = 'center'; c.fillStyle = dark ? '#e0a878' : '#4d6a92'; c.fillText(g.name.toUpperCase(), m[0], m[1]); }
       });
       // district name boxes, two columns beside the map; hidden while a district is open
       labs = [];
@@ -232,6 +235,8 @@
           }
           r += 24; ringNo++;
         }
+        var nm = sel.n.toUpperCase(); c.font = '800 14px Inter,sans-serif'; var nw = c.measureText(nm).width + 18;
+        c.fillStyle = box; c.fillRect(o[0] - nw / 2, o[1] - 13, nw, 26); c.strokeStyle = 'rgb(' + teal + ')'; c.strokeRect(o[0] - nw / 2, o[1] - 13, nw, 26); c.fillStyle = ink; c.textAlign = 'center'; c.fillText(nm, o[0], o[1] + 5);
         if (tag) {
           c.font = '600 12px Inter,sans-serif'; var name = tag.p.t.length > 70 ? tag.p.t.slice(0, 69) + '…' : tag.p.t, tw = c.measureText(name).width + 22, tx = Math.max(6, Math.min(W - tw - 6, tag.x - tw / 2)), ty = Math.max(6, tag.y - 44);
           c.fillStyle = box; c.fillRect(tx, ty, tw, 30); c.strokeStyle = colOf(tag.p.s); c.strokeRect(tx, ty, tw, 30); c.fillStyle = ink; c.textAlign = 'left'; c.fillText(name, tx + 11, ty + 19);
@@ -272,7 +277,9 @@
       o.querySelector('.cnt').textContent = 'Showing ' + l.length + ' of ' + f.cnt + ' projects in ' + n;
       o.querySelector('.cards').innerHTML = l.map(function (p) {
         var m = f.m[p.id], r = RB[p.id] || {}, c = colOf(p.s), others = p.ds.length - 1;
-        return '<button class="pnl pj" data-id="' + E(p.id) + '" style="border-left:4px solid ' + c + '"><span class="tp"><code>' + E(p.id) + '</code><em>' + E(p.st) + '</em></span><h3>' + E(p.t) + '</h3><span>' + E(p.s + (p.dp ? ' · ' + p.dp : '')) + '</span><span class="md">' + ring(p.ph, c, 'Physical', '') + '<span>Sanctioned in ' + E(n) + '<strong>' + (m ? cr2(m.sa) : 'Not available') + '</strong>' + (m ? 'Released ' + cr2(m.re) + bar(pct(m.re, m.sa), c) + 'Utilized ' + cr2(m.ex) + bar(pct(m.ex, m.sa), c) : '') + '</span></span><span class="tp"><span>' + E((r['Start Date'] || '—') + ' → ' + (r['Current Completion'] || '—')) + '</span><span>' + E(p.ag) + '</span></span>' +
+        var sc = p.st === 'Completed' ? '#1f9d5b' : p.st === 'Ongoing' ? '#3b82d6' : '#8a93a6';
+        function line(t, v) { return '<span class="ln">' + t + bar(pct(v, m.sa), c) + '<b>' + F(v) + '</b></span>'; }
+        return '<button class="pnl pj" data-id="' + E(p.id) + '" style="--c:' + c + '"><span class="tp"><code>' + E(p.id) + '</code><em style="color:' + sc + '">● ' + E(p.st) + '</em></span><h3>' + E(p.t) + '</h3><span><i class="sq"></i>' + E(p.s + (p.dp ? ' · ' + p.dp : '')) + '</span><span class="md">' + ring(p.ph, c, '', '') + '<span>Sanctioned in ' + E(n) + '<strong>' + (m ? cr2(m.sa) : 'Not available') + '</strong>' + (m ? line('Released', m.re) + line('Utilized', m.ex) : '') + '</span></span><span class="tp dt"><span>▸ ' + E((r['Start Date'] || '—') + ' → ' + (r['Current Completion'] || '—')) + '</span><span>' + E(p.ag) + '</span></span>' +
           (others > 0 ? '<span>Project total ₹' + F(+r['Sanctioned'] || 0) + ' Cr · shared with ' + others + (others > 1 ? ' other districts' : ' other district') + '</span>' : '') + '</button>';
       }).join('') || '<p>No projects match.</p>';
     }
@@ -290,10 +297,10 @@
   }
   function project(p, n) {
     var r = RB[p.id] || {}, c = colOf(p.s), sa = +r['Sanctioned'] || 0, ex = +r['Utilized'] || 0;
-    function prog(t, v) { return '<h4>' + t + ' <em>' + v.toFixed(0) + '%</em></h4>' + bar(v, c); }
+    function prog(t, v, c) { return '<h4>' + t + ' <em>' + v.toFixed(0) + '%</em></h4>' + bar(v, c); }
     var rows = (RAW.districtFinancials || []).filter(function (x) { return x['Project ID'] === p.id; });
-    var o = layer('dc-pop', '<div class="pnl pop"><button class="x">× Close</button><p><code>' + E(p.id) + '</code> ' + E(p.st) + '</p><h2>' + E(p.t) + '</h2><p>' + E(p.s) + '</p>' + prog('Physical progress', p.ph) + prog('Financial progress', pct(ex, sa)) +
-      '<div class="six four">' + [['Department', p.dp], ['Implementing agency', p.ag], ['Start', r['Start Date']], ['Current completion', r['Current Completion']], ['Sanctioned (total)', cr2(sa)], ['Released (total)', cr2(r['Released'])], ['Utilized (total)', cr2(ex)]].map(function (k) { return '<div class="pnl">' + k[0] + '<b>' + E(k[1] || '—') + '</b></div>'; }).join('') + '</div>' +
+    var o = layer('dc-pop', '<div class="pnl pop"><button class="x">× Close</button><p><code>' + E(p.id) + '</code> ' + E(p.st) + '</p><h2>' + E(p.t) + '</h2><p>' + E(p.s) + '</p>' + prog('Physical progress', p.ph, '#1f8a80') + prog('Financial progress', pct(ex, sa), '#e8891c') +
+      '<div class="six four tint">' + [['Department', p.dp], ['Implementing agency', p.ag], ['Start', r['Start Date']], ['Completion date', r['Current Completion']], ['Sanctioned (total)', cr2(sa)], ['Released (total)', cr2(r['Released'])], ['Utilized (total)', cr2(ex)]].map(function (k) { return '<div class="pnl">' + k[0] + '<b>' + E(k[1] || '—') + '</b></div>'; }).join('') + '</div>' +
       '<h4>District-wise money</h4><table><tr><th>District</th><th>Sanctioned</th><th>Released</th><th>Utilized</th></tr>' + rows.map(function (x) { return '<tr class="' + (same(canon(x['District']), n) ? 'on' : '') + '"><td>' + E(canon(x['District'])) + '</td><td>' + cr2(x['Sanctioned']) + '</td><td>' + cr2(x['Released']) + '</td><td>' + cr2(x['Utilized']) + '</td></tr>'; }).join('') + '</table></div>');
     o.onclick = function (e) { if (e.target === o || e.target.closest('.x')) o.remove(); };
   }
