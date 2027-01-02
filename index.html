@@ -107,6 +107,10 @@ main{max-width:1480px;margin:auto;padding:18px 26px 30px}
 h2{font-size:13.5px;margin:0 0 2px;font-weight:650}.sub2{color:var(--mut);font-size:11.5px;margin-bottom:10px}.ch{position:relative;height:270px}
 .fun div{margin:10px 0}.fun b{display:flex;justify-content:space-between;font-weight:600}.fun span{display:block;height:26px;border-radius:6px;margin-top:3px}
 footer{color:var(--mut);font-size:11.5px;padding:6px 26px 20px;max-width:1480px;margin:auto}
+footer{text-align:center}
+.top{position:relative;overflow:hidden}.top::after{content:"";position:absolute;top:0;bottom:0;left:-30%;width:22%;pointer-events:none;opacity:0;background:linear-gradient(100deg,transparent,rgba(255,255,255,.22),transparent)}
+.top.flash::after{animation:hdfl 1.5s ease-in-out}@keyframes hdfl{from{left:-30%;opacity:1}to{left:110%;opacity:1}}
+@media(prefers-reduced-motion:reduce){.top.flash::after{animation:none}}
 </style></head><body>
 <div id="land">
   <canvas id="lbg" aria-hidden="true"></canvas>
@@ -144,4 +148,11 @@ footer{color:var(--mut);font-size:11.5px;padding:6px 26px 20px;max-width:1480px;
 <main><div class="kpis" id="kpis"></div><div id="v"></div></main><footer id="ft2"></footer>
 <script src="landing.js"></script>
 <script src="app.js"></script>
+<script>
+(function () {
+  function flash() { var t = document.querySelector('.top'); if (!t) return; t.classList.remove('flash'); void t.offsetWidth; t.classList.add('flash'); }
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('button,a'); if (b && (b.closest('#tabs') || /enter/i.test(b.textContent))) setTimeout(flash, 60); });
+  addEventListener('load', function () { setTimeout(flash, 800); });
+})();
+</script>
 </body></html>
