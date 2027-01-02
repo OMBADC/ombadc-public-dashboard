@@ -85,10 +85,13 @@ function ready() {
   $('#tabs').onclick = function (e) { var b = e.target.closest('button'); if (b) { cur = b.getAttribute('data-t'); render(); } };
   var b = $('#enter'); b.disabled = false;
   b.onclick = function () { $('#land').classList.add('off'); render(); };
+  var back = null; try { back = sessionStorage.getItem('ombadc-reset'); sessionStorage.removeItem('ombadc-reset'); } catch (e) {}
+  if (back) { cur = back; $('#land').classList.add('off'); render(); }
 }
 
 function fill(id, all, list) { $(id).innerHTML = '<option value="">' + all + '</option>' + list.map(function (x) { return '<option>' + E(x) + '</option>'; }).join(''); }
-function reset() { FL = { s: '', t: '', d: '' }; $('#fs').value = ''; $('#ft').value = ''; $('#fd').value = ''; render(); }
+// Reset: reload on the same tab, so every tab starts again from its default (light/dark choice is kept)
+function reset() { try { sessionStorage.setItem('ombadc-reset', cur); history.replaceState(null, '', location.pathname); } catch (e) {} location.reload(); }
 function setF(k, v) { FL[k] = (FL[k] === v ? '' : v); $({ s: '#fs', t: '#ft', d: '#fd' }[k]).value = FL[k]; render(); }
 
 // with a district chosen, every tab gets that district's share of each project's money
@@ -128,10 +131,7 @@ function render() {
       S += +r['Sanctioned'] || 0; R += +r['Released'] || 0; U += +r['Utilized'] || 0;
     });
   }
-  var k = [['Projects', n, n ? P.filter(function (p) { return p.st === 'Completed'; }).length + ' completed' : 'no match'],
-    ['Sanctioned', cr(S), FL.d ? 'share of ' + FL.d : 'each project counted once'], ['Released', cr(R), pc(R, S).toFixed(1) + '% of sanctioned'],
-    ['Utilized', cr(U), pc(U, R).toFixed(1) + '% of released'], ['Avg physical progress', avg.toFixed(1) + '%', 'simple average of projects']];
-  $('#kpis').innerHTML = k.map(function (x, i) { return '<div class="card k"><div class="l">' + E(x[0]) + '</div><div class="v">' + (typeof x[1] === 'number' ? x[1] : x[1]) + '</div><div class="s">' + E(x[2]) + '</div><i style="background:' + PAL[i % PAL.length] + '"></i></div>'; }).join('');
+  cards(P, S, R, U, n, avg);
   var tab = (C.tabs || []).filter(function (t) { return t.id === cur; })[0] || { label: '' };
   if (V[cur]) V[cur](P);
   else if (VF[cur] && !LD[cur]) loadView(cur);
@@ -186,3 +186,39 @@ V.ov = function (P) {
 };
 
 start();
+
+function cardRow(el, k) {
+  el.style.display = k.length ? '' : 'none';
+  el.style.gridTemplateColumns = 'repeat(auto-fit,minmax(180px,1fr))';
+  el.innerHTML = k.map(function (x, i) { return '<div class="card k"><div class="l">' + E(x[0]) + '</div><div class="v">' + x[1] + '</div><div class="s">' + E(x[2]) + '</div><i style="background:' + PAL[i % PAL.length] + '"></i></div>'; }).join('');
+}
+function pday(v) { var m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(v || ''), d = m ? new Date(+m[3], m[2] - 1, +m[1]) : new Date(v || NaN); return isNaN(d) ? null : d; }
+// each tab shows the cards that answer its own question
+function cards(P, S, R, U, n, avg) {
+  var raw = window.DRAW || {}, done = P.filter(function (p) { return p.st === 'Completed'; }).length, k = [];
+  function count(st) { return P.filter(function (p) { return p.st === st; }).length; }
+  function top(key, val) { var m = {}; P.forEach(function (p) { if (p[key]) m[p[key]] = (m[p[key]] || 0) + (+p[val] || 0); }); var t = Object.keys(m).sort(function (a, b) { return m[b] - m[a]; })[0]; return t ? [t, m[t]] : ['—', 0]; }
+  if (cur === 'ov') k = [['Projects', n, done + ' completed'], ['Total sanctioned', cr(S), FL.d ? 'share of ' + FL.d : 'each project counted once'], ['Avg physical progress', avg.toFixed(1) + '%', 'simple average of projects']];
+  else if (cur === 'fi') k = [['Sanctioned', cr(S), FL.d ? 'share of ' + FL.d : 'each project counted once'], ['Released', cr(R), pc(R, S).toFixed(1) + '% of sanctioned'], ['Utilized', cr(U), pc(U, R).toFixed(1) + '% of released'], ['Released but not utilized', cr(Math.max(0, R - U)), pc(R - U, R).toFixed(1) + '% of released']];
+  else if (cur === 'dp') { var a = top('dp', 'sa'), b = top('dp', 'ex'); k = [['Departments', uniq(P.map(function (p) { return p.dp; }).filter(Boolean)).length, 'with projects shown'], ['Largest by sanction', cr(a[1]), a[0]], ['Highest expenditure', cr(b[1]), b[0]], ['Projects not started', count('Not Started'), 'of ' + n]]; }
+  else if (cur === 'tl') {
+    var by = {}; (raw.projects || []).forEach(function (x) { by[x['Project ID']] = x; });
+    var lo = null, hi = null, act = 0, y = new Date().getFullYear();
+    P.forEach(function (p) { var x = by[p.id] || {}, s0 = pday(x['Start Date']), e0 = pday(x['Current Completion']); if (s0 && (!lo || s0 < lo)) lo = s0; if (e0 && (!hi || e0 > hi)) hi = e0; if (s0 && s0.getFullYear() <= y && p.st !== 'Not Started' && (p.st !== 'Completed' || (e0 && e0.getFullYear() >= y))) act++; });
+    var f = function (d) { return d ? d.toLocaleDateString('en-GB') : '—'; };
+    k = [['Earliest start', f(lo), 'first project start date'], ['Latest completion date', f(hi), 'last completion date'], ['Active this year', act, 'projects in ' + y], ['Completed', done, 'of ' + n]];
+  } else if (cur === 'vi') {
+    var sec = top('s', 'sa'), big = P.slice().sort(function (a, b) { return b.sa - a.sa; })[0], ids = {}, dm = {};
+    P.forEach(function (p) { ids[p.id] = 1; });
+    (raw.districtFinancials || []).forEach(function (x) { var d = canon(x['District']); if (ids[x['Project ID']] && (!FL.d || same(d, FL.d))) dm[d] = (dm[d] || 0) + (+x['Sanctioned'] || 0); });
+    var dn = Object.keys(dm).sort(function (a, b) { return dm[b] - dm[a]; })[0];
+    k = [['Largest sector', cr(sec[1]), sec[0]], ['Top district', dn ? cr(dm[dn]) : '—', dn || 'no match'], ['Largest project', big ? cr(big.sa) : '—', big ? big.t : 'no match'], ['Utilized of sanctioned', pc(U, S).toFixed(1) + '%', 'for the projects shown']];
+  }
+  var box = document.getElementById('kpis'), cov = document.getElementById('cov');
+  if (!cov) { cov = document.createElement('div'); cov.id = 'cov'; cov.className = box.className; box.parentNode.insertBefore(cov, box); }
+  var prof = cur === 'ov' ? (raw.districtProfile || []).filter(function (x) { return !FL.d || same(canon(x['District']), FL.d); }) : [];
+  function tot(key) { return prof.reduce(function (a, x) { return a + (+String(x[key] || 0).replace(/,/g, '') || 0); }, 0); }
+  var pop = tot('Population');
+  cardRow(cov, prof.length ? [['Districts covered', prof.length, 'Mining-affected districts'], ['Total blocks', tot('Blocks').toLocaleString('en-IN'), 'Blocks under OMBADC'], ['Total villages', tot('Villages').toLocaleString('en-IN'), 'Villages covered'], ['Total population', pop >= 1e6 ? (pop / 1e6).toFixed(2) + 'M' : pop.toLocaleString('en-IN'), 'Persons under coverage']] : []);
+  cardRow(box, k);
+}
