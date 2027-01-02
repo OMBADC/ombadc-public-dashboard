@@ -157,7 +157,11 @@
       '<canvas class="lv-cv" id="lv-cv"></canvas>' +
       (miss ? '<div class="sub2" style="margin:8px 0 0">' + miss + (miss === 1 ? ' project' : ' projects') + ' without a start or completion date ' + (miss === 1 ? 'is' : 'are') + ' not shown.</div>' : '');
 
-    var W = host.clientWidth, H = Math.round(clamp(W * .5, 420, 600)), cvEl = $('#lv-cv'), dpr = window.devicePixelRatio || 1, ctx = cvEl.getContext('2d'), k = clamp(W / 760, .7, 1.5);
+    var cvEl = $('#lv-cv'), fb = document.createElement('button');
+    fb.type = 'button'; fb.textContent = LVFS ? '✕ Exit full screen' : '⛶ Full screen'; fb.style.cssText = 'float:right;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:5px 12px;cursor:pointer';
+    host.insertBefore(fb, host.firstChild); host.classList.toggle('lv-max', LVFS);
+    fb.onclick = function () { lvFull(!LVFS); var d = document, el = d.documentElement; try { var q = LVFS ? el.requestFullscreen && el.requestFullscreen() : d.fullscreenElement && d.exitFullscreen(); if (q && q.catch) q.catch(function () {}); } catch (e) {} };
+    var W = LVFS ? cvEl.clientWidth : host.clientWidth, H = LVFS ? Math.max(320, innerHeight - (host.scrollHeight - cvEl.offsetHeight) - 6) : Math.round(clamp(W * .5, 420, 600)), dpr = window.devicePixelRatio || 1, ctx = cvEl.getContext('2d'), k = clamp(W / 760, .7, 1.5);
     cvEl.width = W * dpr; cvEl.height = H * dpr; cvEl.style.height = H + 'px';
     var ink = getComputedStyle(document.body).color, ink2 = cv('--mut') || '#6b7a99', surf = cv('--card') || '#fff';
     var B = rows.map(function (r) {
@@ -225,6 +229,12 @@
     requestAnimationFrame(loop);
   }
 
+  var LVFS = false;
+  function lvFull(on) { LVFS = on; document.body.style.overflow = on ? 'hidden' : ''; if ($('#lv')) window.LIVEP(LASTP); }
+  document.addEventListener('fullscreenchange', function () { if (!document.fullscreenElement && LVFS) lvFull(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && LVFS) lvFull(false); });
+  addEventListener('resize', function () { if (LVFS && $('#lv')) window.LIVEP(LASTP); });
+  var st = document.createElement('style'); st.textContent = '#lv.lv-max{position:fixed;inset:0;z-index:40;margin:0;border-radius:0;overflow:auto;padding:8px 14px}#lv.lv-max .sub2{display:none}#lv.lv-max h2{margin:0 0 4px;font-size:15px}'; document.head.appendChild(st);
   window.LIVEP = function (P) {
     LASTP = P; css(); bind();
     var host = $('#lv'); if (!host) return;
