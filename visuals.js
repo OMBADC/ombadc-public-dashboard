@@ -72,6 +72,7 @@
       '.vx-gs span{display:block;font-size:10.5px;color:var(--mut);margin-bottom:2px}.vx-gs b{font-size:12.5px}',
       '.vx-tm{position:relative;width:100%;height:460px;border-radius:8px;overflow:hidden;background:rgba(128,140,170,.08)}',
       '.vx-tc{position:absolute;box-sizing:border-box;border:1.5px solid var(--card);padding:5px 7px;color:#fff;font-size:11px;line-height:1.25;overflow:hidden;text-shadow:0 1px 2px rgba(0,0,0,.45)}',
+      '.vx-mx{width:100%;border-collapse:collapse;font-size:12.5px}.vx-mx th,.vx-mx td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right}.vx-mx th:first-child,.vx-mx td:first-child{text-align:left}.vx-mx tr[data-s]{cursor:pointer}.vx-mx tr[data-s]:hover{background:rgba(90,169,230,.12)}.vx-mx i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px}.vx-pb{display:inline-block;width:80px;height:5px;margin-right:8px;background:var(--line);border-radius:3px;vertical-align:middle}.vx-pb b{display:block;height:100%;background:#2a9d8f;border-radius:3px}' +
       '.vx-tc b{display:block;font-weight:600}.vx-tc span{opacity:.92}.vx-oth{background:#6b7590;cursor:pointer}.vx-b{margin-left:10px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--ink);padding:3px 10px;cursor:pointer;font:inherit}',
       '.vx-lg{display:flex;gap:16px;flex-wrap:wrap;font-size:11px;color:var(--mut);margin-top:10px}.vx-lg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}'
     ].join('');
@@ -210,17 +211,20 @@
       box('vx7', 'Sanctioned to utilized', '₹ Cr · from the sanctioned amount down to what is utilized', 'w1') +
       '<div class="card vx5"><h2>Utilization of released</h2><div class="sub2">Utilized ÷ released, for the projects shown</div>' + gauge(U, R) +
       '<div class="vx-gs"><div><span>Released</span><b>' + rs(R) + '</b></div><div><span>Utilized</span><b>' + rs(U) + '</b></div><div><span>Not yet utilized</span><b>' + rs(Math.max(0, R - U)) + '</b></div></div></div>' +
-      box('vx12', 'Sanctioned share by sector', 'Click a slice to filter', 's1') +
+      box('vx6', 'Sanctioned share by sector', 'Click a slice to filter', 's1') +
+      box('vx6', 'Money by district', '₹ Cr · full bar is the sanctioned amount', 'ds') +
       '<div class="card vx12"><h2>Sanctioned by project</h2><div class="sub2" id="vx-tms"></div><div class="vx-tm" id="vx-tm"></div><div class="vx-lg">' +
       secs.map(function (s, i) { return '<span><i style="background:' + pal(i) + '"></i>' + E(s) + '</span>'; }).join('') + '</div></div>' +
-      yb('Released funds by district', '₹ Cr · each district\'s own share', 'r1') +
+      box('vx6', 'Top five departments by expenditure', '₹ Cr · utilized amount', 'r1') +
       yb('Year-wise and cumulative sanction', '₹ Cr · by project start year', 'c1', note) +
       yb('Projects active each year', 'From start year to completion year; a project with no completion date counts in its start year only', 'a1', note) +
       box('vx6', 'Status of projects by sector', 'Number of projects · click a bar to filter', 't1') +
       box('vx6', 'Projects by physical progress', 'Number of projects in each band', 'h1') +
       box('vx6', 'Financial progress of completed projects', 'Utilized ÷ Sanctioned', 'h2') +
       box('vx6', 'Physical and financial progress by sector', 'Average physical progress, and Utilized ÷ Sanctioned', 'pf') +
-      box('vx6', 'Fund position by sector', 'Share of the sanctioned amount', 'f1') + '</div>';
+      box('vx6', 'Fund position by sector', 'Share of the sanctioned amount', 'f1') +
+      '<div class="card vx12"><h2>Sector performance matrix</h2><div class="sub2">Click a row to filter · amounts in ₹ Cr</div><div style="overflow-x:auto"><table class="vx-mx"><tr><th>Sector</th><th>Projects</th><th>Sanctioned</th><th>Released</th><th>Expended</th><th>Avg progress</th><th>Completed</th></tr>' +
+      secG.map(function (g, i) { var ph = sm(g.l, 'ph') / g.l.length; return '<tr tabindex="0" data-s="' + E(g.k) + '"><td><i style="background:' + pal(i) + '"></i>' + E(g.k) + '</td><td>' + g.l.length + '</td><td>' + F(sm(g.l, 'sa')) + '</td><td>' + F(sm(g.l, 're')) + '</td><td>' + F(sm(g.l, 'ex')) + '</td><td><span class="vx-pb"><b style="width:' + Math.min(100, ph) + '%"></b></span>' + Math.round(ph) + '%</td><td>' + g.l.filter(function (p) { return p.st === 'Completed'; }).length + '/' + g.l.length + '</td></tr>'; }).join('') + '</table></div></div></div>';
     v.innerHTML = html;
 
     // 1. waterfall
@@ -236,12 +240,19 @@
     mk('s1', 'doughnut', { labels: secs, datasets: [{ data: secG.map(function (x) { return sm(x.l, 'sa'); }), backgroundColor: secs.map(function (s, i) { return pal(i); }), borderWidth: 0 }] },
       { cutout: '52%', plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8 } } }, onClick: function (e, el) { if (el.length && typeof setF === 'function') setF('s', secs[el[0].index]); } });
 
-    // 3. released funds by district
-    if (has) {
-      CFG.r1 = { pos: 'end', fmt: function (val) { return fc(val); } };
-      mk('r1', 'bar', { labels: dNames, datasets: [{ data: dVals, backgroundColor: dNames.map(function (d, i) { return ['#27406b', '#2a9d8f', '#e9b44c', '#e76f51', '#7c6bd6', '#5aa9e6', '#8ab17d', '#c25a9a'][i % 8]; }), borderRadius: 3 }] },
-        common({ scales: { x: { grid: { display: false }, ticks: { autoSkip: false, maxRotation: 60, minRotation: 45, font: { size: 10 } } }, y: { ticks: { callback: function (t) { return F(t); } } } } }));
-    }
+    var leg = { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8 } } };
+    var ids = {}, dd = {}; P.forEach(function (p) { ids[p.id] = 1; });
+    ((window.DRAW || {}).districtFinancials || []).forEach(function (x) { var d = canon(x['District']); if (!ids[x['Project ID']] || (typeof FL !== 'undefined' && FL.d && !same(d, FL.d))) return; var o = dd[d] || (dd[d] = [0, 0, 0]); o[0] += +x['Sanctioned'] || 0; o[1] += +x['Released'] || 0; o[2] += +x['Utilized'] || 0; });
+    var dn = Object.keys(dd).sort(function (a, b) { return dd[b][0] - dd[a][0]; });
+    function part(label, col, f) { return { label: label, backgroundColor: col, data: dn.map(function (d) { return Math.max(0, f(dd[d])); }) }; }
+    mk('ds', 'bar', { labels: dn, datasets: [part('Utilized', '#2a9d8f', function (o) { return o[2]; }), part('Released, not utilized', '#e9b44c', function (o) { return o[1] - o[2]; }), part('Not yet released', '#c9d6ee', function (o) { return o[0] - o[1]; })] },
+      { plugins: { legend: leg.legend, tooltip: { mode: 'index', intersect: false, callbacks: { label: function (c) { return c.dataset.label + ': ' + rs(c.raw); }, footer: function (l) { var o = dd[l[0].label]; return 'Sanctioned: ' + rs(o[0]) + '\nReleased: ' + rs(o[1]); } } } }, scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, ticks: { callback: function (t) { return F(t); } } } } });
+    var dp = {}, all = 0; P.forEach(function (p) { all += +p.ex || 0; if (p.dp) dp[p.dp] = (dp[p.dp] || 0) + (+p.ex || 0); });
+    var five = Object.keys(dp).sort(function (a, b) { return dp[b] - dp[a]; }).slice(0, 5);
+    CFG.r1 = { pos: 'end', fmt: function (val) { return fc(val); } };
+    mk('r1', 'bar', { labels: five.map(function (d) { return cut(d.replace(/ Department$/, ''), 26); }), datasets: [{ data: five.map(function (d) { return dp[d]; }), backgroundColor: ['#27406b', '#2a9d8f', '#e9b44c', '#e76f51', '#7c6bd6'], borderRadius: 3 }] },
+      { indexAxis: 'y', layout: { padding: { right: 44 } }, plugins: { legend: { display: false }, tooltip: { callbacks: { title: function (l) { return five[l[0].dataIndex]; }, label: function (c) { return rs(c.raw) + ' (' + pct(c.raw, all).toFixed(1) + '% of all expenditure)'; } } } }, scales: { x: { ticks: { callback: function (t) { return F(t); } } }, y: { grid: { display: false } } } });
+    [].forEach.call(document.querySelectorAll('.vx-mx tr[data-s]'), function (tr) { tr.onclick = function () { setF('s', tr.getAttribute('data-s')); }; tr.onkeydown = function (e) { if (e.key === 'Enter') tr.onclick(); }; });
 
     // 4. status of projects by sector
     CFG.t1 = { pos: 'center', fmt: function (val, i, di, el) { return val > 0 && Math.abs(el.width) > 16 ? val : ''; } };
